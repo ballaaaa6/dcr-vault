@@ -6,7 +6,7 @@ export function privacyPage() {
     <main class="privacy-page">
       <div class="privacy-intro">
         <h1>Privacy policy</h1>
-        <p>DCR Card Vault helps collectors organize their DCR certified cards. This policy explains the information used to sign in and store a collection.</p>
+        <p>DCR Card Vault helps collectors organize their card collections. This policy explains the information used to sign in and store a collection.</p>
         <p class="privacy-updated">Last updated · November 19, 2026</p>
       </div>
       <div class="privacy-layout">

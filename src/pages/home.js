@@ -9,7 +9,7 @@ export function home() {
         <div class="home-copy">
 
           <h1 class="home-title" id="home-title">Your cards.<br>Your collection.<br><span>All in one place.</span></h1>
-          <p class="home-description">Organize your DCR-certified cards and find certificate details in seconds.</p>
+          <p class="home-description">Organize your card collection and find certificate details in seconds.</p>
           <form class="home-search-form" onsubmit="window.__searchCertificate(event)">
             <label class="search-label" for="certificate-search">Search by certificate number</label>
             <div class="search-bar">

@@ -8,5 +8,5 @@ export const messages = {
   name: 'Enter the name printed on the card.',
   rarity: 'Select the rarity shown on the card.',
   grade: 'Select the card’s condition or grade.',
-  cert: 'Enter a unique cert number, up to 8 digits.'
+  cert: 'Use an existing Cert number or generate one for this card. This number links to its public certificate page. Enter up to 8 digits.'
 };

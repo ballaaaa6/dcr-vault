@@ -1,5 +1,7 @@
 #
 
+- Clarify that certificate details are owner-provided and do not confirm authenticity or condition.
+
 - Block access to disabled Showcase links and show the saved sharing status in the Showcase list.
 
 - Fit certificate viewer images and compact thumbnails into separate columns on mobile.
