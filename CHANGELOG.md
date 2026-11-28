@@ -1,5 +1,7 @@
 #
 
+- Show the Showcase filters before storage locations in the Vault menu.
+
 - Enlarge the Vault favorite star and move the Favorites filter into the card filter menu.
 
 - Added private card favorites with an animated Vault star and filters in Vault and Showcase.
