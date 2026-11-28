@@ -1,3 +1,4 @@
+import {historyDialog, openHistory} from '../components/card-history.js';
 import {showToast} from '../components/toast.js';
 import {searchIcon} from '../components/search-icon.js';
 import {dropdown} from '../components/dropdown.js';
@@ -94,11 +95,12 @@ export function vault(cards = [], locations = [], collections = []) {
       </div>
       <dialog class="vault-delete-dialog two-choice-dialog" aria-labelledby="delete-card-title" aria-describedby="delete-card-description">
         <button class="dialog-close" type="button" data-delete-close aria-label="Close">×</button><h2 id="delete-card-title">Delete this card?</h2>
-        <p id="delete-card-description" class="two-choice-description">This card and its photos will be permanently deleted. Its certificate number can be reused.</p>
+        <p id="delete-card-description" class="two-choice-description">This card, its photos and history will be permanently deleted. Its certificate number can be reused.</p>
         <p class="detail-note" data-delete-message role="status"></p>
         <div class="vault-delete-actions two-choice-actions"><button class="btn btn-ghost" type="button" data-delete-cancel autofocus>Cancel</button><button class="btn btn-primary" type="button" data-delete-confirm>Delete card</button></div>
       </dialog>
       ${discardDialog()}
+      ${historyDialog()}
       ${locationDialog()}
     </main>`;
 }
@@ -176,12 +178,12 @@ function detailMarkup(card, mode = 'item') {
   const privateMode = mode === 'private' || mode === 'edit-private';
   return `<div class="vault-detail-controls">${editing ? '' : favoriteButton(card)}<button class="vault-edit-button vault-detail-flip" type="button" onclick="window.__flipVault()" aria-label="${privateMode ? 'Show item information' : 'Show private vault details'}">${switchIcon()}</button>
     <details class="vault-menu dropdown-control" data-dropdown-align="end"><summary class="vault-edit-button" aria-label="Card options">${optionsIcon()}</summary><div class="vault-menu-options dropdown-menu" role="menu">
-    <button type="button" role="menuitem" onclick="window.__editVault('card')">Edit card</button><button type="button" role="menuitem" onclick="window.__editVault('private')">Edit private</button><button type="button" role="menuitem" onclick="window.__changeCardDetails()">Change Card Details</button><button class="vault-delete" type="button" role="menuitem" onclick="window.__deleteVault('${escapeHTML(card.id)}')">Delete card</button></div></details></div>
+    <button type="button" role="menuitem" onclick="window.__editVault('card')">Edit card</button><button type="button" role="menuitem" onclick="window.__editVault('private')">Edit private</button><button type="button" role="menuitem" onclick="window.__changeCardDetails()">Change Card Details</button><button type="button" role="menuitem" onclick="window.__openCardHistory()">History</button><button class="vault-delete" type="button" role="menuitem" onclick="window.__deleteVault('${escapeHTML(card.id)}')">Delete card</button></div></details></div>
     ${editing ? `<form id="vault-edit" class="vault-edit" data-mode="${mode}" onsubmit="window.__saveDetail(event, '${escapeHTML(card.id)}')">
       <h2>${privateMode ? 'Private vault details' : 'Edit card details'}</h2>
       ${privateMode ? privateInputs(card) : `<div class="vault-edit-grid">${editFields(card)}</div>`}
       <div class="detail-actions"><button class="btn btn-primary" type="submit">Save details</button><button class="btn btn-ghost" type="button" onclick="window.__cancelVault()">Cancel</button></div>
-      <p class="detail-note" id="vault-edit-message" role="status"></p></form>` : (privateMode ? privateInformation(card) : itemInformation(card, {showClassification: true}))}`;
+      <p class="detail-note" id="vault-edit-message" role="status"></p><button class="btn btn-ghost" type="button" data-reload-card hidden>Reload latest and discard edits</button></form>` : (privateMode ? privateInformation(card) : itemInformation(card, {showClassification: true}))}`;
 }
 
 function orderVaultSelection() {
@@ -363,6 +365,7 @@ window.__saveDetail = async (event, id) => {
     if (patch.setName !== existing.setName) Object.assign(patch, {setSource: '', setNameLocal: patch.setName, setNameLocalSource: '', setNameEn: '', setNameEnSource: '', setNameEnType: ''});
   }
   try {
+    patch.historyVersion = activeCards.find(card => card.id === id).historyVersion;
     await updateCard(id, patch);
     if (privateMode) {
       const [cards, result, groups] = await Promise.all([getCards(), locationsRequest(), collectionsRequest()]);
@@ -371,14 +374,41 @@ window.__saveDetail = async (event, id) => {
       const updated = cards.find(card => card.id === id);
       Object.assign(activeCards.find(card => card.id === id), updated);
       renderLocationFilter();
-    } else Object.assign(activeCards.find(card => card.id === id), patch);
+    } else {
+      const updated = (await getCards()).find(card => card.id === id);
+      Object.assign(activeCards.find(card => card.id === id), updated);
+    }
     selectCard(id, privateMode ? 'private' : 'item');
     window.__filterVault();
   } catch (error) {
     document.getElementById('vault-edit-message').textContent = error.message || 'Details could not be saved.';
+    if (error.code === 'card_changed') {
+      const reload = document.querySelector('[data-reload-card]');
+      reload.hidden = false;
+      reload.onclick = () => reloadStaleCard(id, privateMode);
+    }
     button.disabled = false;
   } finally { vaultBusy = false; }
 };
+
+
+async function reloadStaleCard(id, privateMode) {
+  const reload = document.querySelector('[data-reload-card]');
+  reload.disabled = true;
+  try {
+    const [cards, locations, groups] = await Promise.all([getCards(), locationsRequest(), collectionsRequest()]);
+    const latest = cards.find(card => card.id === id);
+    if (!latest) throw new Error('Card not found in your vault.');
+    Object.assign(activeCards.find(card => card.id === id), latest);
+    setLocations(locations.locations);
+    setCollections(groups.collections);
+    renderLocationFilter();
+    selectCard(id, privateMode ? 'edit-private' : 'edit-card');
+  } catch (error) {
+    document.getElementById('vault-edit-message').textContent = error.message || 'Could not reload card.';
+    reload.disabled = false;
+  }
+}
 
 
 function updateBulkSelection() {
@@ -440,7 +470,7 @@ function confirmBulkDelete() {
   const dialog = document.querySelector('.vault-delete-dialog');
   const count = bulkSelection.size;
   dialog.querySelector('#delete-card-title').textContent = `Delete ${count} selected ${count === 1 ? 'card' : 'cards'}?`;
-  dialog.querySelector('#delete-card-description').textContent = 'Cards and photos will be permanently deleted. Certificate numbers can be reused.';
+  dialog.querySelector('#delete-card-description').textContent = 'Cards, photos and history will be permanently deleted. Certificate numbers can be reused.';
   dialog.querySelector('[data-delete-message]').textContent = '';
   dialog.querySelector('[data-delete-confirm]').textContent = `Delete (${count})`;
   dialog.querySelector('[data-delete-cancel]').onclick = () => dialog.close();
@@ -479,7 +509,7 @@ window.__deleteVault = id => {
   if (vaultBusy) return;
   dialog.querySelector('[data-delete-message]').textContent = '';
   dialog.querySelector('#delete-card-title').textContent = 'Delete this card?';
-  dialog.querySelector('#delete-card-description').textContent = 'This card and its photos will be permanently deleted. Its certificate number can be reused.';
+  dialog.querySelector('#delete-card-description').textContent = 'This card, its photos and history will be permanently deleted. Its certificate number can be reused.';
   confirmButton.textContent = 'Delete card';
   document.querySelector('.vault-menu').open = false;
   cancel.onclick = () => dialog.close();
@@ -513,3 +543,10 @@ async function removeVaultCard(id) {
 document.addEventListener('change', event => {
   if (event.target.id === 'vault-sort' || event.target.id === 'vault-location-filter') { if (document.getElementById('vault-q')) window.__filterVault(); }
 });
+
+window.__openCardHistory = () => {
+  const card = activeCards.find(item => item.id === selectedId);
+  if (!card) return;
+  document.querySelector('.vault-menu').open = false;
+  openHistory(card);
+};

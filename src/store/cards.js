@@ -76,3 +76,8 @@ export function findByCert(cards, cert) {
   const normalized = normalizeCert(cert);
   return normalized ? cards.find(card => normalizeCert(card.certNumber) === normalized) : undefined;
 }
+
+export function getCardHistory(id, before = '') {
+  const query = before ? `?before=${encodeURIComponent(before)}` : '';
+  return requestJson(`/api/cards/${encodeURIComponent(id)}/history${query}`);
+}

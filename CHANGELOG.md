@@ -1,5 +1,7 @@
 - Add a bulk Favorite button to the Vault selection toolbar.
 
+- Added private per-card history for card details, acquisition information, and storage changes, with the latest events first.
+
 #
 
 - Show the Vault favorite star before the card name so it remains visible when the name is truncated.

@@ -75,7 +75,7 @@ export function normalizeCard(input) {
 export function cardResponse(row) {
   return {
     identificationStatus: row.identification_status || 'unknown', fieldProvenance: parseProvenance(row.field_provenance),
-    id: row.id, isFavorite: row.is_favorite === 1, game: row.game, name: row.name, setName: row.set_name, year: row.year,
+    id: row.id, historyVersion: row.history_version ?? 0, isFavorite: row.is_favorite === 1, game: row.game, name: row.name, setName: row.set_name, year: row.year,
     category: row.category || '', pokemonTypes: row.pokemon_types || '', trainerType: row.trainer_type || '',
     colorElements: parseList(row.color_elements), subtypeDetail: row.subtype_detail || '',
     setNameEn: row.set_name_en || '', setNameLocal: row.set_name_local || '', setCode: row.set_code || '',

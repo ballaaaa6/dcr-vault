@@ -80,3 +80,7 @@ Google Identity Services
 - Sheet cut guides are 0.10 mm wide, centered on cell boundaries, and stop 2 mm outside the label grid.
 
 - The shared options icon uses the [useAnimations Settings animation](https://useanimations.com/icons/settings), under the MIT license; its shared SVG stays mounted while CSS animates the gear.
+
+### Private card history
+
+Card history is owner-scoped. D1 triggers record tracked card and storage changes atomically with their writes, retaining location names at the time of the event. Note text is excluded. Existing cards use their recorded creation time; earlier changes cannot be reconstructed. History is removed with the card or account.

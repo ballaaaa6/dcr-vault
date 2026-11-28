@@ -253,7 +253,10 @@ async function saveIntake() {
     completeIntake();
   } catch (error) {
     button.querySelector('span').textContent = 'Try again';
-    if (error.status === 409) {
+    if (error.code === 'card_changed') {
+      status.dataset.state = 'error';
+      status.textContent = error.message;
+    } else if (error.status === 409) {
       status.dataset.state = 'error';
       status.textContent = 'This Cert number is already used. Choose another number.';
       setCertState(false, '', 'error');

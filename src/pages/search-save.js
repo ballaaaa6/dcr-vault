@@ -31,6 +31,7 @@ export async function updateIntakeCard(card) {
     const key = field === 'set' ? 'setName' : field;
     return !(key in patch) || patch[key] === card[key];
   });
+  patch.historyVersion = card.historyVersion;
   await updateCard(card.id, patch);
   return card;
 }

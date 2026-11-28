@@ -10,7 +10,7 @@ import {tokenHash} from './sessions.js';
 test('create and import retain provenance; legacy records remain unknown', async () => {
   const sql = new DatabaseSync(':memory:');
   for (const name of ['0001_users_sessions_cards.sql', '0011_profile_details.sql', '0012_collector_profile.sql', '0014_profile_full_photo.sql', '0002_card_images.sql', '0003_card_label_metadata.sql',
-    '0004_card_source_print_identity.sql', '0005_identification_logs.sql', '0024_reading_details.sql', '0006_card_identification_provenance.sql', '0008_card_artist.sql', '0009_private_vault_details.sql', '0010_label_reading_fields.sql', '0013_card_classification.sql', '0023_card_reading_fields.sql', '0016_storage_locations.sql', '0017_location_order.sql']) {
+    '0004_card_source_print_identity.sql', '0005_identification_logs.sql', '0024_reading_details.sql', '0006_card_identification_provenance.sql', '0008_card_artist.sql', '0009_private_vault_details.sql', '0010_label_reading_fields.sql', '0013_card_classification.sql', '0023_card_reading_fields.sql', '0016_storage_locations.sql', '0017_location_order.sql', '0018_collections.sql', '0028_card_history.sql']) {
     sql.exec(readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8'));
   }
   sql.prepare('INSERT INTO users(id,google_sub,email,created_at,updated_at) VALUES (?,?,?,?,?)').run('u','g','e',0,0);
@@ -20,7 +20,7 @@ test('create and import retain provenance; legacy records remain unknown', async
     first: async () => sql.prepare(query).get(...values) || null,
     all: async () => ({results: sql.prepare(query).all(...values)}),
     run: async () => ({success: true, meta: {changes: Number(sql.prepare(query).run(...values).changes)}})
-  })})};
+  })}), batch: async statements => { sql.exec('BEGIN'); try { const result = []; for (const statement of statements) result.push(await statement.run()); sql.exec('COMMIT'); return result; } catch (error) { sql.exec('ROLLBACK'); throw error; } }};
   const req = (path, body) => new Request(`https://vault.test${path}`, {method: body ? 'POST' : 'GET',
     headers: {Cookie: 'dcr_session=token', Origin: 'https://vault.test', 'Content-Type': 'application/json'},
     ...(body ? {body: JSON.stringify(body)} : {})});
@@ -45,6 +45,8 @@ test('create and import retain provenance; legacy records remain unknown', async
   assert.equal(first.setSource, 'inferred_name');
   assert.deepEqual(first.inferredFields, ['set', 'year', 'rarity']);
   const legacy = cards.find(x => x.certNumber === '00000002');
+  assert.equal(sql.prepare('SELECT kind FROM card_history WHERE card_id = ?').get(legacy.id).kind, 'imported');
+  assert.equal(sql.prepare('SELECT kind FROM card_history WHERE card_id = ?').get(first.id).kind, 'created');
   assert.equal(legacy.category, '');
   assert.equal(legacy.pokemonTypes, '');
   const update = new Request('https://vault.test/api/cards/' + first.id, {method:'PATCH', headers:{Cookie:'dcr_session=token', Origin:'https://vault.test', 'Content-Type':'application/json'}, body: JSON.stringify({category:'Character', colorElements:['Blue'], subtypeDetail:'test', inferredFields:['year'], setSource:''})});

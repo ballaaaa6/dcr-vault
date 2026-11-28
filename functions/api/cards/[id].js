@@ -24,6 +24,8 @@ export async function onRequestPatch({request, env, params}) {
     if (input.collectionIds.some(id => !allowed.has(id))) return error('Showcase list changed. Please try again.', 409);
   }
   if ('isFavorite' in (input || {}) && typeof input.isFavorite !== 'boolean') return error('Invalid favorite status.');
+  if ('historyVersion' in (input || {}) && (!Number.isSafeInteger(input.historyVersion) || input.historyVersion < 0)) return error('Invalid card version.');
+  const version = input?.historyVersion;
   const patch = cleanPatch(input);
   if (!patch) return error('No valid card details were provided.');
   const values = Object.values(patch);
@@ -31,24 +33,33 @@ export async function onRequestPatch({request, env, params}) {
   let result;
   try {
     if (typeof input.storageLocation === 'string') {
-      result = await updateWithLocation(env.DB, session.user.id, params.id, input.storageLocation, columns, values, input.collectionIds, input.collectionNames || []);
+      result = await updateWithLocation(env.DB, session.user.id, params.id, input.storageLocation, columns, values, input.collectionIds, input.collectionNames || [], version);
     } else {
-      result = await env.DB.prepare(`UPDATE cards SET ${columns}, updated_at = ? WHERE id = ? AND user_id = ?`)
-        .bind(...values, Math.floor(Date.now() / 1000), params.id, session.user.id).run();
+      const condition = version === undefined ? '' : ' AND history_version = ?';
+      const args = [...values, Math.floor(Date.now() / 1000), params.id, session.user.id];
+      if (version !== undefined) args.push(version);
+      result = await env.DB.prepare(`UPDATE cards SET ${columns}, updated_at = ? WHERE id = ? AND user_id = ?${condition}`).bind(...args).run();
     }
   } catch (cause) {
+    if (String(cause.message).includes('card_history_stale')) return json({error: 'This card changed in another tab. Reload the latest details and try again.', code: 'card_changed'}, 409);
     if (String(cause.message).includes('UNIQUE')) return error('This Cert number is already used. Choose another number.', 409);
     throw cause;
+  }
+  if (!result.meta?.changes && version !== undefined) {
+    const existing = await env.DB.prepare('SELECT id FROM cards WHERE id = ? AND user_id = ?').bind(params.id, session.user.id).first();
+    if (existing) return json({error: 'This card changed in another tab. Reload the latest details and try again.', code: 'card_changed'}, 409);
   }
   if (!result.meta?.changes) return error('Card not found in your vault.', 404);
   return json({ok: true});
 }
 
-async function updateWithLocation(db, userId, id, value, columns, values, collectionIds, collectionNames) {
+async function updateWithLocation(db, userId, id, value, columns, values, collectionIds, collectionNames, version) {
   const name = value.trim().slice(0, 120);
   const found = await db.prepare('SELECT id FROM cards WHERE id = ? AND user_id = ?').bind(id, userId).first();
   if (!found) return {meta: {changes: 0}};
   const statements = [];
+  if (version !== undefined) statements.push(db.prepare(`INSERT INTO card_history_write_guard(ok)
+    SELECT CASE WHEN EXISTS (SELECT 1 FROM cards WHERE history_version = ? AND id = ? AND user_id = ?) THEN 1 ELSE 0 END`).bind(version, id, userId));
   if (name) statements.push(db.prepare('INSERT OR IGNORE INTO storage_locations (id, user_id, name, name_key) VALUES (?, ?, ?, ?)')
     .bind(crypto.randomUUID(), userId, name, locationKey(name)));
   statements.push(db.prepare(`UPDATE cards SET ${columns}${columns ? ', ' : ''}storage_location_id = (SELECT id FROM storage_locations WHERE user_id = ? AND name_key = ?), updated_at = ? WHERE id = ? AND user_id = ?`)
@@ -59,8 +70,9 @@ async function updateWithLocation(db, userId, id, value, columns, values, collec
     statements.push(...collectionIds.map(groupId => db.prepare('INSERT INTO collection_cards (collection_id, card_id) SELECT id, ? FROM collections WHERE id = ? AND user_id = ?').bind(id, groupId, userId)));
     statements.push(...collectionNames.map(group => db.prepare('INSERT OR IGNORE INTO collection_cards (collection_id, card_id) SELECT id, ? FROM collections WHERE name_key = ? AND user_id = ?').bind(id, group.toLowerCase(), userId)));
   }
+  if (version !== undefined) statements.push(db.prepare('DELETE FROM card_history_write_guard').bind());
   const results = await db.batch(statements);
-  return results[name ? 1 : 0];
+  return results[(version !== undefined ? 1 : 0) + (name ? 1 : 0)];
 }
 
 function cleanPatch(input) {

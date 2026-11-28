@@ -67,8 +67,8 @@ export async function onRequestDelete({request, env}) {
   const found = await env.DB.prepare('SELECT id FROM storage_locations WHERE id = ? AND user_id = ?').bind(body.id, session.user.id).first();
   if (!found) return error('Location not found.', 404);
   const statements = [];
-  if (body.clearPositions) statements.push(env.DB.prepare("UPDATE cards SET storage_position = '' WHERE storage_location_id = ? AND user_id = ?").bind(body.id, session.user.id));
-  statements.push(env.DB.prepare('UPDATE cards SET storage_location_id = NULL WHERE storage_location_id = ? AND user_id = ?').bind(body.id, session.user.id));
+  const clear = body.clearPositions ? ", storage_position = ''" : "";
+  statements.push(env.DB.prepare(`UPDATE cards SET storage_location_id = NULL${clear} WHERE storage_location_id = ? AND user_id = ?`).bind(body.id, session.user.id));
   statements.push(env.DB.prepare('DELETE FROM storage_locations WHERE id = ? AND user_id = ?').bind(body.id, session.user.id));
   await env.DB.batch(statements);
   return json({ok: true});
