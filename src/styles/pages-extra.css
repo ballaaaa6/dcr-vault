@@ -299,13 +299,12 @@
 @media(min-width:761px){.vault-selected:has(.vault-edit){top:min(96px,calc(100dvh - var(--vault-selected-height, 0px) - 16px))}}
 
 .favorite-button{position:relative;background:var(--dcr-red);border-color:var(--dcr-red);overflow:hidden}
-.favorite-button svg,.favorite-shape{width:24px;height:24px;position:absolute;pointer-events:none}
+.favorite-button svg,.favorite-shape{width:36px;height:36px;position:absolute;pointer-events:none}
 .favorite-button svg{fill:none;stroke:var(--dcr-white);stroke-width:1.75;stroke-linejoin:round}
 .favorite-shape{background:var(--favorite-gray);overflow:hidden;clip-path:polygon(50% 8.33%,62.88% 34.42%,91.67% 38.63%,70.83% 58.92%,75.75% 87.58%,50% 74.04%,24.25% 87.58%,29.17% 58.92%,8.33% 38.63%,37.13% 34.42%)}
 .favorite-wave{position:absolute;left:-70%;top:110%;width:250%;height:200%;border-radius:43%;background:var(--favorite-yellow);transition:top .75s ease-in-out;animation:heart-wave .9s linear infinite}
 .favorite-button[aria-pressed=true] .favorite-wave{top:-55%}
 .favorite-button:focus-visible{outline:2px solid var(--dcr-link-blue);outline-offset:3px}
-.favorite-filter[aria-pressed=true]{background:var(--dcr-red);color:var(--dcr-white)}
 .favorite-mark{color:var(--favorite-yellow);text-shadow:0 0 2px var(--dcr-black)}
 @media(prefers-reduced-motion:reduce){.favorite-wave{transition:none;animation:none}}
 

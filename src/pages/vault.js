@@ -77,8 +77,7 @@ export function vault(cards = [], locations = [], collections = []) {
       </header>
       <form class="vault-toolbar" onsubmit="event.preventDefault(); window.__filterVault()">
         ${vaultSortSelect('vault-sort')}
-        <div id="location-filter-wrap">${vaultFilter()}</div>
-        <button type="button" class="btn btn-ghost favorite-filter" id="vault-favorites" aria-pressed="false" onclick="window.__toggleFavorites()">★ Favorites <span>${cards.filter(card => card.isFavorite).length}</span></button>
+        <div id="location-filter-wrap">${vaultFilter('', '', false, cards.filter(card => card.isFavorite).length)}</div>
         <div class="search-bar vault-query">
           <label class="sr-only" for="vault-q">Search your cards</label><input id="vault-q" placeholder="Search name, set or Cert number">
           ${searchClearButton()}
@@ -108,7 +107,8 @@ function renderLocationFilter() {
   if (!wrap) return;
   const current = document.getElementById('vault-location-filter')?.value || '';
   const collection = document.getElementById('vault-collection-filter')?.value || '';
-  wrap.innerHTML = vaultFilter(current, collection);
+  const favorites = document.querySelector('[data-vault-filter="favorites"]')?.getAttribute('aria-checked') === 'true';
+  wrap.innerHTML = vaultFilter(current, collection, favorites, activeCards.filter(card => card.isFavorite).length);
 }
 async function refreshLocations() {
   const [result, groups, cards] = await Promise.all([locationsRequest(), collectionsRequest(), getCards()]);
@@ -162,25 +162,13 @@ window.__favoriteVault = async button => {
   try {
     await updateCard(card.id, {isFavorite: next});
     card.isFavorite = next;
-    const filter = document.getElementById('vault-favorites');
-    if (filter) filter.querySelector('span').textContent = activeCards.filter(item => item.isFavorite).length;
+    renderLocationFilter();
     window.__filterVault();
     showToast(next ? 'Added to favorites.' : 'Removed from favorites.', 'success');
   } catch (error) {
     button.setAttribute('aria-pressed', String(!next));
     showToast(error.message || 'Favorite could not be saved.', 'error');
   } finally { favoritePending.delete(card.id); vaultBusy = false; button.disabled = false; }
-};
-window.__toggleFavorites = async () => {
-  if (vaultBusy) return;
-  const form = document.getElementById('vault-edit');
-  if (form?.dataset.dirty === 'true') {
-    if (!await confirmDiscard()) return;
-    selectCard(selectedId, form.dataset.mode === 'edit-private' ? 'private' : 'item');
-  }
-  const button = document.getElementById('vault-favorites');
-  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
-  window.__filterVault();
 };
 
 function detailMarkup(card, mode = 'item') {
@@ -256,12 +244,13 @@ function updateFilledField(field) {
 export function initializeVault() {
   observeVaultSize();
   initializeVaultFilter(async () => {
+    if (vaultBusy) return false;
     const form = document.getElementById('vault-edit');
     if (form?.dataset.dirty !== 'true') return true;
     if (!await confirmDiscard()) return false;
     selectCard(selectedId, form.dataset.mode === 'edit-private' ? 'private' : 'item');
     return true;
-  });
+  }, () => activeCards.filter(card => card.isFavorite).length);
   initializeLocations(refreshLocations, async () => {
     const form = document.getElementById('vault-edit');
     if (form?.dataset.dirty === 'true') {
@@ -303,14 +292,14 @@ window.__filterVault = () => {
   const sort = document.getElementById('vault-sort').value;
   const matches = activeCards.filter(card => {
     const searchable = [card.name, card.setName, card.certNumber, card.cardNumber].join(' ').toLowerCase();
-    return (document.getElementById('vault-favorites')?.getAttribute('aria-pressed') !== 'true' || card.isFavorite) && (!document.getElementById('vault-location-filter')?.value || card.storageLocationId === document.getElementById('vault-location-filter').value) && (!document.getElementById('vault-collection-filter')?.value || getCollections().find(group => group.id === document.getElementById('vault-collection-filter').value)?.cardIds.includes(card.id)) && (!query || (cert ? normalizeCert(card.certNumber) === cert : searchable.includes(query)));
+    return (document.querySelector('[data-vault-filter="favorites"]')?.getAttribute('aria-checked') !== 'true' || card.isFavorite) && (!document.getElementById('vault-location-filter')?.value || card.storageLocationId === document.getElementById('vault-location-filter').value) && (!document.getElementById('vault-collection-filter')?.value || getCollections().find(group => group.id === document.getElementById('vault-collection-filter').value)?.cardIds.includes(card.id)) && (!query || (cert ? normalizeCert(card.certNumber) === cert : searchable.includes(query)));
   });
   matches.sort((a, b) => compareVaultCards(a, b, sort));
   const list = document.getElementById('vault-list');
   const count = document.getElementById('vault-count');
   document.querySelector('.vault-layout').classList.toggle('is-empty', !matches.length);
   if (selectedId && matches.length && !matches.some(card => card.id === selectedId)) selectCard(matches[0].id);
-  list.innerHTML = matches.length ? matches.map(selectableRow).join('') : (document.getElementById('vault-favorites')?.getAttribute('aria-pressed') === 'true' && !activeCards.some(card => card.isFavorite) ? '<div class="empty-state">No favorites yet. Turn off Favorites and select the star on a card to add it.</div>' : '<div class="empty-state">No cards match those filters.</div>');
+  list.innerHTML = matches.length ? matches.map(selectableRow).join('') : (document.querySelector('[data-vault-filter="favorites"]')?.getAttribute('aria-checked') === 'true' && !activeCards.some(card => card.isFavorite) ? '<div class="empty-state">No favorites yet. Turn off Favorites and select the star on a card to add it.</div>' : '<div class="empty-state">No cards match those filters.</div>');
   orderVaultSelection();
   stopImagePrefetch();
   stopImagePrefetch = prefetchNearbyImages(list);
@@ -454,6 +443,7 @@ async function removeBulkCards() {
   dialog.querySelectorAll('button').forEach(button => { button.disabled = false; });
   if (!activeCards.length) { dialog.close(); location.reload(); return; }
   if (!activeCards.some(card => card.id === selectedId)) selectCard(activeCards[0].id);
+  renderLocationFilter();
   window.__filterVault();
   if (bulkSelection.size) {
     dialog.querySelector('[data-delete-message]').textContent = `${deleted.size} deleted; ${bulkSelection.size} could not be deleted. Please try again.`;
@@ -489,7 +479,7 @@ async function removeVaultCard(id) {
     dialog.close();
     activeCards = activeCards.filter(card => card.id !== id);
     bulkSelection.delete(id);
-    if (activeCards.length) { selectCard(activeCards[0].id); window.__filterVault(); }
+    if (activeCards.length) { selectCard(activeCards[0].id); renderLocationFilter(); window.__filterVault(); }
     else location.reload();
   } catch (error) {
     dialog.querySelector('[data-delete-message]').textContent = error.message || 'Card could not be deleted.';
