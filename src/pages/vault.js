@@ -84,7 +84,7 @@ export function vault(cards = [], locations = [], collections = []) {
           <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button>
         </div>
       </form>
-      <div class="vault-bulk-toolbar"><label class="label-select-all">${heartCheckbox('data-vault-select-all')} Select all</label><div class="vault-bulk-actions" hidden><button class="btn btn-primary" type="button" data-vault-bulk-delete></button><button class="btn btn-ghost" type="button" data-vault-bulk-cancel>Cancel</button></div></div>
+      <div class="vault-bulk-toolbar"><label class="label-select-all">${heartCheckbox('data-vault-select-all')} Select all</label><div class="vault-bulk-actions" hidden><button class="btn vault-bulk-favorite" type="button" data-vault-bulk-favorite>Favorite</button><button class="btn btn-primary" type="button" data-vault-bulk-delete></button><button class="btn btn-ghost" type="button" data-vault-bulk-cancel>Cancel</button></div></div>
       <div class="vault-layout">
         <section class="vault-list" id="vault-list" aria-label="Cards in your vault">${rows}</section>
         <div class="vault-selected" data-vault-art="${vaultBackground(focus)}">
@@ -411,7 +411,28 @@ function initializeBulkSelection() {
   });
   page?.querySelector('[data-vault-bulk-cancel]')?.addEventListener('click', () => { bulkSelection.clear(); updateBulkSelection(); });
   page?.querySelector('[data-vault-bulk-delete]')?.addEventListener('click', confirmBulkDelete);
+  page?.querySelector('[data-vault-bulk-favorite]')?.addEventListener('click', toggleBulkFavorite);
   updateBulkSelection();
+}
+
+async function toggleBulkFavorite() {
+  if (vaultBusy || !bulkSelection.size) return;
+  const cards = activeCards.filter(card => bulkSelection.has(card.id));
+  const next = cards.some(card => !card.isFavorite);
+  const targets = cards.filter(card => Boolean(card.isFavorite) !== next);
+  const buttons = document.querySelectorAll('.vault-bulk-actions button');
+  vaultBusy = true;
+  buttons.forEach(button => { button.disabled = true; });
+  updateBulkSelection();
+  const results = await Promise.allSettled(targets.map(card => updateCard(card.id, {isFavorite: next})));
+  results.forEach((result, index) => { if (result.status === 'fulfilled') targets[index].isFavorite = next; });
+  vaultBusy = false;
+  buttons.forEach(button => { button.disabled = false; });
+  renderLocationFilter();
+  if (cards.some(card => card.id === selectedId) && !document.getElementById('vault-edit')) selectCard(selectedId);
+  window.__filterVault();
+  const failed = results.filter(result => result.status === 'rejected').length;
+  showToast(failed ? `${failed} ${failed === 1 ? 'card' : 'cards'} could not be updated.` : (next ? 'Added to favorites.' : 'Removed from favorites.'), failed ? 'error' : 'success');
 }
 
 function confirmBulkDelete() {

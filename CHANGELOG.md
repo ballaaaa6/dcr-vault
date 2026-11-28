@@ -1,3 +1,5 @@
+- Add a bulk Favorite button to the Vault selection toolbar.
+
 #
 
 - Show the Vault favorite star before the card name so it remains visible when the name is truncated.
