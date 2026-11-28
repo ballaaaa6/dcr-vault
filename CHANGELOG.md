@@ -1,5 +1,7 @@
 #
 
+- Move the certificate disclosure beneath the lookup heading and clarify that card details may change.
+
 - Clarify that certificate details are owner-provided and do not confirm authenticity or condition.
 
 - Block access to disabled Showcase links and show the saved sharing status in the Showcase list.
