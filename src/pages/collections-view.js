@@ -28,7 +28,7 @@ export function collectionItems(groups, cards) {
       <button type="button" class="collections-delete" data-delete-id="${esc(group.id)}" aria-label="Delete ${esc(group.name)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg></button>
       <button type="button" class="collections-open" data-open="${esc(group.id)}" aria-label="View ${esc(group.name)}"></button>
         <span class="collections-cover">${cover ? vaultImage(cover, 'collection-photo-empty', 'No photo') : '<span class="collection-photo-empty">No cards yet</span>'}</span>
-        <span class="collections-item-body"><span class="collections-item-top"><strong>${esc(group.name)}</strong><span class="collections-badge ${group.shareToken ? 'collections-badge--public' : ''}">${group.shareToken ? 'Public' : 'Private'}</span></span>
+        <span class="collections-item-body"><span class="collections-item-top"><strong>${esc(group.name)}</strong><span class="collections-badge ${group.shareEnabled ? 'collections-badge--public' : ''}">${group.shareEnabled ? 'Public' : 'Private'}</span></span>
         <span class="collections-description">${esc(group.description || '')}</span><span class="collections-sort-line"><small>${count} ${count === 1 ? 'card' : 'cards'}</small>${dragHandle(group.name)}</span><span class="collections-view-link">View showcase <span aria-hidden="true">→</span></span></span>
       </article>`;
   }).join('');

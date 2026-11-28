@@ -32,7 +32,7 @@ test('collections support overlapping membership and protect ownership and locat
   const token = (await (await call(onRequestPatch, 'a', 'PATCH', {id: first.id, share: true})).json()).shareToken;
   assert.match(token, /^[A-Za-z0-9]{8}$/);
   const legacyToken = 'f8bc065b2433b9233f65e5bdbc28cb828eee408f75b7c8f623fa8cc9f9d2c8e9';
-  sql.prepare('UPDATE collections SET share_token = ? WHERE id = ?').run(legacyToken, second.id);
+  sql.prepare('UPDATE collections SET share_token = ?, share_enabled = 1 WHERE id = ?').run(legacyToken, second.id);
   assert.equal((await getShared({env: {DB}, params: {token: legacyToken}})).status, 404);
   sql.exec(readFileSync(new URL('../../migrations/0021_short_share_tokens.sql', import.meta.url), 'utf8'));
   const rotatedToken = sql.prepare('SELECT share_token FROM collections WHERE id = ?').get(second.id).share_token;
@@ -43,9 +43,15 @@ test('collections support overlapping membership and protect ownership and locat
   assert.equal(publicGroup.cards.length, 1);
   assert.deepEqual(Object.keys(publicGroup.cards[0]).sort(), ['certNumber', 'frontImage', 'gradeLabel', 'name', 'setName', 'year'].sort());
   assert.equal((await call(onRequestPatch, 'a', 'PATCH', {id: first.id, share: false})).status, 200);
-  assert.equal((await getShared({env: {DB}, params: {token}})).status, 200);
-  assert.equal((await (await call(onRequestGet, 'a', 'GET')).json()).collections.find(group => group.id === first.id).shareToken, token);
+  const disabled = await getShared({env: {DB}, params: {token}});
+  assert.equal(disabled.status, 404);
+  assert.equal(disabled.headers.get('Cache-Control'), 'no-store');
+  const privateGroup = (await (await call(onRequestGet, 'a', 'GET')).json()).collections.find(group => group.id === first.id);
+  assert.equal(privateGroup.shareToken, token);
+  assert.equal(privateGroup.shareEnabled, 0);
   await call(onRequestPatch, 'a', 'PATCH', {id: first.id, share: true});
+  assert.equal((await getShared({env: {DB}, params: {token}})).status, 200);
+  assert.equal((await (await call(onRequestGet, 'a', 'GET')).json()).collections.find(group => group.id === first.id).shareEnabled, 1);
   assert.equal((await (await call(onRequestGet, 'a', 'GET')).json()).collections.find(group => group.id === first.id).shareToken, token);
   let groups = (await (await call(onRequestGet, 'a', 'GET')).json()).collections;
   assert.deepEqual(groups.map(group => group.cardIds), [['a'], ['a']]);

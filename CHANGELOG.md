@@ -1,5 +1,7 @@
 #
 
+- Block access to disabled Showcase links and show the saved sharing status in the Showcase list.
+
 - Fit certificate viewer images and compact thumbnails into separate columns on mobile.
 
 - Shorten the shared footer privacy message.
