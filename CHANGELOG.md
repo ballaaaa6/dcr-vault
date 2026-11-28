@@ -1,5 +1,7 @@
 #
 
+- Show the Vault favorite star before the card name so it remains visible when the name is truncated.
+
 - Show the Showcase filters before storage locations in the Vault menu.
 
 - Enlarge the Vault favorite star and move the Favorites filter into the card filter menu.

@@ -206,7 +206,9 @@
 .vault-detail-image[hidden]{display:none}
 .vault-detail-photo-empty{padding:30px;color:var(--dcr-gray);font-size:var(--font-size-body)}
 .vault-row-main{flex:1;min-width:0}
-.vault-row-main b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vault-row-main b{display:flex;align-items:baseline;gap:4px;min-width:0}
+.vault-row-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vault-row-main .favorite-mark{flex:none}
 .vault-row-main .muted{font-size:var(--font-size-body)}
 .row-arrow{color:var(--dcr-red);font-size:22px;font-weight:800}
 .vault-selected{position:sticky;top:96px}
