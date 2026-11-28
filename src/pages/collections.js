@@ -27,14 +27,15 @@ function editDialog(group) {
 function addDialog() {
   const group = current();
   const sorted = [...cards].sort((a, b) => compareVaultCards(a, b, 'date-desc'));
-  const rows = sorted.map(card => `<label>${heartCheckbox(`name="card" value="${esc(card.id)}" ${group.cardIds.includes(card.id) ? 'checked' : ''}`)}<span><strong>${esc(card.name)}</strong><small>Cert ${esc(card.certNumber || '')}</small></span><span class="label-card-image">${vaultImage(card, 'label-image-empty', 'No photo')}</span></label>`).join('');
-  openDialog('Choose from Vault', `<form id="collection-cards-form"><p class="muted label-dialog-description">Select the cards you want in this showcase.</p><div class="label-vault-toolbar"><label class="label-select-all">${heartCheckbox(`data-collection-select-all ${cards.length ? '' : 'disabled'}`)} Select all</label>${vaultSortSelect('collection-vault-sort')}</div><div class="label-vault-list">${rows || '<p>No cards in your vault.</p>'}</div><div class="label-controls label-vault-actions"><button class="btn btn-primary" type="submit">Save selection</button></div></form>`);
+  const rows = sorted.map(card => `<label data-favorite="${Boolean(card.isFavorite)}">${heartCheckbox(`name="card" value="${esc(card.id)}" ${group.cardIds.includes(card.id) ? 'checked' : ''}`)}<span><strong>${esc(card.name)}</strong><small>Cert ${esc(card.certNumber || '')}</small></span><span class="label-card-image">${vaultImage(card, 'label-image-empty', 'No photo')}</span></label>`).join('');
+  openDialog('Choose from Vault', `<form id="collection-cards-form"><p class="muted label-dialog-description">Select the cards you want in this showcase.</p><div class="label-vault-toolbar"><label class="label-select-all">${heartCheckbox(`data-collection-select-all ${cards.length ? '' : 'disabled'}`)} Select all</label><label class="favorite-picker-filter"><input type="checkbox" data-favorite-only> ★ Favorites</label>${vaultSortSelect('collection-vault-sort')}</div><div class="label-vault-list">${rows || '<p>No cards in your vault.</p>'}</div><div class="label-controls label-vault-actions"><button class="btn btn-primary" type="submit">Save selection</button></div></form>`);
   updatePickerSelection();
 }
 function updatePickerSelection() {
   const all = dialog().querySelector('[data-collection-select-all]');
   if (!all) return;
-  const boxes = [...dialog().querySelectorAll('.label-vault-list input')];
+  const boxes = [...dialog().querySelectorAll('.label-vault-list label:not([hidden]) input')];
+  all.disabled = !boxes.length;
   const count = boxes.filter(box => box.checked).length;
   all.checked = boxes.length > 0 && count === boxes.length;
   all.indeterminate = count > 0 && count < boxes.length;
@@ -46,8 +47,9 @@ function changePicker(event) {
     const byId = new Map(cards.map(card => [card.id, card]));
     [...list.querySelectorAll('label')].sort((a, b) => compareVaultCards(byId.get(a.querySelector('input').value), byId.get(b.querySelector('input').value), event.target.value)).forEach(row => list.append(row));
   }
-  if (event.target.matches('[data-collection-select-all]')) list.querySelectorAll('input').forEach(box => { box.checked = event.target.checked; });
-  if (event.target.matches('[data-collection-select-all], .label-vault-list input')) updatePickerSelection();
+  if (event.target.matches('[data-favorite-only]')) list.querySelectorAll('label').forEach(row => { row.hidden = event.target.checked && row.dataset.favorite !== 'true'; });
+  if (event.target.matches('[data-collection-select-all]')) list.querySelectorAll('label:not([hidden]) input').forEach(box => { box.checked = event.target.checked; });
+  if (event.target.matches('[data-collection-select-all], [data-favorite-only], .label-vault-list input')) updatePickerSelection();
 }
 function shareDialog() {
   const group = current(), enabled = Boolean(group.shareEnabled);

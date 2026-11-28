@@ -1,3 +1,4 @@
+import {showToast} from '../components/toast.js';
 import {searchIcon} from '../components/search-icon.js';
 import {dropdown} from '../components/dropdown.js';
 import {switchIcon, optionsIcon, animateActionIcon} from '../components/action-icons.js';
@@ -30,6 +31,7 @@ const currencies = ['THB', 'USD', 'JPY', 'EUR', 'GBP', 'AUD', 'CAD', 'CNY', 'HKD
 let activeCards = [];
 let selectedId = '';
 let vaultBusy = false;
+const favoritePending = new Set();
 let bulkSelection = new Set();
 const selectableRow = card => `<div class="vault-select-row">${listRow(card)}<label class="vault-row-select">${heartCheckbox(`data-vault-select="${escapeHTML(card.id)}" aria-label="Select ${escapeHTML(card.name)} for deletion" ${bulkSelection.has(card.id) ? 'checked' : ''}`)}</label></div>`;
 let stopImagePrefetch = () => {};
@@ -76,6 +78,7 @@ export function vault(cards = [], locations = [], collections = []) {
       <form class="vault-toolbar" onsubmit="event.preventDefault(); window.__filterVault()">
         ${vaultSortSelect('vault-sort')}
         <div id="location-filter-wrap">${vaultFilter()}</div>
+        <button type="button" class="btn btn-ghost favorite-filter" id="vault-favorites" aria-pressed="false" onclick="window.__toggleFavorites()">★ Favorites <span>${cards.filter(card => card.isFavorite).length}</span></button>
         <div class="search-bar vault-query">
           <label class="sr-only" for="vault-q">Search your cards</label><input id="vault-q" placeholder="Search name, set or Cert number">
           ${searchClearButton()}
@@ -142,10 +145,48 @@ function privateInputs(card) {
     <div class="form-field"><div><label for="vault-notes">Notes</label>${vaultTooltip('notes', 'Notes')}</div><textarea id="vault-notes" class="form-control" name="notes" maxlength="2000" rows="2">${escapeHTML(card.notes || '')}</textarea></div>`;
 }
 
+// Lucide star, ISC license: https://lucide.dev/license
+function favoriteButton(card) {
+  return `<button class="vault-edit-button favorite-button" type="button" aria-label="Favorite" aria-pressed="${Boolean(card.isFavorite)}" onclick="window.__favoriteVault(this)"><span class="favorite-shape"><span class="favorite-wave"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26Z"/></svg></button>`;
+}
+
+window.__favoriteVault = async button => {
+  if (button.disabled) return;
+  const card = activeCards.find(item => item.id === selectedId);
+  if (!card || favoritePending.has(card.id)) return;
+  favoritePending.add(card.id);
+  vaultBusy = true;
+  const next = !card.isFavorite;
+  button.disabled = true;
+  button.setAttribute('aria-pressed', String(next));
+  try {
+    await updateCard(card.id, {isFavorite: next});
+    card.isFavorite = next;
+    const filter = document.getElementById('vault-favorites');
+    if (filter) filter.querySelector('span').textContent = activeCards.filter(item => item.isFavorite).length;
+    window.__filterVault();
+    showToast(next ? 'Added to favorites.' : 'Removed from favorites.', 'success');
+  } catch (error) {
+    button.setAttribute('aria-pressed', String(!next));
+    showToast(error.message || 'Favorite could not be saved.', 'error');
+  } finally { favoritePending.delete(card.id); vaultBusy = false; button.disabled = false; }
+};
+window.__toggleFavorites = async () => {
+  if (vaultBusy) return;
+  const form = document.getElementById('vault-edit');
+  if (form?.dataset.dirty === 'true') {
+    if (!await confirmDiscard()) return;
+    selectCard(selectedId, form.dataset.mode === 'edit-private' ? 'private' : 'item');
+  }
+  const button = document.getElementById('vault-favorites');
+  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  window.__filterVault();
+};
+
 function detailMarkup(card, mode = 'item') {
   const editing = mode.startsWith('edit-');
   const privateMode = mode === 'private' || mode === 'edit-private';
-  return `<div class="vault-detail-controls"><button class="vault-edit-button vault-detail-flip" type="button" onclick="window.__flipVault()" aria-label="${privateMode ? 'Show item information' : 'Show private vault details'}">${switchIcon()}</button>
+  return `<div class="vault-detail-controls">${editing ? '' : favoriteButton(card)}<button class="vault-edit-button vault-detail-flip" type="button" onclick="window.__flipVault()" aria-label="${privateMode ? 'Show item information' : 'Show private vault details'}">${switchIcon()}</button>
     <details class="vault-menu dropdown-control" data-dropdown-align="end"><summary class="vault-edit-button" aria-label="Card options">${optionsIcon()}</summary><div class="vault-menu-options dropdown-menu" role="menu">
     <button type="button" role="menuitem" onclick="window.__editVault('card')">Edit card</button><button type="button" role="menuitem" onclick="window.__editVault('private')">Edit private</button><button type="button" role="menuitem" onclick="window.__changeCardDetails()">Change Card Details</button><button class="vault-delete" type="button" role="menuitem" onclick="window.__deleteVault('${escapeHTML(card.id)}')">Delete card</button></div></details></div>
     ${editing ? `<form id="vault-edit" class="vault-edit" data-mode="${mode}" onsubmit="window.__saveDetail(event, '${escapeHTML(card.id)}')">
@@ -262,14 +303,14 @@ window.__filterVault = () => {
   const sort = document.getElementById('vault-sort').value;
   const matches = activeCards.filter(card => {
     const searchable = [card.name, card.setName, card.certNumber, card.cardNumber].join(' ').toLowerCase();
-    return (!document.getElementById('vault-location-filter')?.value || card.storageLocationId === document.getElementById('vault-location-filter').value) && (!document.getElementById('vault-collection-filter')?.value || getCollections().find(group => group.id === document.getElementById('vault-collection-filter').value)?.cardIds.includes(card.id)) && (!query || (cert ? normalizeCert(card.certNumber) === cert : searchable.includes(query)));
+    return (document.getElementById('vault-favorites')?.getAttribute('aria-pressed') !== 'true' || card.isFavorite) && (!document.getElementById('vault-location-filter')?.value || card.storageLocationId === document.getElementById('vault-location-filter').value) && (!document.getElementById('vault-collection-filter')?.value || getCollections().find(group => group.id === document.getElementById('vault-collection-filter').value)?.cardIds.includes(card.id)) && (!query || (cert ? normalizeCert(card.certNumber) === cert : searchable.includes(query)));
   });
   matches.sort((a, b) => compareVaultCards(a, b, sort));
   const list = document.getElementById('vault-list');
   const count = document.getElementById('vault-count');
   document.querySelector('.vault-layout').classList.toggle('is-empty', !matches.length);
   if (selectedId && matches.length && !matches.some(card => card.id === selectedId)) selectCard(matches[0].id);
-  list.innerHTML = matches.length ? matches.map(selectableRow).join('') : '<div class="empty-state">No cards match those filters.</div>';
+  list.innerHTML = matches.length ? matches.map(selectableRow).join('') : (document.getElementById('vault-favorites')?.getAttribute('aria-pressed') === 'true' && !activeCards.some(card => card.isFavorite) ? '<div class="empty-state">No favorites yet. Turn off Favorites and select the star on a card to add it.</div>' : '<div class="empty-state">No cards match those filters.</div>');
   orderVaultSelection();
   stopImagePrefetch();
   stopImagePrefetch = prefetchNearbyImages(list);

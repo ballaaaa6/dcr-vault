@@ -1,5 +1,7 @@
 #
 
+- Added private card favorites with an animated Vault star and filters in Vault and Showcase.
+
 - Refine the certificate lookup disclosure wording.
 
 - Shorten the certificate lookup disclosure.

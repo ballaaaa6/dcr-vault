@@ -23,6 +23,7 @@ export async function onRequestPatch({request, env, params}) {
     const allowed = new Set((groups.results || []).map(group => group.id));
     if (input.collectionIds.some(id => !allowed.has(id))) return error('Showcase list changed. Please try again.', 409);
   }
+  if ('isFavorite' in (input || {}) && typeof input.isFavorite !== 'boolean') return error('Invalid favorite status.');
   const patch = cleanPatch(input);
   if (!patch) return error('No valid card details were provided.');
   const values = Object.values(patch);
@@ -65,6 +66,7 @@ async function updateWithLocation(db, userId, id, value, columns, values, collec
 function cleanPatch(input) {
   if (!input || typeof input !== 'object') return null;
   const patch = {};
+  if (typeof input.isFavorite === 'boolean') patch.is_favorite = input.isFavorite ? 1 : 0;
   if ('certNumber' in input) {
     patch.cert_number = normalizeCertNumber(input.certNumber);
     if (!patch.cert_number) return null;
