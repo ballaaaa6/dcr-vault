@@ -1,5 +1,7 @@
 #
 
+- Refine the certificate lookup disclosure wording.
+
 - Shorten the certificate lookup disclosure.
 
 - Move the certificate disclosure beneath the lookup heading and clarify that card details may change.

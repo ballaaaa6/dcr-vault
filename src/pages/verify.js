@@ -55,7 +55,7 @@ export function verify(cards = []) {
     ${background ? `<img class="lookup-background" src="/assets/cert-background/${background}.webp" alt="" aria-hidden="true">` : ''}
     <div class="lookup-content">
     <h1 id="lookup-title">Certificate Lookup</h1>
-    <p class="lookup-description">Card details are provided by the owner. This page does not verify the card’s authenticity or condition.</p>
+    <p class="lookup-description">Card details are provided and maintained by the owner. This certificate page does not verify the card’s authenticity or condition.</p>
     <form class="search-bar lookup-search" onsubmit="window.__searchCertificate(event)">
       <label class="sr-only" for="certificate-search">Certificate number</label>
       <input id="certificate-search" name="cert" type="text" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{1,8}" placeholder="Enter a Cert Number" value="${escapeHTML(cert)}" required>
