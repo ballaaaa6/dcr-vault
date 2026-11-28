@@ -1,3 +1,7 @@
+## Selected vault card background - 2026-11-29
+
+- Reduce the selected card background opacity to 50%.
+
 ## Direct card reading and missing-field diagnostics - 2026-11-28
 
 - Request release year only, direct series and set readings, and per-field explanations when Gemini leaves year, series or set empty. Ask Gemini to capitalize English form values while preserving names and codes.
