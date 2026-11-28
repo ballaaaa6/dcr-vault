@@ -1,3 +1,7 @@
+## Notification inbox - 2026-11-29
+
+- Add an account notification bell, unread count, inbox and inline confirmation for deleting notifications. Prepare account-scoped storage for future notification sources.
+
 ## Selected vault card background - 2026-11-29
 
 - Reduce the selected card background opacity to 50%.

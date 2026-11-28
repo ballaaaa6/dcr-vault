@@ -3,6 +3,7 @@ import {positionPopup} from './dropdown.js';
 import {escapeHTML} from '../utils/format.js';
 import {signOut} from '../auth.js';
 import {bindSignOut, signOutDialog} from './sign-out-dialog.js';
+import {notificationsMarkup, bindNotifications} from './notifications.js';
 
 const items = [
   ['/', 'Home'],
@@ -62,6 +63,7 @@ export function header(activePath, user = null) {
           <img class="logo" src="/assets/logo/dcr-mark.svg" alt="">
           <span>Distinguished Card Registry</span>
         </a>
+        ${user ? notificationsMarkup() : ''}
         <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation">
           <span></span><span></span><span></span>
         </button>
@@ -74,6 +76,7 @@ export function header(activePath, user = null) {
 }
 
 export function bindHeader() {
+  bindNotifications();
   const headerElement = document.querySelector('.site-header');
   const toggle = document.querySelector('.menu-toggle');
   if (!headerElement || !toggle) return;
