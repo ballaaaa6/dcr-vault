@@ -7,7 +7,7 @@ export const historyDialog = () => `<dialog class="content-dialog history-dialog
   <button class="dialog-close content-dialog__close" type="button" data-history-close aria-label="Close">×</button>
   <div class="content-dialog__panel history-content"><h2 id="history-title">History</h2><p class="history-card" data-history-card></p>
   <div data-history-list aria-live="polite"></div><button class="btn btn-ghost" type="button" data-history-more hidden>Load more</button>
-  <p class="history-note">Only you can see this history. Changes are recorded from the launch of History.</p></div></dialog>`;
+  <p class="history-note">Only you can see this history.</p></div></dialog>`;
 
 function valueText(value) {
   if (value === null || value === undefined || value === '') return 'Not set';
@@ -18,7 +18,7 @@ function valueText(value) {
 }
 
 function renderEvent(event) {
-  const date = new Date(event.occurredAt * 1000).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+  const date = new Date(event.occurredAt * 1000).toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
   const title = event.kind === 'created' ? 'Added to Vault' : event.kind === 'imported' ? 'Imported to Vault' : 'Card updated';
   const changes = (event.changes || []).map(change => change.label === 'Notes'
     ? '<div class="history-change">Notes updated</div>'

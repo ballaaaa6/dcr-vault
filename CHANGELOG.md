@@ -1,3 +1,5 @@
+- Show History dates in English with abbreviated months and shorten the privacy note.
+
 - Add a bulk Favorite button to the Vault selection toolbar.
 
 - Added private per-card history for card details, acquisition information, and storage changes, with the latest events first and D1-compatible change tracking.
