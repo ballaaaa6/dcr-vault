@@ -1,3 +1,4 @@
+import {initializeFrontUpload} from './batch-front-upload.js';
 import {BatchIntakeState} from './batch-intake-state.js';
 import {renderBatch, confirmBatch} from './batch-intake-render.js';
 import {addBatchFiles, generateBatchCert, removeBatchCards, saveBatchCards, validBatchImage} from './batch-intake-actions.js';
@@ -9,13 +10,14 @@ export async function initializeBatchIntake() {
   const root = document.querySelector('.batch-intake-page');
   if (!root) return;
   const state = new BatchIntakeState(), selected = new Set(), timers = new Map(), cornersOpen = new Set();
-  let openId = '', filter = 'all', polling = false, fileQueue = Promise.resolve();
+  let openId = '', filter = 'all', polling = false;
+  const uploads = initializeFrontUpload(root, state, () => {filter = 'all'; render();});
   const render = () => { renderBatch(state, openId, selected, filter); if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true); };
   const report = cause => showToast(cause.message || 'Could not update the card. Try again.', 'error');
   const flush = id => state.flush(id).catch(cause => {report(cause); if (state.item(id)?.conflict) render();});
   try { await state.initialize(); openId = state.items[0]?.id || ''; render(); }
   catch (cause) {report(cause); return;}
-  const warnUnsaved = event => {if (state.pending.size || state.active) {event.preventDefault(); event.returnValue = '';}};
+  const warnUnsaved = event => {if (uploads.busy || state.pending.size || state.active) {event.preventDefault(); event.returnValue = '';}};
   window.addEventListener('beforeunload', warnUnsaved);
 
   root.addEventListener('dragover', event => {
@@ -49,10 +51,7 @@ export async function initializeBatchIntake() {
     const id = event.target.closest('[data-batch-item]')?.dataset.batchItem;
     try {
       if (event.target.id === 'batch-front-input') {
-        const files = [...event.target.files]; event.target.value = '';
-        fileQueue = fileQueue.catch(() => {}).then(() => addBatchFiles(state, files));
-        const result = await fileQueue; filter = 'all'; render();
-        if (result.added) showToast(`${result.added} image${result.added === 1 ? '' : 's'} added${result.failed ? `; ${result.failed} failed` : ''}.`, result.failed ? 'warning' : 'success');
+        uploads.add([...event.target.files]); event.target.value = '';
         return;
       }
       if (event.target.id === 'batch-select-all') {
@@ -60,6 +59,7 @@ export async function initializeBatchIntake() {
         render(); return;
       }
       if (event.target.id === 'batch-switch') {
+        if (uploads.busy) throw new Error('Wait for image uploads to finish.');
         try {await state.switchBatch(event.target.value); selected.clear(); openId = state.items[0]?.id || ''; filter = 'all';}
         finally {render();}
         return;
@@ -104,6 +104,7 @@ export async function initializeBatchIntake() {
     if (!button) return;
     const id = button.closest('[data-batch-item]')?.dataset.batchItem, action = button.dataset.batchAction;
     try {
+      if (uploads.busy && ['new-batch','remove','remove-selected','remove-all'].includes(action)) throw new Error('Wait for image uploads to finish.');
       if (action === 'toggle') {openId = openId === id ? '' : id; render();}
       else if (action === 'reading-details') button.closest('[data-batch-item]').querySelector('[data-batch-reading-dialog]').showModal();
       else if (action === 'add-blank') {const item = await state.addItem(); openId = item.id; filter = 'all'; render();}

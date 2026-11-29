@@ -1752,3 +1752,5 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 - Save profile photos independently from personal details and allow positioning photos with a circular crop guide.
 
 - Added location card management with the shared vault picker, sorting, and location options menu.
+
+- Add front-image drag and drop with immediate received counts, per-file completion progress, and persistent upload errors.

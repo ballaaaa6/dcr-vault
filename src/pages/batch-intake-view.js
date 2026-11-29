@@ -20,8 +20,8 @@ const readingErrors = {quota:'Reading quota reached. Try again later.', timeout:
 export function batchIntakeMarkup() {
   return `<main class="app-page intake-page batch-intake-page"><header class="page-heading"><h1>Add a card to your vault</h1>
     <p class="page-description">Card details and photos appear on the public certificate; your vault details remain private.</p></header>
-    <section class="batch-add-bar"><div><h2>Add front images</h2><p>Choose one or more front images. Each image creates one card.</p></div>
-    <label class="btn btn-ghost" for="batch-front-input">Choose images</label><input id="batch-front-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></section>
+    <section class="batch-add-bar" data-front-drop><div><h2>Add front images</h2><p>Drop front images here or choose images. JPG, PNG or WebP, up to 10 MB each. Each image creates one card.</p></div>
+    <button type="button" class="btn btn-ghost" data-front-choose>Choose images</button><input id="batch-front-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="front-upload-status" hidden><p role="status" aria-live="polite" data-front-status></p><progress data-front-progress></progress><ul data-front-errors></ul></div></section>
     <div class="batch-heading"><div><h2>Your cards <span id="batch-count"></span></h2><p id="batch-summary" aria-live="polite"></p><div id="batch-picker"></div></div><div class="batch-heading-actions">
     <button class="btn btn-ghost" type="button" data-batch-action="new-batch">Start new batch</button><button class="btn btn-ghost" type="button" data-batch-action="add-blank">Add blank card</button><button class="btn btn-ghost" type="button" data-batch-action="cancel-reading">Stop reading</button><button class="btn btn-primary" type="button" data-batch-action="identify-all">Identify cards</button></div></div>
     <div class="batch-progress"><div><strong>Identification progress</strong><span id="batch-progress-text"></span></div><progress id="batch-progress" max="1" value="0"></progress></div>

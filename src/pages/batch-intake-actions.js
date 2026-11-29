@@ -8,15 +8,17 @@ export function validBatchImage(file) {
   return file && ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size > 0 && file.size <= 10 * 1024 * 1024;
 }
 
-export async function addBatchFiles(state, files, report = showToast) {
+export async function addBatchFiles(state, files, report = showToast, onProgress = () => {}) {
   let added = 0, failed = 0;
+  onProgress({added, failed, total:files.length});
   for (const file of files) {
-    if (!validBatchImage(file)) {failed++; report(`${file.name}: choose a JPG, PNG or WebP up to 10 MB.`, 'error'); continue;}
+    if (!validBatchImage(file)) {failed++; report(`${file.name}: choose a JPG, PNG or WebP up to 10 MB.`, 'error'); onProgress({added, failed, total:files.length}); continue;}
     try {
       let item = state.items.find(card => card.saveStatus === 'draft' && !Object.values(card.draft).some(Boolean) && !state.images.some(image => image.itemId === card.id));
       if (!item) item = await state.addItem();
       await state.upload(item.id, 'front', file); added++;
     } catch (cause) {failed++; report(`${file.name}: ${cause.message || 'Upload failed. Try again.'}`, 'error');}
+    onProgress({added, failed, total:files.length});
   }
   return {added, failed};
 }

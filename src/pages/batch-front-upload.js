@@ -1,0 +1,43 @@
+import {addBatchFiles} from './batch-intake-actions.js';
+
+export function initializeFrontUpload(root, state, render) {
+  const zone = root.querySelector('[data-front-drop]');
+  const panel = zone.querySelector('.front-upload-status');
+  const status = zone.querySelector('[data-front-status]');
+  const progress = zone.querySelector('[data-front-progress]');
+  const errors = zone.querySelector('[data-front-errors]');
+  let queue = Promise.resolve(), pending = 0, total = 0, added = 0, failed = 0;
+  const update = () => {
+    panel.hidden = false;
+    status.textContent = pending ? `${total} images received · ${added} added · ${failed} failed · Preparing / uploading…` : `${added} images added to this batch · ${failed} failed`;
+    progress.max = Math.max(1, total); progress.value = added + failed;
+    zone.setAttribute('aria-busy', String(pending > 0));
+  };
+  const add = files => {
+    if (!files.length) return;
+    if (!pending) {total = 0; added = 0; failed = 0; errors.replaceChildren();}
+    total += files.length; pending++; update();
+    queue = queue.catch(() => {}).then(async () => {
+      let previousAdded = 0, previousFailed = 0;
+      try {
+        await addBatchFiles(state, files, message => {
+          const file = files[previousAdded + previousFailed];
+          const row = document.createElement('li'); row.textContent = message;
+          if (file) {
+            const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn btn-ghost'; retry.textContent = 'Retry';
+            retry.addEventListener('click', () => {retry.disabled = true; add([file]);}); row.append(retry);
+          }
+          errors.append(row);
+        }, result => {
+          added += result.added - previousAdded; failed += result.failed - previousFailed;
+          previousAdded = result.added; previousFailed = result.failed; update();
+        });
+      } finally {pending--; update(); if (root.isConnected && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render();}
+    });
+  };
+  zone.querySelector('[data-front-choose]').addEventListener('click', () => zone.querySelector('input').click());
+  zone.addEventListener('dragover', event => {event.preventDefault(); zone.classList.add('is-dragging');});
+  zone.addEventListener('dragleave', event => {if (!zone.contains(event.relatedTarget)) zone.classList.remove('is-dragging');});
+  zone.addEventListener('drop', event => {event.preventDefault(); event.stopPropagation(); zone.classList.remove('is-dragging'); add([...event.dataTransfer.files]);});
+  return {add, get busy() {return pending > 0;}};
+}
