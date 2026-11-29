@@ -1,3 +1,7 @@
+## Notification panel pointer - 2026-11-29
+
+- Position the notification panel below the header and add a pointer toward the bell.
+
 ## Notification bell alignment - 2026-11-29
 
 - Center the bell inside its circular background and place it before the account control on desktop.
