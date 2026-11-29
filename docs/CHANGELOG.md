@@ -1,3 +1,7 @@
+## Notification bell alignment - 2026-11-29
+
+- Center the bell inside its circular background and place it before the account control on desktop.
+
 ## Notification inbox - 2026-11-29
 
 - Add an account notification bell, unread count, inbox and inline confirmation for deleting notifications. Prepare account-scoped storage for future notification sources.
