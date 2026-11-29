@@ -19,3 +19,13 @@
 
 :root{--favorite-yellow:#ffd43b;--favorite-gray:#c4c4c4}
 :root{--notification-bell-yellow:#ffb91d;--notification-bell-orange:#ff981c;--notification-bell-shine:#fff7e7;--notification-bell-background:#861923}
+
+:root{
+  --batch-queued-bg:#eee6ff;--batch-queued-text:#593097;
+  --batch-reading-bg:#e2f0ff;
+  --batch-review-bg:#fff3c4;--batch-review-text:#674b00;
+  --batch-quota-bg:#f2eadf;--batch-quota-text:#634a30;
+  --batch-incomplete-bg:#ffe9d4;--batch-incomplete-text:#853600;
+  --batch-saving-bg:#d9f4f4;--batch-saving-text:#07565b;
+  --batch-cancelled-bg:#ebe8ef;--batch-cancelled-text:#574961;
+}

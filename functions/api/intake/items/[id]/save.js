@@ -4,7 +4,9 @@ import {createIntakeCard} from '../../../../_utils/intake-save.js';
 import {saveIntakeImages} from '../../../../_utils/intake-save-images.js';
 
 async function findItem(db, id, user, now) {
-  return db.prepare(`SELECT i.* FROM intake_items i JOIN intake_batches b ON b.id = i.batch_id AND b.user_id = i.user_id
+  return db.prepare(`SELECT i.*, EXISTS (
+    SELECT 1 FROM intake_images img WHERE img.item_id = i.id AND img.user_id = i.user_id AND img.side = 'front'
+  ) AS has_front FROM intake_items i JOIN intake_batches b ON b.id = i.batch_id AND b.user_id = i.user_id
     WHERE i.id = ? AND i.user_id = ? AND i.deleted_at IS NULL AND b.status = 'active' AND b.expires_at > ?`)
     .bind(id, user, now).first();
 }
@@ -40,6 +42,7 @@ export async function onRequestPost({request, env, params}) {
   if (item.save_status === 'saved') return item.saved_card_id ? json({cardId:item.saved_card_id, status:'saved'}) : error('This card was removed from your vault.', 410);
   if (item.save_status === 'draft') {
     if (item.version !== body.version) return json({error:'This card changed. Reload and try again.', code:'draft_changed'}, 409);
+    if (!item.has_front) return json({error:'Add a front image first.', code:'front_image_required'}, 400);
     const result = await createIntakeCard(env.DB, item, user, now);
     if (result.error === 'missing_fields') return json({error:'Complete the required card details and enter a valid Cert number.', code:'missing_fields'}, 400);
     if (result.error === 'cert_conflict') return json({error:'This Cert number is already used. Choose another number.', code:'cert_conflict'}, 409);

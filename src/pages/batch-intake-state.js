@@ -12,7 +12,6 @@ export class BatchIntakeState {
     this.batches = batches.length ? batches : [this.batch];
     await this.refresh();
     await this.removeSavedItems();
-    if (!this.items.length) await this.addItem();
   }
 
   async refresh() {
@@ -44,7 +43,6 @@ export class BatchIntakeState {
       if (this.pending.size) throw new Error('Wait for current changes to finish before switching batches.');
       this.batch = result.batch; this.items = result.items; this.images = result.images;
       await this.removeSavedItems();
-      if (!this.items.length) await this.addItem();
     } finally {this.active--;}
   }
 
@@ -52,18 +50,6 @@ export class BatchIntakeState {
     this.generation++; this.active++;
     try {const {item} = await this.client.createIntakeItem(this.batch.id); this.items.push(item); return item;}
     finally {this.active--;}
-  }
-
-  async startNewBatch() {
-    if (this.active || this.pending.size) throw new Error('Wait for current changes to finish before starting a new batch.');
-    this.active++; this.generation++;
-    try {
-      if (this.batch) {await this.client.completeIntakeBatch(this.batch.id); this.batches = this.batches.filter(batch => batch.id !== this.batch.id); this.batch = null;}
-      this.batch = (await this.client.createIntakeBatch()).batch;
-      this.batches.unshift(this.batch);
-      this.items = []; this.images = [];
-      return await this.addItem();
-    } finally {this.active--;}
   }
 
   stage(id, key, value) {
@@ -190,14 +176,4 @@ export class BatchIntakeState {
     } finally {this.active--;}
   }
 
-  async cancelReading() {
-    this.active++; this.generation++;
-    try {
-      const result = await this.client.cancelIntakeReading(this.batch.id);
-      for (const item of this.items) if (['queued','reading'].includes(item.readingStatus) && item.saveStatus === 'draft') {
-        item.readingStatus = 'idle'; item.errorCode = '';
-      }
-      return result;
-    } finally {this.active--;}
-  }
 }

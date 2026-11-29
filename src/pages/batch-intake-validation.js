@@ -9,9 +9,10 @@ export function missingBatchFields(item) {
     .map(([, label]) => label);
 }
 
-export function batchReady(item, items) {
+export function batchReady(item, items, images) {
   if (item.saveStatus === 'images_pending') return true;
   if (item.saveStatus !== 'draft' || item.conflict || missingBatchFields(item).length) return false;
+  if (!images.some(image => image.itemId === item.id && image.side === 'front')) return false;
   const cert = normalizeCert(item.draft.certNumber);
   return !items.some(other => other.id !== item.id && other.saveStatus !== 'saved' && normalizeCert(other.draft.certNumber) === cert);
 }

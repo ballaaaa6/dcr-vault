@@ -1,7 +1,7 @@
 import {initializeFrontUpload} from './batch-front-upload.js';
 import {BatchIntakeState} from './batch-intake-state.js';
-import {renderBatch, confirmBatch} from './batch-intake-render.js';
-import {addBatchFiles, generateBatchCert, removeBatchCards, saveBatchCards, validBatchImage} from './batch-intake-actions.js';
+import {renderBatch, renderBatchSelection, confirmBatch} from './batch-intake-render.js';
+import {generateBatchCert, removeBatchCards, saveBatchCards, validBatchImage} from './batch-intake-actions.js';
 import {showToast} from '../components/toast.js';
 import {batchReady} from './batch-intake-validation.js';
 import {animateCornerSwitch} from '../components/corner-switch.js';
@@ -55,8 +55,9 @@ export async function initializeBatchIntake() {
         return;
       }
       if (event.target.id === 'batch-select-all') {
-        selected.clear(); if (event.target.checked) state.items.filter(item => item.saveStatus !== 'saved').forEach(item => selected.add(item.id));
-        render(); return;
+        selected.clear();
+        if (event.target.checked) event.target.dataset.ids.split(' ').filter(Boolean).forEach(id => selected.add(id));
+        renderBatchSelection(selected); return;
       }
       if (event.target.id === 'batch-switch') {
         if (uploads.busy) throw new Error('Wait for image uploads to finish.');
@@ -65,7 +66,7 @@ export async function initializeBatchIntake() {
         return;
       }
       if (!id) return;
-      if (event.target.matches('[data-batch-select]')) {event.target.checked ? selected.add(id) : selected.delete(id); render(); return;}
+      if (event.target.matches('[data-batch-select]')) {event.target.checked ? selected.add(id) : selected.delete(id); renderBatchSelection(selected); return;}
       if (event.target.id === `batch-${id}-grade`) {state.stage(id, 'gradeLabel', event.target.value); await state.flush(id); render(); return;}
       if (event.target.dataset.batchPhoto) {
         const file = event.target.files?.[0];
@@ -104,22 +105,18 @@ export async function initializeBatchIntake() {
     if (!button) return;
     const id = button.closest('[data-batch-item]')?.dataset.batchItem, action = button.dataset.batchAction;
     try {
-      if (uploads.busy && ['new-batch','remove','remove-selected','remove-all'].includes(action)) throw new Error('Wait for image uploads to finish.');
+      if (uploads.busy && ['remove','remove-selected'].includes(action)) throw new Error('Wait for image uploads to finish.');
       if (action === 'toggle') {openId = openId === id ? '' : id; render();}
       else if (action === 'reading-details') button.closest('[data-batch-item]').querySelector('[data-batch-reading-dialog]').showModal();
-      else if (action === 'add-blank') {const item = await state.addItem(); openId = item.id; filter = 'all'; render();}
-      else if (action === 'new-batch') {if (await confirmBatch('Start a new batch?', 'Save or remove all draft cards in this batch first. Saved cards remain in your vault.', 'Start new batch')) {const item = await state.startNewBatch(); selected.clear(); openId = item.id; filter = 'all'; render();}}
-      else if (action === 'select-ready') {selected.clear(); state.items.filter(item => batchReady(item, state.items)).forEach(item => selected.add(item.id)); render();}
-      else if (action === 'cancel-reading') {if (await confirmBatch('Stop reading?', 'Queued cards will stop. A request already sent may finish, but its result will be discarded.', 'Stop reading')) {const result = await state.cancelReading(); showToast(`Stopped reading ${result.cancelled} card${result.cancelled === 1 ? '' : 's'}.`, 'warning'); render();}}
+      else if (action === 'select-ready') {selected.clear(); state.items.filter(item => batchReady(item, state.items, state.images)).forEach(item => selected.add(item.id)); renderBatchSelection(selected);}
       else if (action === 'resolve-conflict') {if (await confirmBatch('Keep your edits?', 'These fields also changed in another session. Keeping your edits will replace the conflicting saved values.', 'Keep my edits')) {await state.resolveConflict(id); render();}}
       else if (action === 'previous' || action === 'next') {const index = state.items.findIndex(item => item.id === id) + (action === 'next' ? 1 : -1); if (state.items[index]) {openId = state.items[index].id; filter = 'all'; render();}}
       else if (action === 'cert') {await generateBatchCert(state, id); render();}
       else if (action === 'identify' || action === 'identify-all') await identify(state, action === 'identify' ? [id] : eligibleIds(state), render);
       else if (action === 'save') {await saveBatchCards(state, [id], render); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
       else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); openId = state.items[0]?.id || ''; render();}}
-      else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}
+      else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items, state.images);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}
       else if (action === 'remove-selected') {if (await removeBatchCards(state, [...selected])) {selected.clear(); openId = state.items[0]?.id || ''; render();}}
-      else if (action === 'remove-all') {const ids = state.items.filter(item => item.saveStatus === 'draft').map(item => item.id); if (await removeBatchCards(state, ids)) {selected.clear(); openId = state.items[0]?.id || ''; render();}}
     } catch (cause) {report(cause);}
   });
 
@@ -129,8 +126,8 @@ export async function initializeBatchIntake() {
       for (const id of state.pending.keys()) if (!state.item(id)?.conflict && !state.locks.has(id)) state.flush(id).catch(() => {});
       return;
     }
-    if (polling || root.querySelector('.batch-card-body')?.contains(document.activeElement) || root.querySelector('dialog[open], .dropdown-control[open]')) return;
-    try {polling = true; if (await state.refresh()) render();} catch { /* Keep the local draft visible and retry on the next poll. */ }
+    if (polling || root.querySelector('.batch-card-body')?.contains(document.activeElement) || root.querySelector('dialog[open], .dropdown-control[open], .batch-remove.is-closing')) return;
+    try {polling = true; if (await state.refresh() && !root.querySelector('.batch-remove.is-closing, dialog[open]')) render();} catch { /* Keep the local draft visible and retry on the next poll. */ }
     finally {polling = false;}
   }, 5000);
 }

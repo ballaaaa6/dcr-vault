@@ -24,7 +24,8 @@ export async function createIntakeCard(db, item, user, now) {
   const insertSql = INSERT_CARD.replace(/VALUES \(([^)]+)\)$/, `SELECT $1 WHERE EXISTS
     (SELECT 1 FROM intake_items i JOIN intake_batches b ON b.id = i.batch_id AND b.user_id = i.user_id
      WHERE i.id = ? AND i.user_id = ? AND i.version = ? AND i.save_status = 'draft' AND i.deleted_at IS NULL
-     AND b.status = 'active' AND b.expires_at > ?)`);
+     AND b.status = 'active' AND b.expires_at > ?
+     AND EXISTS (SELECT 1 FROM intake_images img WHERE img.item_id = i.id AND img.user_id = i.user_id AND img.side = 'front'))`);
   const insert = db.prepare(insertSql).bind(item.id, user, ...cardValues(card), now, now, item.id, user, item.version, now);
   const transition = db.prepare(`UPDATE intake_items SET saved_card_id = id, save_status = 'images_pending',
     version = version + 1, updated_at = ? WHERE id = ? AND user_id = ? AND version = ? AND save_status = 'draft'

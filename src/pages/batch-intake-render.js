@@ -5,28 +5,51 @@ import {dropdown} from '../components/dropdown.js';
 export function renderBatch(state, openId, selected, filter) {
   const root = document.querySelector('#batch-items');
   if (!root) return;
-  const visible = state.items.filter(item => filter === 'all' || (filter === 'saved' ? item.saveStatus === 'saved' : filter === 'failed' ? item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending' : item.readingStatus === filter));
+  const items = state.items.filter(item => item.saveStatus !== 'draft' || Object.values(item.draft).some(Boolean)
+    || state.images.some(image => image.itemId === item.id));
+  const unsaved = items.filter(item => item.saveStatus !== 'saved');
+  const selectable = new Set(unsaved.map(item => item.id));
+  for (const id of selected) if (!selectable.has(id)) selected.delete(id);
+  document.querySelector('#batch-workspace').hidden = !items.length;
+  const visible = items.filter(item => filter === 'all' || (filter === 'saved' ? item.saveStatus === 'saved' : filter === 'failed' ? item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending' : item.readingStatus === filter));
   unmountBatchCatalogs();
-  root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, state.items.indexOf(item), item.id === openId, selected.has(item.id))).join('');
+  root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, items.indexOf(item), item.id === openId, selected.has(item.id))).join('');
   mountBatchCatalogs(root);
   document.querySelector('#batch-empty').hidden = Boolean(visible.length);
-  document.querySelector('#batch-count').textContent = `(${state.items.length})`;
+  document.querySelector('#batch-count').textContent = `(${items.length})`;
   const picker = document.querySelector('#batch-picker');
+  if (items.length) document.querySelector('#batch-heading-details').append(picker);
+  else document.querySelector('#batch-workspace').before(picker);
   picker.innerHTML = state.batches.length > 1 ? dropdown({id:'batch-switch', label:'Open batch', value:state.batch.id,
     options:state.batches.map(batch => [batch.id, `Batch from ${new Date(batch.createdAt * 1000).toLocaleString()}`])}) : '';
-  const count = status => state.items.filter(item => item.readingStatus === status).length;
-  const saved = state.items.filter(item => item.saveStatus === 'saved').length;
-  const attention = state.items.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending').length;
+  const count = status => items.filter(item => item.readingStatus === status).length;
+  const saved = items.filter(item => item.saveStatus === 'saved').length;
+  const attention = items.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending').length;
   document.querySelector('#batch-summary').textContent = `${saved} saved · ${count('review')} to review · ${attention} need attention`;
-  const withFront = state.items.filter(item => state.images.some(image => image.itemId === item.id && image.side === 'front'));
+  const withFront = items.filter(item => state.images.some(image => image.itemId === item.id && image.side === 'front'));
   const identified = withFront.filter(item => item.readingStatus === 'review').length, total = withFront.length;
   document.querySelector('#batch-progress-text').textContent = `${Math.min(identified,total)} / ${total} · ${count('reading')} analyzing · ${count('queued')} in queue`;
   const progress = document.querySelector('#batch-progress'); progress.max = Math.max(1,total); progress.value = Math.min(identified,total);
+  document.querySelectorAll('[data-batch-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.batchFilter === filter)));
+  const selectAll = document.querySelector('#batch-select-all');
+  selectAll.disabled = !unsaved.length;
+  selectAll.dataset.ids = unsaved.map(item => item.id).join(' ');
+  renderBatchSelection(selected);
+}
+
+export function renderBatchSelection(selected) {
+  const selectAll = document.querySelector('#batch-select-all');
+  const ids = selectAll.dataset.ids?.split(' ').filter(Boolean) || [];
+  selectAll.checked = ids.length > 0 && selected.size === ids.length;
+  selectAll.indeterminate = selected.size > 0 && !selectAll.checked;
+  document.querySelectorAll('[data-batch-select]').forEach(input => {
+    input.checked = selected.has(input.closest('[data-batch-item]').dataset.batchItem);
+  });
+  document.querySelectorAll('[data-batch-action="remove-selected"], [data-batch-action="save-selected"]').forEach(button => {
+    button.disabled = !selected.size;
+  });
   document.querySelector('#batch-selected-count').textContent = `${selected.size} selected`;
   document.querySelector('.batch-bulk').classList.toggle('has-selection', selected.size > 0);
-  const unsaved = state.items.filter(item => item.saveStatus !== 'saved');
-  document.querySelector('#batch-select-all').checked = Boolean(unsaved.length) && unsaved.every(item => selected.has(item.id));
-  document.querySelectorAll('[data-batch-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.batchFilter === filter)));
 }
 
 export function confirmBatch(title, description, action = 'Continue') {

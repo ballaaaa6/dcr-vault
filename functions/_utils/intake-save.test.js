@@ -26,21 +26,25 @@ async function setup() {
   return {sql,id,call,now};
 }
 
-test('saves a draft once and repeats safely without creating another card', async () => {
+function addFrontImage(sql, id) {
+  sql.prepare('INSERT INTO intake_images(item_id,user_id,side,object_key,content_type,byte_size,sha256,version,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+    .run(id,'a','front','missing','image/jpeg',3,'digest',1,1);
+}
+
+test('requires a front image before creating a vault card', async () => {
   const {sql,id,call} = await setup();
   assert.equal((await call('b')).status,404);
-  const first = await call('a'); assert.equal(first.status,200);
-  assert.deepEqual(await first.json(),{cardId:id,status:'saved'});
-  const again = await call('a'); assert.equal(again.status,200);
-  assert.equal(sql.prepare('SELECT count(*) AS n FROM cards').get().n,1);
-  assert.equal(sql.prepare('SELECT cert_number FROM cards WHERE id = ?').get(id).cert_number,'00000012');
-  sql.prepare('DELETE FROM cards WHERE id = ?').run(id);
-  assert.equal((await call('a')).status,410);
+  const response = await call('a');
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).code,'front_image_required');
+  assert.equal(sql.prepare('SELECT save_status FROM intake_items WHERE id = ?').get(id).save_status,'draft');
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM cards').get().n,0);
   sql.close();
 });
 
 test('reports cert collisions without creating a partial card', async () => {
   const {sql,id,call,now} = await setup();
+  addFrontImage(sql, id);
   sql.prepare('INSERT INTO cards(id,user_id,name,cert_number,created_at,updated_at) VALUES (?,?,?,?,?,?)').run(crypto.randomUUID(),'b','Other','00000012',now,now);
   const response = await call('a'); assert.equal(response.status,409);
   assert.equal((await response.json()).code,'cert_conflict');
@@ -51,8 +55,7 @@ test('reports cert collisions without creating a partial card', async () => {
 
 test('keeps a saved card retryable when a draft image is unavailable', async () => {
   const {sql,id,call} = await setup();
-  sql.prepare('INSERT INTO intake_images(item_id,user_id,side,object_key,content_type,byte_size,sha256,version,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
-    .run(id,'a','front','missing','image/jpeg',3,'digest',1,1);
+  addFrontImage(sql, id);
   const first = await call('a');
   assert.deepEqual(await first.json(), {cardId:id,status:'images_pending',failedImages:['front']});
   assert.equal(sql.prepare('SELECT count(*) AS n FROM cards').get().n,1);
@@ -60,7 +63,11 @@ test('keeps a saved card retryable when a draft image is unavailable', async () 
     .run(id,'a','front','saved-image','image/jpeg',3,'digest',1);
   const retry = await call('a');
   assert.deepEqual(await retry.json(), {cardId:id,status:'saved'});
+  assert.deepEqual(await (await call('a')).json(), {cardId:id,status:'saved'});
+  assert.equal(sql.prepare('SELECT cert_number FROM cards WHERE id = ?').get(id).cert_number,'00000012');
   assert.equal(sql.prepare('SELECT count(*) AS n FROM cards').get().n,1);
+  sql.prepare('DELETE FROM cards WHERE id = ?').run(id);
+  assert.equal((await call('a')).status,410);
   sql.close();
 });
 

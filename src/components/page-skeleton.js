@@ -10,9 +10,7 @@ function homeSkeleton() {
 }
 
 function intakeSkeleton() {
-  const photos = Array.from({length: 2}, () => `<div class="upload-item">${bar('sk-label')}<div class="upload-frame">${bar('sk-upload')}</div></div>`).join('');
-  const fields = Array.from({length: 9}, (_, index) => `<div class="${[0, 3, 4, 5, 6].includes(index) ? 'sk-wide' : ''}">${field()}</div>`).join('');
-  return `<main class="app-page intake-page batch-intake-page sk-page">${heading()}<div class="batch-add-bar">${bar('sk-medium')}${bar('sk-button')}</div><div class="batch-heading">${bar('sk-section-title')}${bar('sk-button')}</div><div class="batch-card"><div class="batch-card-header">${bar('sk-thumbnail')}${bar('sk-medium')}</div><div class="batch-card-body"><div class="intake-grid">${panel(`<div class="section-heading"><div>${bar('sk-section-title')}${bar()}</div></div><span class="skeleton sk-corner-switch"></span><div class="upload-grid">${photos}</div><div class="identification-actions">${bar('identification-notice')}${bar('sk-button')}</div>`, 'intake-card sk-intake-images')}${panel(`<div class="section-heading"><div>${bar('sk-section-title')}${bar()}</div></div><div class="field-grid">${fields}</div>${bar('sk-button manual-submit')}`, 'intake-card')}</div></div></div></main>`;
+  return `<main class="app-page intake-page batch-intake-page sk-page">${heading()}<div class="batch-add-bar">${bar('sk-medium')}${bar('sk-button')}</div></main>`;
 }
 
 function vaultSkeleton() {

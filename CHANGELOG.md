@@ -1,3 +1,8 @@
+## 2026-11-30 - Simplify Add Card batch controls
+
+- Start new card drafts from front image uploads and require a front image to save.
+- Use shared heart selectors and animated red remove buttons, color-code batch statuses, and simplify batch actions.
+
 ## 2026-11-30 - Restore original card-reading instructions
 
 - Remove successfully saved cards from the Add Card batch when returning to the page.

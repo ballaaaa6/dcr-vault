@@ -9,7 +9,7 @@ export function initializeCornerCloseAnimation() {
     button.classList.add('is-closing');
     setTimeout(() => {
       button.classList.remove('is-closing');
-      if (!button.isConnected || (button.matches('.dialog-close') && !button.closest('dialog')?.open)) return;
+      if (!button.isConnected || (button.closest('dialog:not([open])'))) return;
       replaying.add(button);
       button.click();
       replaying.delete(button);

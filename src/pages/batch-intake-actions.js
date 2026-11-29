@@ -35,7 +35,11 @@ export async function saveBatchCards(state, ids, onChange = () => {}) {
   for (const id of ids) {
     try {
       const item = state.item(id);
-      if (!item || !batchReady(item, state.items)) {
+      if (item?.saveStatus === 'draft' && !state.images.some(image => image.itemId === id && image.side === 'front')) {
+        item.validationError = 'Add a front image first.';
+        failed++; continue;
+      }
+      if (!item || !batchReady(item, state.items, state.images)) {
         if (item) {const missing = missingBatchFields(item); item.validationError = item.conflict ? 'Resolve changes from another session first.' : missing.length ? `Complete: ${missing.join(', ')}` : 'Cert number is duplicated in this batch.';}
         failed++; continue;
       }
@@ -53,6 +57,5 @@ export async function saveBatchCards(state, ids, onChange = () => {}) {
 export async function removeBatchCards(state, ids) {
   if (!ids.length || !await confirmBatch('Remove cards?', `Remove ${ids.length} draft card${ids.length === 1 ? '' : 's'}? Saved cards stay in your vault.`, 'Remove')) return false;
   for (const id of ids) await state.remove(id);
-  if (!state.items.length) await state.addItem();
   return true;
 }
