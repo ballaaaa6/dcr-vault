@@ -17,7 +17,8 @@ export function sheetPreviewSide(labels, side, sheet, background) {
     const x = 8.5 + row * 70;
     const y = 185 - (side === 'back' ? 9 - col : col) * 20;
     const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(side === 'back' ? label.backSvg : label.frontSvg)}`;
-    return `<g class="sheet-preview-label" data-label-index="${index}" tabindex="0" role="img" aria-label="Certificate ${esc(label.cert)}, ${side}"><image x="${x}" y="${y}" width="70" height="20" href="${esc(image)}" /></g>`;
+    const imageId = `sheet-${sheet}-${side}-label-${index}`;
+    return `<g class="sheet-preview-label" data-label-index="${index}" tabindex="0" role="img" aria-label="Certificate ${esc(label.cert)}, ${side}"><image id="${imageId}" x="${x}" y="${y}" width="70" height="20" href="${esc(image)}" /><use class="sheet-preview-magnified" href="#${imageId}" /></g>`;
   }).join('');
   return `<figure class="sheet-page"><figcaption>Sheet ${sheet} · ${side}</figcaption><svg class="sheet-page-image" viewBox="0 0 297 210" aria-label="Sheet ${sheet} ${side}"><image href="${esc(background)}" width="210" height="297" transform="translate(0 210) rotate(-90)" />${items}</svg></figure>`;
 }

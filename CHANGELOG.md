@@ -1,3 +1,5 @@
+- Let pointer movement select the original label positions through enlarged sheet previews.
+
 - Rotate both complete A4 sheet previews to landscape and fit them vertically in the dialog.
 
 - Match the sheet preview to the portrait A4 print layout and fit both sides in the dialog.

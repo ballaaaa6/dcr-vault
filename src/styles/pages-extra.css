@@ -319,7 +319,8 @@
 .sheet-preview-pair .sheet-page{position:relative}
 .sheet-preview-pair .sheet-page:has(.sheet-preview-label.is-active){z-index:1}
 .label-dialog:has(.sheet-preview-pages) .sheet-page-image{width:100%;max-height:none;overflow:visible}
-.sheet-preview-label{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform 150ms ease,filter 150ms ease}
-.sheet-preview-label.is-active{transform:scale(3);filter:drop-shadow(0 2px 2px var(--dcr-gray))}
+.sheet-preview-label{cursor:pointer}
+.sheet-preview-magnified{pointer-events:none;visibility:hidden;transform-box:fill-box;transform-origin:center;transition:transform 150ms ease,filter 150ms ease}
+.sheet-preview-label.is-active .sheet-preview-magnified{visibility:visible;transform:scale(3);filter:drop-shadow(0 2px 2px var(--dcr-gray))}
 .sheet-preview-label:focus-visible{outline:2px solid var(--dcr-red)}
-@media(prefers-reduced-motion:reduce){.sheet-preview-label{transition:none}}
+@media(prefers-reduced-motion:reduce){.sheet-preview-magnified{transition:none}}
