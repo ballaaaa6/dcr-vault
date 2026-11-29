@@ -1,6 +1,7 @@
-// D1 serializes this transaction: one globally leased job, distributed by least-recently-served owner.
-export async function claimIntakeJob(db, now, intervalSeconds, leaseSeconds = 120) {
-  if (!Number.isInteger(intervalSeconds) || intervalSeconds < 0 || !Number.isInteger(leaseSeconds) || leaseSeconds < 60) {
+// D1 serializes admission and distributes jobs by least-recently-served owner.
+export async function claimIntakeJob(db, now, intervalSeconds, leaseSeconds = 120, maxRunning = 1, nowMs = now * 1000) {
+  if (!Number.isInteger(intervalSeconds) || intervalSeconds < 0 || !Number.isInteger(leaseSeconds) || leaseSeconds < 60 ||
+      !Number.isInteger(maxRunning) || maxRunning < 1 || maxRunning > 20) {
     throw new Error('Invalid intake scheduler configuration');
   }
   const token = crypto.randomUUID();
@@ -10,12 +11,13 @@ export async function claimIntakeJob(db, now, intervalSeconds, leaseSeconds = 12
       WHERE (j.status IN ('queued','waiting') AND j.next_attempt_at <= ? OR j.status = 'running' AND j.lease_expires_at <= ?)
         AND j.attempt_count < 3 ORDER BY COALESCE(f.served_seq, 0), j.created_at, j.id LIMIT 1)
     AND (SELECT next_allowed_at FROM intake_rate_state WHERE id = 1) <= ?
+    AND (SELECT next_dispatch_ms FROM intake_rate_state WHERE id = 1) <= ?
     AND NOT EXISTS (SELECT 1 FROM intake_rate_state WHERE id = 1 AND interactive_expires_at > ?)
-    AND NOT EXISTS (SELECT 1 FROM intake_jobs WHERE status = 'running' AND lease_expires_at > ?) RETURNING id, user_id`)
-    .bind(token, now + leaseSeconds, now, now, now, now, now, now);
-  const rate = db.prepare(`UPDATE intake_rate_state SET next_allowed_at = ?, dispatch_seq = dispatch_seq + 1
+    AND (SELECT COUNT(*) FROM intake_jobs WHERE status = 'running' AND lease_expires_at > ?) < ? RETURNING id, user_id`)
+    .bind(token, now + leaseSeconds, now, now, now, now, nowMs, now, now, maxRunning);
+  const rate = db.prepare(`UPDATE intake_rate_state SET next_allowed_at = ?, next_dispatch_ms = ?, dispatch_seq = dispatch_seq + 1
     WHERE id = 1 AND EXISTS (SELECT 1 FROM intake_jobs WHERE lease_token = ? AND status = 'running')`)
-    .bind(now + intervalSeconds, token);
+    .bind(now, nowMs + intervalSeconds * 1000, token);
   const fair = db.prepare(`INSERT INTO intake_fairness(user_id, served_seq)
     SELECT user_id, (SELECT dispatch_seq FROM intake_rate_state WHERE id = 1) FROM intake_jobs WHERE lease_token = ? AND status = 'running'
     ON CONFLICT(user_id) DO UPDATE SET served_seq = excluded.served_seq`).bind(token);

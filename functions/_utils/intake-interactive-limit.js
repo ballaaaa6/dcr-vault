@@ -10,10 +10,10 @@ export async function acquireInteractiveLease(env, now = Math.floor(Date.now()/1
   const token = crypto.randomUUID();
   const day = Math.floor(now / 86400);
   const claim = env.DB.prepare(`UPDATE intake_rate_state SET interactive_token = ?, interactive_expires_at = ?
-    WHERE id = 1 AND COALESCE(interactive_expires_at, 0) <= ? AND next_allowed_at <= ?
+    WHERE id = 1 AND COALESCE(interactive_expires_at, 0) <= ? AND next_allowed_at <= ? AND next_dispatch_ms <= ?
     AND NOT EXISTS (SELECT 1 FROM intake_jobs WHERE status = 'running' AND lease_expires_at > ?)
     AND COALESCE((SELECT cards FROM intake_daily_usage WHERE user_id = ? AND day = ?), 0) < ? RETURNING id`)
-    .bind(token, now + 600, now, now, now, userId, day, dailyLimit);
+    .bind(token, now + 600, now, now, now * 1000, now, userId, day, dailyLimit);
   const budget = env.DB.prepare(`INSERT INTO intake_daily_usage(user_id, day, cards)
     SELECT ?, ?, 1 FROM intake_rate_state WHERE id = 1 AND interactive_token = ?
     ON CONFLICT(user_id, day) DO UPDATE SET cards = cards + 1`).bind(userId, day, token);

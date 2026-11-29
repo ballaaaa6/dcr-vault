@@ -6,21 +6,29 @@ import {collectIntakeMedia} from '../../functions/_utils/intake-media-cleanup.js
 import {intakeStorage} from '../../functions/_utils/intake-oracle-storage.js';
 
 function settings(env) {
-  const interval = 0;
   if (!env.DB || (!env.INTAKE_IMAGES && !env.ORCL_MEDIA_ORIGIN) || !env.INTAKE_QUEUE) {
     throw new Error('Intake worker is not configured');
   }
-  return {interval};
 }
 
 async function handleQueue(batch, env) {
-  const {interval} = settings(env);
+  settings(env);
   for (const message of batch.messages) {
     if (message.body?.type !== 'intake-wake') { message.ack(); continue; }
-    const job = await claimIntakeJob(env.DB, Math.floor(Date.now() / 1000), interval);
-    if (!job) { message.ack(); continue; }
+    const nowMs = Date.now(), now = Math.floor(nowMs / 1000);
+    const interval = Math.random() < 0.5 ? 1 : 2;
+    const job = await claimIntakeJob(env.DB, now, interval, 120, 3, nowMs);
+    if (!job) {
+      const pending = await env.DB.prepare(`SELECT id FROM intake_jobs WHERE status IN ('queued','waiting')
+        AND next_attempt_at <= ? AND attempt_count < 3 LIMIT 1`).bind(now).first();
+      if (pending) await env.INTAKE_QUEUE.send({type:'intake-wake'}, {delaySeconds: 2});
+      message.ack(); continue;
+    }
+    // Wake another consumer without waiting for this job's Gemini request.
+    try { await env.INTAKE_QUEUE.send({type:'intake-wake'}, {delaySeconds: interval}); }
+    catch { console.error('Could not schedule the next intake wake; completion or the scheduled trigger will retry.'); }
     await runIntakeJob(env, job);
-    // Another wake drains remaining work; the scheduled trigger is the recovery path.
+    // Completion can free capacity before the next delayed wake.
     await env.INTAKE_QUEUE.send({type:'intake-wake'});
     message.ack();
   }

@@ -16,7 +16,7 @@ queue = "__INTAKE_QUEUE_NAME__"
 queue = "__INTAKE_QUEUE_NAME__"
 max_batch_size = 1
 max_batch_timeout = 0
-max_concurrency = 1
+max_concurrency = 3
 max_retries = 3
 
 [triggers]

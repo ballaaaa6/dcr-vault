@@ -29,11 +29,11 @@ Google's ID token is verified by the server before account creation. Do not repl
 ## Batch intake infrastructure
 
 - Deploy the compatible Oracle image service before the Pages release. Draft images use private, one-use grants and are stored on Oracle. Create a Cloudflare Queue and set its name as repository variable `INTAKE_QUEUE_NAME`.
-- The queue has no application-level daily card allowance, aggregate per-user draft-storage quota, or fixed request spacing. Gemini and Cloudflare provider limits still apply; quota errors enter the retry path.
+- The queue has no application-level daily card allowance or aggregate per-user draft-storage quota. The scheduler starts up to three jobs concurrently with a randomly selected one- or two-second admission interval. Queue delivery and image loading can affect the actual request timing. Gemini and Cloudflare provider limits still apply; quota errors enter the retry path and impose a shared cooldown.
 - Add `INTAKE_GEMINI_API_KEYS` as a GitHub Actions secret for the worker. Use keys belonging to the same quota project as the Pages reader, or deploy a shared limiter that accounts for every project and client. Never commit keys or emit them in logs.
 - Add a separate least-privilege `CLOUDFLARE_INTAKE_API_TOKEN` with Worker deployment and queue permissions. The existing Pages token need not gain unrelated permissions. Confirm resources and token access before release.
 - The worker consumes the queue, dispatches pending outbox messages, and runs draft cleanup every minute. Draft images are private; active drafts expire after seven days of inactivity. Object deletion is retried, and cleanup tracking survives deletion of database owners or batches.
-- Paired readings remain disabled by default (`INTAKE_PAIR_READINGS = "false"`). Enable only after representative accuracy and cross-card contamination evaluation. The queue can process single-image jobs in the meantime.
+- Paired readings are enabled (`INTAKE_PAIR_READINGS = "true"`): up to two front images share a request, with oversized pairs and ambiguous responses split into single-image jobs. Verify representative card accuracy and cross-card contamination when monitoring production.
 
 ## Gemini card-reading secret
 

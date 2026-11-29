@@ -1,3 +1,8 @@
+## Parallel paired card identification - 2026-11-30
+
+- Queue up to two card images per Gemini request and admit up to three reading jobs concurrently at randomly selected one- or two-second intervals, retaining key rotation and quota retries.
+- Keep cancelled and stale results protected, and retry queue wakeups while capacity or admission spacing prevents immediate processing.
+
 ## Certificate report layout - 2026-11-29
 
 - Place the report link below the certificate panel, preserve its original layout, and remove the visible Details label from the report dialog.
