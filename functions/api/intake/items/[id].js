@@ -44,10 +44,10 @@ export async function onRequestDelete({request, env, params}) {
   const now = Math.floor(Date.now() / 1000), user = session.user.id;
   const item = await findItem(env.DB, params.id, user, now);
   if (!item) return error('Card draft not found.', 404);
-  if (item.save_status !== 'draft') return error('A saved or saving card cannot be removed from here.', 409);
+  if (!['draft', 'saved'].includes(item.save_status)) return error('A card being saved cannot be removed from here.', 409);
   const result = await env.DB.prepare(`UPDATE intake_items SET deleted_at = ?, reading_status = 'cancelled',
     image_version = image_version + 1, version = version + 1, updated_at = ?
-    WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND save_status = 'draft'`)
+    WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND save_status IN ('draft', 'saved')`)
     .bind(now, now, item.id, user).run();
   return result.meta?.changes ? json({ok: true}) : error('This card changed. Reload and try again.', 409);
 }

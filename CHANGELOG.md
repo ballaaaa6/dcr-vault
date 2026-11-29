@@ -1,5 +1,7 @@
 ## 2026-11-30 - Restore original card-reading instructions
 
+- Remove successfully saved cards from the Add Card batch when returning to the page.
+
 - Use the original single-card prompt for each batch image and recover missing fields per card while sharing request admission.
 
 ## 2026-11-30 - Restore batch card editor and reading

@@ -11,6 +11,7 @@ export class BatchIntakeState {
     this.batch = batches[0] || (await this.client.createIntakeBatch()).batch;
     this.batches = batches.length ? batches : [this.batch];
     await this.refresh();
+    await this.removeSavedItems();
     if (!this.items.length) await this.addItem();
   }
 
@@ -29,6 +30,10 @@ export class BatchIntakeState {
 
   item(id) { return this.items.find(item => item.id === id); }
 
+  async removeSavedItems() {
+    for (const item of this.items.filter(item => item.saveStatus === 'saved')) await this.remove(item.id);
+  }
+
   async switchBatch(id) {
     if (id === this.batch?.id) return;
     if (!this.batches.some(batch => batch.id === id)) throw new Error('This batch is no longer available. Reload the page.');
@@ -38,6 +43,7 @@ export class BatchIntakeState {
       const result = await this.client.getIntakeBatch(id);
       if (this.pending.size) throw new Error('Wait for current changes to finish before switching batches.');
       this.batch = result.batch; this.items = result.items; this.images = result.images;
+      await this.removeSavedItems();
       if (!this.items.length) await this.addItem();
     } finally {this.active--;}
   }
