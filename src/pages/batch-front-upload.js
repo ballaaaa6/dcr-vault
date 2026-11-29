@@ -15,6 +15,12 @@ export function initializeFrontUpload(root, state, render) {
   };
   const add = files => {
     if (!files.length) return;
+    if (files.length > 50) {
+      panel.hidden = false;
+      status.textContent = 'Choose up to 50 images at a time.';
+      errors.replaceChildren();
+      return;
+    }
     if (!pending) {total = 0; added = 0; failed = 0; errors.replaceChildren();}
     total += files.length; pending++; update();
     queue = queue.catch(() => {}).then(async () => {
@@ -35,7 +41,9 @@ export function initializeFrontUpload(root, state, render) {
       } finally {pending--; update(); if (root.isConnected && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render();}
     });
   };
-  zone.querySelector('[data-front-choose]').addEventListener('click', () => zone.querySelector('input').click());
+  zone.querySelector('.batch-upload-label').addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); zone.querySelector('input').click();}
+  });
   zone.addEventListener('dragover', event => {event.preventDefault(); zone.classList.add('is-dragging');});
   zone.addEventListener('dragleave', event => {if (!zone.contains(event.relatedTarget)) zone.classList.remove('is-dragging');});
   zone.addEventListener('drop', event => {event.preventDefault(); event.stopPropagation(); zone.classList.remove('is-dragging'); add([...event.dataTransfer.files]);});

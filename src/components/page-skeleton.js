@@ -10,7 +10,7 @@ function homeSkeleton() {
 }
 
 function intakeSkeleton() {
-  return `<main class="app-page intake-page batch-intake-page sk-page">${heading()}<div class="batch-add-bar">${bar('sk-medium')}${bar('sk-button')}</div></main>`;
+  return `<main class="app-page intake-page batch-intake-page sk-page">${heading()}<div class="batch-add-bar is-empty">${bar('sk-medium')}</div></main>`;
 }
 
 function vaultSkeleton() {

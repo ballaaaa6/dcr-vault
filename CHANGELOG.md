@@ -1,3 +1,7 @@
+## 2026-11-30 - Improve batch image upload
+
+- Show upload guidance for empty batches, limit each selection to 50 images, and distinguish saved cards.
+
 ## 2026-11-30 - Simplify Add Card batch controls
 
 - Start new card drafts from front image uploads and require a front image to save.

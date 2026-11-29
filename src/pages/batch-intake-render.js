@@ -11,6 +11,8 @@ export function renderBatch(state, openId, selected, filter) {
   const selectable = new Set(unsaved.map(item => item.id));
   for (const id of selected) if (!selectable.has(id)) selected.delete(id);
   document.querySelector('#batch-workspace').hidden = !items.length;
+  document.querySelector('[data-front-drop]').classList.toggle('is-empty', !items.length);
+  document.querySelector('.batch-upload-steps').hidden = Boolean(items.length);
   const visible = items.filter(item => filter === 'all' || (filter === 'saved' ? item.saveStatus === 'saved' : filter === 'failed' ? item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending' : item.readingStatus === filter));
   unmountBatchCatalogs();
   root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, items.indexOf(item), item.id === openId, selected.has(item.id))).join('');

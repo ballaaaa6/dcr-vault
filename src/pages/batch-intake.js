@@ -15,7 +15,7 @@ export async function initializeBatchIntake() {
   const render = () => { renderBatch(state, openId, selected, filter); if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true); };
   const report = cause => showToast(cause.message || 'Could not update the card. Try again.', 'error');
   const flush = id => state.flush(id).catch(cause => {report(cause); if (state.item(id)?.conflict) render();});
-  try { await state.initialize(); openId = state.items[0]?.id || ''; render(); }
+  try { await state.initialize(); render(); }
   catch (cause) {report(cause); return;}
   const warnUnsaved = event => {if (uploads.busy || state.pending.size || state.active) {event.preventDefault(); event.returnValue = '';}};
   window.addEventListener('beforeunload', warnUnsaved);
