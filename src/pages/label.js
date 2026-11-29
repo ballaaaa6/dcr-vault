@@ -116,7 +116,7 @@ function viewLabel(cert) {
 
 async function previewSheets() {
   const labels = ready();
-  dialog(`${dialogHead('Sheet preview')}${sheetPreviewSkeleton(Math.ceil(labels.length / 40) * 2)}`);
+  dialog(`${dialogHead('Sheet preview')}${sheetPreviewSkeleton(2)}`);
   try {
     const sheets = [];
     for (let i = 0; i < labels.length; i += 40) {

@@ -1,3 +1,5 @@
+- Fit both full sheet previews in the dialog and enlarge paired labels beyond the sheet frames.
+
 - Show landscape front and back sheet previews with synchronized label highlighting.
 
 - Show History dates in English with abbreviated months and shorten the privacy note.
