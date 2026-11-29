@@ -33,8 +33,16 @@ export async function dispatchIntake(env, options = {}) {
   const signal = options.signal || (job => waitForStart(env.DB, job, wait));
   while (true) {
     const nowMs = Date.now(), now = Math.floor(nowMs / 1000);
-    const job = await claim(env.DB, now, 0, 120, maxRunning, nowMs);
-    if (!job) return;
+    const job = await claim(env.DB, now, 0, 300, maxRunning, nowMs);
+    if (!job) {
+      const pending = await env.DB.prepare(`SELECT next_dispatch_ms FROM intake_rate_state WHERE id = 1 AND next_dispatch_ms > ?
+        AND EXISTS (SELECT 1 FROM intake_jobs WHERE status IN ('queued','waiting') AND next_attempt_at <= ?)`)
+        .bind(nowMs, now).first();
+      if (!pending) return;
+      if (pending.next_dispatch_ms - nowMs > 2500) return;
+      await wait(Math.max(1, pending.next_dispatch_ms - nowMs));
+      continue;
+    }
     await env.DB.prepare(`INSERT INTO intake_dispatch_signals(job_id, lease_token, state, updated_at)
       VALUES (?, ?, 'waiting', ?)`).bind(job.id, job.token, now).run();
     try { await launch(job); }

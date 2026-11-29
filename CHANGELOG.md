@@ -1,3 +1,7 @@
+## 2026-11-30 - Restore original card-reading instructions
+
+- Use the original single-card prompt for each batch image and recover missing fields per card while sharing request admission.
+
 ## 2026-11-30 - Restore batch card editor and reading
 
 - Restore the original card editor inside batch cards and recover failed intake workflow starts.

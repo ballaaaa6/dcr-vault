@@ -4,6 +4,7 @@ import {failIntakeJob} from './intake-job-failures.js';
 import {splitIntakeJob} from './intake-job-split.js';
 import {digestImage} from './intake-images.js';
 import {intakeStorage} from './intake-oracle-storage.js';
+import {admitIntakeRequest} from './intake-request-admission.js';
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
@@ -52,12 +53,13 @@ export async function runIntakeJob(env, job, onRequestStart = () => {}) {
     images = loaded.images; const {invalid} = loaded;
     for (const entry of invalid) await failImage(env.DB, job, entry, nowSeconds());
     if (!images.length) { await finishIntakeJob(env.DB, job, nowSeconds()); return 'empty'; }
-    const beforeRequest = async () => {
+    const beforeRequest = async (recovery = false) => {
+      await admitIntakeRequest(env.DB, job);
       const current = await getJobInputs(env, job, nowSeconds());
       if (current.length !== images.length || images.some(image => !current.some(row => row.id === image.id))) {
         throw Object.assign(new Error('Reading was cancelled or changed'), {code:'reading_changed'});
       }
-      await onRequestStart();
+      if (!recovery) await onRequestStart();
     };
     const results = await analyzeBatchWithGemini(env, images, crypto.randomUUID(), rows[0].model, rows[0].contract_version, beforeRequest);
     for (const image of images) {

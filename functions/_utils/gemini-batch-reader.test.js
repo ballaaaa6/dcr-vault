@@ -2,16 +2,45 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {analyzeBatchWithGemini, BATCH_MAX_IMAGE_BYTES} from './gemini-batch-reader.js';
 import {BATCH_READING_PROMPTS} from './batch-reading-contract.js';
+import {CARD_READING_PROMPT} from './card-reader-contract.js';
 
 const empty = {game:'', language:'', set_name:'', release_year:'', has_first_edition:false, card_number:'', name:'', rarity:'', category:'', color_element:[], subtype_detail:'', inferred_fields:[]};
 const images = [{id:'a', body:new Uint8Array([1,2]), contentType:'image/jpeg'}, {id:'b', body:new Uint8Array([3]), contentType:'image/png'}];
 const env = {GEMINI_API_KEY:'test-key'};
 
+test('keeps the first partial result if missing-field recovery fails', async () => {
+  const original = globalThis.fetch; let calls = 0;
+  globalThis.fetch = async () => ++calls === 1 ? Response.json({cards:[{...empty,card_id:'a',name:'A'}]}) : new Response('', {status:503});
+  try {
+    const result = await analyzeBatchWithGemini(env, [images[0]], 'request');
+    assert.equal(calls, 2);
+    assert.equal(result.get('a').fields.name, 'A');
+  } finally {globalThis.fetch = original;}
+});
+
+test('version 3 keeps the original prompt and recovers only missing fields for the affected card', async () => {
+  const original = globalThis.fetch, payloads = [];
+  const full = {...empty, game:'Pokemon', language:'English', set_name:'Base Set', release_year:'1999', card_number:'1', name:'A', rarity:'R'};
+  globalThis.fetch = async (_url, init) => {
+    const payload = JSON.parse(init.body); payloads.push(payload);
+    return Response.json({cards:payloads.length === 1 ? [{...full,card_id:'a',rarity:''},{...full,card_id:'b',name:'B'}] : [{...full,card_id:'a',name:'Changed'}]});
+  };
+  try {
+    const results = await analyzeBatchWithGemini(env, images, 'request');
+    assert.ok(payloads[0].contents[0].parts[0].text.includes(CARD_READING_PROMPT));
+    assert.equal(payloads.length, 2);
+    assert.equal(payloads[1].contents[0].parts[1].text, 'Card ID: a');
+    assert.equal(results.get('a').fields.name, 'A');
+    assert.equal(results.get('a').fields.rarity, 'R');
+    assert.equal(results.get('b').fields.name, 'B');
+  } finally {globalThis.fetch = original;}
+});
+
 test('sends labeled images in one attempt and maps by returned ID', async () => {
   const original = globalThis.fetch; let payload; let calls = 0;
   globalThis.fetch = async (_url, init) => {calls++; payload = JSON.parse(init.body); return Response.json({candidates:[{content:{parts:[{text:JSON.stringify({cards:[{...empty, card_id:'b', name:'B'}, {...empty, card_id:'a', name:'A'}]})}]}}]});};
   try {
-    const results = await analyzeBatchWithGemini(env, images, 'request');
+    const results = await analyzeBatchWithGemini(env, images, 'request', 'model', '2');
     assert.equal(calls, 1); assert.equal(results.get('a').fields.name, 'A');
     assert.equal(payload.contents[0].parts[1].text, 'Card ID: a');
     assert.equal(payload.contents[0].parts[2].inline_data.data, 'AQI=');
