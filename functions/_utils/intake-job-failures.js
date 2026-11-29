@@ -11,9 +11,11 @@ export async function failIntakeJob(db, job, cause, attemptCount, now) {
   const status = db.prepare(`UPDATE intake_jobs SET status = ?, error_code = ?, next_attempt_at = ?, lease_token = NULL,
     lease_expires_at = NULL, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'running' AND lease_token = ? AND lease_expires_at > ?`)
     .bind(retry ? 'waiting' : 'failed', code, now + delay, now, job.id, job.userId, job.token, now);
-  const rate = db.prepare(`UPDATE intake_rate_state SET next_allowed_at = MAX(next_allowed_at, ?) WHERE id = 1 AND ? = 'quota'
-    AND EXISTS (SELECT 1 FROM intake_jobs WHERE id = ? AND user_id = ? AND status = 'waiting' AND updated_at = ?)`)
-    .bind(now + delay, code, job.id, job.userId, now);
-  const results = await db.batch([items, status, rate]);
+  const statements = [items, status];
+  if (code === 'quota' && cause?.keyId) statements.push(db.prepare(`INSERT INTO intake_key_cooldowns(key_id, retry_after)
+    SELECT ?, ? WHERE EXISTS (SELECT 1 FROM intake_jobs WHERE id = ? AND user_id = ? AND status IN ('waiting','failed') AND updated_at = ?)
+    ON CONFLICT(key_id) DO UPDATE SET retry_after = MAX(retry_after, excluded.retry_after)`)
+    .bind(cause.keyId, now + delay, job.id, job.userId, now));
+  const results = await db.batch(statements);
   return Boolean(results[1].meta?.changes);
 }

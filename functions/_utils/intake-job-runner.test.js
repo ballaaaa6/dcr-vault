@@ -10,7 +10,7 @@ import {digestImage} from './intake-images.js';
 const empty = {game:'', language:'', set_name:'', release_year:'', has_first_edition:false, card_number:'', name:'', rarity:'', category:'', color_element:[], subtype_detail:'', inferred_fields:[]};
 async function setup(pair = false) {
   const sql = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_sessions_cards','0015_gemini_usage','0031_intake_batches','0032_intake_dispatch_milliseconds']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
+  for (const name of ['0001_users_sessions_cards','0015_gemini_usage','0031_intake_batches','0032_intake_dispatch_milliseconds','0033_intake_key_cooldowns']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   const now = Math.floor(Date.now()/1000);
   sql.exec("INSERT INTO users(id,google_sub,email,created_at,updated_at) VALUES ('a','a','a',0,0)");
   sql.prepare('INSERT INTO intake_batches(id,user_id,created_at,updated_at,expires_at) VALUES (?,?,?,?,?)').run('batch','a',now,now,now+1000);

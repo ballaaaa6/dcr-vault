@@ -43,7 +43,7 @@ async function failImage(db, job, entry, now) {
     .bind(entry.code, now, entry.id, job.userId, job.id, job.id, job.id, job.token, now).run();
 }
 
-export async function runIntakeJob(env, job) {
+export async function runIntakeJob(env, job, onRequestStart = () => {}) {
   const rows = await getJobInputs(env, job, nowSeconds());
   if (!rows.length) { await finishIntakeJob(env.DB, job, nowSeconds()); return 'empty'; }
   let images = [];
@@ -52,7 +52,14 @@ export async function runIntakeJob(env, job) {
     images = loaded.images; const {invalid} = loaded;
     for (const entry of invalid) await failImage(env.DB, job, entry, nowSeconds());
     if (!images.length) { await finishIntakeJob(env.DB, job, nowSeconds()); return 'empty'; }
-    const results = await analyzeBatchWithGemini(env, images, crypto.randomUUID(), rows[0].model, rows[0].contract_version);
+    const beforeRequest = async () => {
+      const current = await getJobInputs(env, job, nowSeconds());
+      if (current.length !== images.length || images.some(image => !current.some(row => row.id === image.id))) {
+        throw Object.assign(new Error('Reading was cancelled or changed'), {code:'reading_changed'});
+      }
+      await onRequestStart();
+    };
+    const results = await analyzeBatchWithGemini(env, images, crypto.randomUUID(), rows[0].model, rows[0].contract_version, beforeRequest);
     for (const image of images) {
       const outcome = await applyIntakeResult(env.DB, job, image.id, results.get(image.id), nowSeconds());
       if (outcome === 'conflict') throw Object.assign(new Error('draft changed repeatedly'), {code:'draft_conflict'});

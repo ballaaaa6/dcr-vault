@@ -1,3 +1,8 @@
+## Ordered parallel card identification - 2026-11-30
+
+- Dispatch card pairs in display order and start each request independently after a randomized 1–2 second interval, without waiting for prior readings to finish.
+- Run each reading in a separate Workflow, isolate quota cooldowns by Gemini key, and retain cancellation and recovery checks.
+
 ## Parallel paired card identification - 2026-11-30
 
 - Queue up to two card images per Gemini request and admit up to three reading jobs concurrently at randomly selected one- or two-second intervals, retaining key rotation and quota retries.

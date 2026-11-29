@@ -3,6 +3,11 @@ main = "worker.js"
 compatibility_date = "2026-11-18"
 workers_dev = false
 
+[[workflows]]
+name = "dcr-intake-execution"
+binding = "INTAKE_EXECUTION"
+class_name = "IntakeExecution"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "dcr-vault"
@@ -16,7 +21,7 @@ queue = "__INTAKE_QUEUE_NAME__"
 queue = "__INTAKE_QUEUE_NAME__"
 max_batch_size = 1
 max_batch_timeout = 0
-max_concurrency = 3
+max_concurrency = 1
 max_retries = 3
 
 [triggers]

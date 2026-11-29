@@ -17,6 +17,8 @@ import {onRequestPut as vaultPut, onRequestDelete as vaultDelete} from '../api/c
 import {collectIntakeMedia} from './intake-media-cleanup.js';
 import {onRequestPost as authorizeMedia} from '../api/media/authorize.js';
 import {intakeStorage} from './intake-oracle-storage.js';
+import {dispatchIntake} from '../../workers/intake/dispatch.js';
+import {executeIntake} from '../../workers/intake/execution.js';
 
 async function fixture() {
   const sql = new DatabaseSync(':memory:'), directory = new URL('../../migrations/', import.meta.url);
@@ -39,6 +41,31 @@ async function fixture() {
 
 const reading = (id,name) => ({card_id:id, game:'Pokemon',language:'English',set_name:'Base Set',release_year:'1999',has_first_edition:false,
   card_number:'1/102',name,rarity:'R',category:'Pokemon',color_element:[],subtype_detail:'',inferred_fields:[]});
+
+test('dispatches eight ordered pairs before any Gemini request completes', async () => {
+  const {sql,env,call} = await fixture(), original = globalThis.fetch, ids = [], starts = [], completions = [], executions = [];
+  globalThis.fetch = async (_url, init) => {
+    const parts = JSON.parse(init.body).contents[0].parts;
+    const pair = parts.filter(part => part.text?.startsWith('Card ID: ')).map(part => part.text.slice(9));
+    starts.push(pair);
+    return new Promise(resolve => completions.push(() => resolve(Response.json({cards:pair.map(id => reading(id,'Card'))}))));
+  };
+  try {
+    const batch = (await (await call(createBatch,'POST')).json()).batch;
+    for (let index = 0; index < 16; index++) {
+      const item = (await (await call(createItem,'POST',{id:batch.id})).json()).item; ids.push(item.id);
+      assert.equal((await call(putImage,'PUT',{id:item.id,side:'front'},new Uint8Array([255,216,255,index]),
+        {'Content-Type':'image/jpeg','X-Intake-Version':'0'})).status,200);
+    }
+    assert.equal((await call(identify,'POST',{id:batch.id},JSON.stringify({itemIds:ids}),{'Content-Type':'application/json'})).status,202);
+    await dispatchIntake(env, {launch:async job => {executions.push(executeIntake(env,job));},
+      wait:ms => new Promise(resolve => setTimeout(resolve,ms < 1000 ? 1 : 5)), random:() => 0});
+    assert.deepEqual(starts,Array.from({length:8},(_,index) => ids.slice(index*2,index*2+2)));
+    assert.equal(completions.length,8);
+    completions.forEach(finish => finish());
+    assert.ok((await Promise.all(executions)).every(result => result === 'done'));
+  } finally { completions.forEach(finish => finish()); await Promise.allSettled(executions); globalThis.fetch = original; sql.close(); }
+});
 
 test('Oracle draft storage uses scoped single-use grants for put, get and delete', async () => {
   const {sql,env,user} = await fixture(), original = globalThis.fetch, item = crypto.randomUUID();

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import worker from '../../workers/intake/worker.js';
+import worker from '../../workers/intake/handlers.js';
 
-test('a wake blocked by spacing schedules another wake without losing the job', async () => {
+test('a wake blocked by an existing admission time keeps the job queued for scheduled recovery', async () => {
   const sql = new DatabaseSync(':memory:');
   for (const name of ['0001_users_sessions_cards','0031_intake_batches','0032_intake_dispatch_milliseconds']) {
     sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
@@ -18,9 +18,9 @@ test('a wake blocked by spacing schedules another wake without losing the job', 
   })}), batch: async statements => {sql.exec('BEGIN'); try {const results = []; for (const statement of statements) results.push(await statement.run()); sql.exec('COMMIT'); return results;} catch (cause) {sql.exec('ROLLBACK'); throw cause;}}};
   const sent = []; let acked = false;
   await worker.queue({messages:[{body:{type:'intake-wake'},ack:() => {acked = true;}}]},
-    {DB:db,INTAKE_IMAGES:{},INTAKE_QUEUE:{send:async (...args) => sent.push(args)}});
+    {DB:db,INTAKE_IMAGES:{},INTAKE_EXECUTION:{},INTAKE_QUEUE:{send:async (...args) => sent.push(args)}});
   assert.equal(acked,true);
-  assert.deepEqual(sent,[[{type:'intake-wake'},{delaySeconds:2}]]);
+  assert.deepEqual(sent,[]);
   assert.equal(sql.prepare("SELECT status FROM intake_jobs WHERE id = 'job'").get().status,'queued');
   sql.close();
 });

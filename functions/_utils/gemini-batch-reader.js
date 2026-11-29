@@ -1,6 +1,7 @@
 import {BATCH_READING_PROMPTS, BATCH_READING_SCHEMA, BATCH_READING_VERSION, mapBatchReadings} from './batch-reading-contract.js';
 import {configuredApiKeys, MODEL, outputText, postGemini, readingError} from './gemini-card-reader.js';
-import {keyIdentifier, recordAttempt, reserveKey} from './gemini-usage.js';
+import {recordAttempt} from './gemini-usage.js';
+import {selectIntakeKey} from './intake-key-selection.js';
 
 // Leave room for base64 expansion and the prompt; larger pairs must be split.
 export const BATCH_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -40,16 +41,19 @@ function parseBatch(output) {
 }
 
 // Exactly one provider attempt. Scheduling, retry budgets and fallback belong to the caller.
-export async function analyzeBatchWithGemini(env, images, requestId, model = MODEL, contractVersion = BATCH_READING_VERSION) {
+export async function analyzeBatchWithGemini(env, images, requestId, model = MODEL, contractVersion = BATCH_READING_VERSION, beforeRequest) {
   validateImages(images);
   const prompt = BATCH_READING_PROMPTS[contractVersion];
   if (!prompt) throw readingError('unsupported_contract', 400);
   const keys = configuredApiKeys(env);
   if (!keys.length) throw readingError('not_configured', 503);
-  const slot = env.DB ? await reserveKey(env.DB, keys.length) : 0;
-  const keyId = await keyIdentifier(keys[slot]);
+  const {slot, keyId} = await selectIntakeKey(env, keys);
   const track = (outcome, status, usage) => recordAttempt(env.DB, {requestId, slot, keyId, outcome, status, usage, model});
-  const output = await postGemini(keys[slot], batchPayload(images, prompt), track, model);
+  const payload = batchPayload(images, prompt);
+  if (beforeRequest) await beforeRequest();
+  let output;
+  try { output = await postGemini(keys[slot], payload, track, model); }
+  catch (cause) { if (cause?.code === 'quota') cause.keyId = keyId; throw cause; }
   const results = mapBatchReadings(images.map(image => image.id), parseBatch(output));
   if (!results) throw readingError('ambiguous_batch', 422);
   return results;

@@ -1,7 +1,7 @@
 // D1 serializes admission and distributes jobs by least-recently-served owner.
 export async function claimIntakeJob(db, now, intervalSeconds, leaseSeconds = 120, maxRunning = 1, nowMs = now * 1000) {
   if (!Number.isInteger(intervalSeconds) || intervalSeconds < 0 || !Number.isInteger(leaseSeconds) || leaseSeconds < 60 ||
-      !Number.isInteger(maxRunning) || maxRunning < 1 || maxRunning > 20) {
+      !Number.isInteger(maxRunning) || maxRunning < 1 || maxRunning > 100) {
     throw new Error('Invalid intake scheduler configuration');
   }
   const token = crypto.randomUUID();
@@ -9,7 +9,9 @@ export async function claimIntakeJob(db, now, intervalSeconds, leaseSeconds = 12
     attempt_count = attempt_count + 1, updated_at = ? WHERE id = (
       SELECT j.id FROM intake_jobs j LEFT JOIN intake_fairness f ON f.user_id = j.user_id
       WHERE (j.status IN ('queued','waiting') AND j.next_attempt_at <= ? OR j.status = 'running' AND j.lease_expires_at <= ?)
-        AND j.attempt_count < 3 ORDER BY COALESCE(f.served_seq, 0), j.created_at, j.id LIMIT 1)
+        AND j.attempt_count < 3 ORDER BY COALESCE(f.served_seq, 0), j.created_at,
+        COALESCE((SELECT MIN(i.position) FROM intake_job_items ji JOIN intake_items i
+          ON i.id = ji.item_id AND i.user_id = ji.user_id WHERE ji.job_id = j.id AND ji.user_id = j.user_id), 2147483647), j.id LIMIT 1)
     AND (SELECT next_allowed_at FROM intake_rate_state WHERE id = 1) <= ?
     AND (SELECT next_dispatch_ms FROM intake_rate_state WHERE id = 1) <= ?
     AND NOT EXISTS (SELECT 1 FROM intake_rate_state WHERE id = 1 AND interactive_expires_at > ?)

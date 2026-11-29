@@ -50,3 +50,14 @@ test('allows staggered parallel jobs up to the configured limit', async () => {
   assert.equal((await claimIntakeJob(db,14,1,120,2,14000)).id,'a2');
   sql.close();
 });
+
+test('chooses jobs by card position when timestamps tie, not by random job ID', async () => {
+  const {sql,db} = setup();
+  sql.exec("DELETE FROM intake_jobs; INSERT INTO intake_batches(id,user_id,created_at,updated_at,expires_at) VALUES ('batch','a',1,1,9999)");
+  sql.exec("INSERT INTO intake_items(id,batch_id,user_id,position,created_at,updated_at) VALUES ('first','batch','a',0,1,1),('second','batch','a',2,1,1)");
+  sql.exec("INSERT INTO intake_jobs(id,user_id,status,next_attempt_at,model,contract_version,created_at,updated_at) VALUES ('z','a','queued',1,'m','1',1,1),('a','a','queued',1,'m','1',1,1)");
+  sql.exec("INSERT INTO intake_job_items(job_id,item_id,user_id,image_version,field_versions_json) VALUES ('z','first','a',0,'{}'),('a','second','a',0,'{}')");
+  assert.equal((await claimIntakeJob(db,10,0,120,2)).id,'z');
+  assert.equal((await claimIntakeJob(db,10,0,120,2)).id,'a');
+  sql.close();
+});
