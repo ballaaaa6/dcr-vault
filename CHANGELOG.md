@@ -1,3 +1,10 @@
+## 2026-11-30 - Align batch deployment checks
+
+- Update intake regression checks for the removal of daily and storage quotas and fixed request spacing while retaining atomic claims and scheduler validation.
+- Remove limits on cards per batch and active batches; split large reading selections into bounded requests.
+
+## Earlier batch intake work
+
 - Add an isolated paired card-reading contract and single-attempt Gemini transport for future batch scheduling; it is not yet connected to card identification.
 - Add intake draft and job persistence schema for the in-progress batch workflow.
 - Add owner-scoped batch and card-draft endpoints with optimistic editing and bounded input.

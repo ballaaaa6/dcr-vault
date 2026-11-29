@@ -46,12 +46,10 @@ test('does not queue half a pair when one item is no longer eligible', async () 
   sql.close();
 });
 
-test('the daily allowance counts cards and prevents a partial pair claim', async () => {
+test('queues multiple cards without a daily allowance', async () => {
   const {sql,db} = setup();
-  assert.equal(await enqueueIntakeGroup(db,'a','batch',[{id:'one'},{id:'two'}],10,1),null);
-  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM intake_daily_usage').get().n,0);
-  assert.ok(await enqueueIntakeGroup(db,'a','batch',[{id:'one'}],10,1));
-  assert.equal(await enqueueIntakeGroup(db,'a','batch',[{id:'two'}],10,1),null);
-  assert.equal(sql.prepare('SELECT cards FROM intake_daily_usage WHERE user_id = ?').get('a').cards,1);
+  const job = await enqueueIntakeGroup(db,'a','batch',[{id:'one'},{id:'two'}],10);
+  assert.ok(job);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM intake_job_items WHERE job_id = ?').get(job).n,2);
   sql.close();
 });

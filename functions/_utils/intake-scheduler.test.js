@@ -35,6 +35,7 @@ test('reclaims expired lease and refuses invalid scheduler configuration', async
   const retry = await claimIntakeJob(db,130,5);
   assert.equal(retry.id,'a1');
   assert.equal(sql.prepare("SELECT attempt_count FROM intake_jobs WHERE id = 'a1'").get().attempt_count,2);
-  await assert.rejects(claimIntakeJob(db,131,0));
+  assert.equal(await claimIntakeJob(db,131,0),null);
+  await assert.rejects(claimIntakeJob(db,131,-1));
   sql.close();
 });

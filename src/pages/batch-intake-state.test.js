@@ -14,6 +14,16 @@ function fixture() {
   return {state,calls,client};
 }
 
+test('queues a large selection in bounded requests without losing results', async () => {
+  const {state,client} = fixture(), calls = [];
+  state.items = Array.from({length: 101}, (_, index) => ({id:String(index), draft:{}, readingStatus:'idle'}));
+  client.identifyIntakeItems = async (_batch, ids) => {calls.push(ids); return {queued:ids, skipped:[]};};
+  const result = await state.identify(state.items.map(item => item.id));
+  assert.deepEqual(calls.map(ids => ids.length), [50,50,1]);
+  assert.equal(result.queued.length,101);
+  assert.ok(state.items.every(item => item.readingStatus === 'queued'));
+});
+
 test('serializes draft edits, image changes and save by item version', async () => {
   const {state,calls} = fixture();
   state.stage('one','name','Pikachu');

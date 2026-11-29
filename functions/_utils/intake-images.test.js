@@ -22,7 +22,7 @@ async function setup() {
   })}), batch: async statements => {sql.exec('BEGIN'); try {const results=[]; for (const statement of statements) results.push(await statement.run()); sql.exec('COMMIT'); return results;} catch (cause) {sql.exec('ROLLBACK'); throw cause;}}};
   const objects = new Map();
   const INTAKE_IMAGES = {put: async (key, bytes) => objects.set(key, bytes), get: async key => objects.has(key) ? {body:objects.get(key)} : null};
-  const env = {DB, INTAKE_IMAGES, INTAKE_DRAFT_MEGABYTES_PER_USER:'10'};
+  const env = {DB, INTAKE_IMAGES};
   const call = (handler, user, method, body, version = '0', side = 'front') => handler({request: new Request('https://vault.test/api/intake', {
     method, headers: {Cookie:`dcr_session=${user}`, Origin:'https://vault.test', 'Content-Type':'image/jpeg', 'X-Intake-Version':version}, ...(body ? {body} : {})
   }), env, params:{id:'item',side}});
@@ -49,14 +49,13 @@ test('draft image storage is private, versioned and invalidates old reading', as
   sql.close();
 });
 
-test('rejects new uploads when tracked pending and stored images fill the account budget', async () => {
+test('accepts uploads despite pending cleanup without an account storage quota', async () => {
   const {sql, objects, call} = await setup();
   sql.prepare('INSERT INTO intake_object_cleanup(object_key,user_id,byte_size,not_before,created_at) VALUES (?,?,?,?,?)')
     .run('reserved','a',10 * 1024 * 1024,9999999999,1);
   const response = await call(onRequestPut,'a','PUT',new Uint8Array([255,216,255]));
-  assert.equal(response.status,429);
-  assert.equal((await response.json()).code,'draft_storage_full');
-  assert.equal(objects.size,0);
+  assert.equal(response.status,200);
+  assert.equal(objects.size,1);
   sql.close();
 });
 

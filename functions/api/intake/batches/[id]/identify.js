@@ -1,5 +1,5 @@
 import {error, json} from '../../../../_utils/http.js';
-import {authorizeIntake, MAX_ITEMS_PER_BATCH, readDraftBody} from '../../../../_utils/intake-drafts.js';
+import {authorizeIntake, MAX_ITEMS_PER_REQUEST, readDraftBody} from '../../../../_utils/intake-drafts.js';
 import {enqueueIntakeGroup, groupIntakeItems} from '../../../../_utils/intake-enqueue.js';
 import {dispatchIntakeOutbox} from '../../../../_utils/intake-outbox.js';
 
@@ -8,7 +8,7 @@ export async function onRequestPost({request, env, params}) {
   if (session.response) return session.response;
   if ((!env.INTAKE_IMAGES && !env.ORCL_MEDIA_ORIGIN) || !env.INTAKE_QUEUE) return error('Card reading queue is not configured.', 503);
   const body = await readDraftBody(request), ids = body?.itemIds;
-  if (!Array.isArray(ids) || !ids.length || ids.length > MAX_ITEMS_PER_BATCH ||
+  if (!Array.isArray(ids) || !ids.length || ids.length > MAX_ITEMS_PER_REQUEST ||
       ids.some(id => typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) || new Set(ids).size !== ids.length) return error('Choose valid cards to identify.');
   const user = session.user.id, now = Math.floor(Date.now() / 1000);
   const batch = await env.DB.prepare("SELECT id FROM intake_batches WHERE id = ? AND user_id = ? AND status = 'active' AND expires_at > ?")

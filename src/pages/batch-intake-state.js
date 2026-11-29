@@ -174,9 +174,13 @@ export class BatchIntakeState {
     this.active++; this.generation++;
     try {
       for (const id of ids) await this.flush(id);
-      const result = await this.client.identifyIntakeItems(this.batch.id, ids);
-      for (const id of result.queued) {const item = this.item(id); if (item) item.readingStatus = 'queued';}
-      return result;
+      const combined = {queued: [], skipped: []};
+      for (let offset = 0; offset < ids.length; offset += 50) {
+        const result = await this.client.identifyIntakeItems(this.batch.id, ids.slice(offset, offset + 50));
+        combined.queued.push(...result.queued); combined.skipped.push(...result.skipped);
+        for (const id of result.queued) {const item = this.item(id); if (item) item.readingStatus = 'queued';}
+      }
+      return combined;
     } finally {this.active--;}
   }
 

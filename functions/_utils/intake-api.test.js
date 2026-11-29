@@ -54,13 +54,13 @@ test('drafts are owner scoped, versioned and preserve user field versions', asyn
   sql.close();
 });
 
-test('enforces active batch and per-batch item limits', async () => {
+test('allows more than fifty cards and five active batches', async () => {
   const {sql, call} = await setup();
   const batch = (await (await call(createBatch, 'a', 'POST')).json()).batch;
   for (let index = 0; index < 50; index++) assert.equal((await call(createItem, 'a', 'POST', undefined, {id:batch.id})).status, 201);
-  assert.equal((await call(createItem, 'a', 'POST', undefined, {id:batch.id})).status, 409);
+  assert.equal((await call(createItem, 'a', 'POST', undefined, {id:batch.id})).status, 201);
   for (let index = 0; index < 4; index++) assert.equal((await call(createBatch, 'a', 'POST')).status, 201);
-  assert.equal((await call(createBatch, 'a', 'POST')).status, 429);
+  assert.equal((await call(createBatch, 'a', 'POST')).status, 201);
   sql.close();
 });
 

@@ -2,8 +2,7 @@ import {error, sameOrigin} from './http.js';
 import {currentUser} from './sessions.js';
 
 export const DRAFT_TTL_SECONDS = 7 * 24 * 60 * 60;
-export const MAX_ITEMS_PER_BATCH = 50;
-export const MAX_ACTIVE_BATCHES = 5;
+export const MAX_ITEMS_PER_REQUEST = 50;
 const limits = {game: 120, language: 60, year: 4, setName: 120, cardNumber: 30,
   name: 120, rarity: 80, gradeLabel: 60, certNumber: 8, artist: 120, category: 40, subtypeDetail: 60};
 
