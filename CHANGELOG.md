@@ -1,3 +1,5 @@
+- Match the sheet preview to the portrait A4 print layout and fit both sides in the dialog.
+
 - Fit both full sheet previews in the dialog and enlarge paired labels beyond the sheet frames.
 
 - Show landscape front and back sheet previews with synchronized label highlighting.

@@ -14,12 +14,12 @@ export function sheetPreviewSide(labels, side, sheet, background) {
   const items = labels.map((label, index) => {
     const row = Math.floor(index / 10);
     const col = index % 10;
-    const x = 8.5 + row * 70;
-    const y = 185 - (side === 'back' ? 9 - col : col) * 20;
+    const x = 5 + (side === 'back' ? 9 - col : col) * 20;
+    const y = 8.5 + row * 70;
     const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(side === 'back' ? label.backSvg : label.frontSvg)}`;
-    return `<g class="sheet-preview-label" data-label-index="${index}" tabindex="0" role="img" aria-label="Certificate ${esc(label.cert)}, ${side}"><image x="${x}" y="${y}" width="70" height="20" href="${esc(image)}" /></g>`;
+    return `<g class="sheet-preview-label" data-label-index="${index}" tabindex="0" role="img" aria-label="Certificate ${esc(label.cert)}, ${side}"><g transform="translate(${x + 20} ${y}) rotate(90)"><image x="0" y="0" width="70" height="20" href="${esc(image)}" /></g></g>`;
   }).join('');
-  return `<figure class="sheet-page"><figcaption>Sheet ${sheet} · ${side}</figcaption><svg class="sheet-page-image" viewBox="0 0 297 210" aria-label="Sheet ${sheet} ${side}"><image href="${esc(background)}" width="210" height="297" transform="translate(0 210) rotate(-90)" />${items}</svg></figure>`;
+  return `<figure class="sheet-page"><figcaption>Sheet ${sheet} · ${side}</figcaption><svg class="sheet-page-image" viewBox="0 0 210 297" aria-label="Sheet ${sheet} ${side}"><image href="${esc(background)}" width="210" height="297" />${items}</svg></figure>`;
 }
 
 function initializeLabelHighlight(content) {
