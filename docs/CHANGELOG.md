@@ -1,3 +1,7 @@
+## Vault bulk favorites - 2026-11-29
+
+- Show Unfavorite when every selected vault card is already a favorite.
+
 ## Notification pointer connection - 2026-11-29
 
 - Extend the notification panel pointer to meet the bottom of the bell button.

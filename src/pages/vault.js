@@ -421,6 +421,8 @@ function updateBulkSelection() {
   all.indeterminate = checked > 0 && checked < boxes.length;
   all.disabled = !boxes.length || vaultBusy;
   document.querySelector('.vault-bulk-actions').hidden = !bulkSelection.size;
+  const selectedCards = activeCards.filter(card => bulkSelection.has(card.id));
+  document.querySelector('[data-vault-bulk-favorite]').textContent = selectedCards.length && selectedCards.every(card => card.isFavorite) ? 'Unfavorite' : 'Favorite';
   document.querySelector('[data-vault-bulk-delete]').textContent = `Delete (${bulkSelection.size})`;
 }
 
