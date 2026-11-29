@@ -40,7 +40,7 @@ export function initializeFrontUpload(root, state, render) {
           added += result.added - previousAdded; failed += result.failed - previousFailed;
           previousAdded = result.added; previousFailed = result.failed; update();
         });
-      } finally {pending--; update(); if (root.isConnected && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render();}
+      } finally {pending--; update(); if (root.isConnected && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render(); if (!pending && added) root.querySelector('#batch-workspace')?.scrollIntoView({behavior: 'smooth', block: 'start'});}
     });
   };
   zone.querySelector('.batch-upload-label').addEventListener('keydown', event => {

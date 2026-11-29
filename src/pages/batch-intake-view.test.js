@@ -24,3 +24,13 @@ test('closed card keeps its save and remove actions visible', () => {
   assert.ok(card.includes('data-batch-action="remove"'));
   assert.ok(!card.includes('batch-card-body'));
 });
+
+
+test('quick condition and Cert controls appear only on identified draft cards', () => {
+  const item = {id:'quick', draft:{gradeLabel:'NM'}, readingStatus:'review', saveStatus:'draft'};
+  const draft = batchItemMarkup(item, [], 0, false, false);
+  assert.ok(draft.includes('batch-quick-condition'));
+  assert.ok(draft.includes('data-batch-action="cert"'));
+  assert.ok(!batchItemMarkup({...item, saveStatus:'saved'}, [], 0, false, false).includes('batch-quick-condition'));
+  assert.ok(!batchItemMarkup({...item, readingStatus:'reading'}, [], 0, false, false).includes('batch-quick-condition'));
+});

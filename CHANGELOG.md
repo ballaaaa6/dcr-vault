@@ -1,3 +1,7 @@
+## 2026-11-30 - Improve batch card review
+
+- Improve upload scrolling, status filters, and quick condition and Cert controls.
+
 ## 2026-11-30 - Unify progress bars
 
 - Use a reusable red gradient progress bar with a glowing tip and shimmer for image uploads and identification.

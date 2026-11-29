@@ -67,7 +67,7 @@ export async function initializeBatchIntake() {
       }
       if (!id) return;
       if (event.target.matches('[data-batch-select]')) {event.target.checked ? selected.add(id) : selected.delete(id); renderBatchSelection(selected); return;}
-      if (event.target.id === `batch-${id}-grade`) {state.stage(id, 'gradeLabel', event.target.value); await state.flush(id); render(); return;}
+      if ([ `batch-${id}-grade`, `batch-${id}-quick-grade` ].includes(event.target.id)) {state.stage(id, 'gradeLabel', event.target.value); await state.flush(id); render(); return;}
       if (event.target.dataset.batchPhoto) {
         const file = event.target.files?.[0];
         if (!validBatchImage(file)) throw new Error('Choose a JPG, PNG or WebP image up to 10 MB.');
@@ -111,7 +111,12 @@ export async function initializeBatchIntake() {
       else if (action === 'select-ready') {selected.clear(); state.items.filter(item => batchReady(item, state.items, state.images)).forEach(item => selected.add(item.id)); renderBatchSelection(selected);}
       else if (action === 'resolve-conflict') {if (await confirmBatch('Keep your edits?', 'These fields also changed in another session. Keeping your edits will replace the conflicting saved values.', 'Keep my edits')) {await state.resolveConflict(id); render();}}
       else if (action === 'previous' || action === 'next') {const index = state.items.findIndex(item => item.id === id) + (action === 'next' ? 1 : -1); if (state.items[index]) {openId = state.items[index].id; filter = 'all'; render();}}
-      else if (action === 'cert') {await generateBatchCert(state, id); render();}
+      else if (action === 'cert') {
+        button.disabled = true;
+        const icon = button.querySelector('svg'); icon.classList.remove('cert-dice-spin'); void icon.offsetWidth; icon.classList.add('cert-dice-spin');
+        try {await Promise.all([generateBatchCert(state, id), new Promise(resolve => setTimeout(resolve, 700))]);}
+        finally {render();}
+      }
       else if (action === 'identify' || action === 'identify-all') await identify(state, action === 'identify' ? [id] : eligibleIds(state), render);
       else if (action === 'save') {await saveBatchCards(state, [id], render); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
       else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); if (openId === id) openId = ''; render();}}

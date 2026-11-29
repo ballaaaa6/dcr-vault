@@ -16,8 +16,8 @@ export function renderBatch(state, openId, selected, filter) {
   renderUploadGuidance(items.length, state.remainingSlots);
   const groups = {
     all: items,
-    review: items.filter(item => item.readingStatus === 'review'),
-    failed: items.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending'),
+    review: unsaved.filter(item => item.saveStatus === 'draft' && !item.validationError && item.readingStatus === 'review'),
+    failed: unsaved.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending'),
     saved: items.filter(item => item.saveStatus === 'saved')
   };
   const visible = groups[filter];
@@ -33,8 +33,8 @@ export function renderBatch(state, openId, selected, filter) {
     options:state.batches.map(batch => [batch.id, `Batch from ${new Date(batch.createdAt * 1000).toLocaleString()}`])}) : '';
   const count = status => items.filter(item => item.readingStatus === status).length;
   const saved = items.filter(item => item.saveStatus === 'saved').length;
-  const attention = items.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending').length;
-  document.querySelector('#batch-summary').textContent = `${saved} saved · ${count('review')} to review · ${attention} need attention`;
+  const attention = groups.failed.length;
+  document.querySelector('#batch-summary').textContent = `${saved} saved · ${groups.review.length} to review · ${attention} need attention`;
   const withFront = items.filter(item => state.images.some(image => image.itemId === item.id && image.side === 'front'));
   const identified = withFront.filter(item => item.readingStatus === 'review').length, total = withFront.length;
   document.querySelector('#batch-progress-text').textContent = `${Math.min(identified,total)} / ${total} · ${count('reading')} analyzing · ${count('queued')} in queue`;

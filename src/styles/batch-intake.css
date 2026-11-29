@@ -29,3 +29,7 @@
 .batch-status[data-status="incomplete"]{background:var(--batch-incomplete-bg);color:var(--batch-incomplete-text)}
 .batch-status[data-status="saving"]{background:var(--batch-saving-bg);color:var(--batch-saving-text)}
 .batch-status[data-status="cancelled"]{background:var(--batch-cancelled-bg);color:var(--batch-cancelled-text)}
+
+.batch-quick-condition{width:175px;flex:none}.batch-quick-condition .dropdown{width:100%}
+@media(max-width:760px){.batch-quick-condition{width:min(175px,100%)}}
+#batch-workspace{scroll-margin-top:90px}
