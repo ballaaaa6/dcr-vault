@@ -5,6 +5,9 @@ import {billing} from './pages/billing.js';
 import {geminiUsage, initializeGeminiUsage} from './pages/gemini-usage.js';
 import {profile, initializeProfile} from './pages/profile.js';
 import {initializeSearchPage, search} from './pages/search.js';
+import {batchIntakeMarkup} from './pages/batch-intake-view.js';
+import {initializeBatchIntake} from './pages/batch-intake.js';
+import {unmountBatchCatalogs} from './pages/batch-intake-catalog.js';
 import {destroyCatalogSuggestions} from './pages/search-catalog.js';
 import {initializeVault, vault} from './pages/vault.js';
 import {label, initializeLabel} from './pages/label.js';
@@ -48,6 +51,7 @@ function showPageLoading(app, path, isCertificate) {
 
 export async function render() {
   destroyCatalogSuggestions();
+  unmountBatchCatalogs();
   const version = ++renderVersion;
   const route = location.pathname + location.search;
   const path = location.pathname;
@@ -97,7 +101,7 @@ export async function render() {
       const editId = new URLSearchParams(location.search).get('edit');
       const card = editId ? (await getCards()).find(item => item.id === editId) : null;
       if (editId && !card) throw new Error('Card not found in your vault.');
-      content = search(card);
+      content = editId ? search(card) : batchIntakeMarkup();
     }
     else if (path === '/import') content = importPage(user);
     else if (path === '/verify' || isCertificate) content = await certificatePage();
@@ -109,7 +113,10 @@ export async function render() {
   if (failed) return;
   if (path === '/gemini-usage') initializeGeminiUsage();
   if (path === '/profile') initializeProfile(user);
-  if (path === '/archive') initializeSearchPage();
+  if (path === '/archive') {
+    if (new URLSearchParams(location.search).has('edit')) initializeSearchPage();
+    else initializeBatchIntake();
+  }
   if (path === '/vault') {
     showVaultReport();
     initializeVault();

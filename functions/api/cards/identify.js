@@ -4,6 +4,7 @@ import {IMAGE_MAX_BYTES, readImageBody, supportedImageType} from '../../_utils/i
 import {currentUser} from '../../_utils/sessions.js';
 import {analyzeWithGemini, reviewWithGemini, MODEL} from '../../_utils/gemini-card-reader.js';
 import {safeRecordIdentification} from '../../_utils/identification-log.js';
+import {acquireInteractiveLease, releaseInteractiveLease} from '../../_utils/intake-interactive-limit.js';
 
 function requestAllowed(request) {
   const fetchSite = request.headers.get('Sec-Fetch-Site');
@@ -15,6 +16,7 @@ function geminiFailure(cause, requestId, model) {
     not_configured: ['Card reading is not configured for this deployment.', 503, 'gemini_not_configured'],
     configuration: ['Card reading configuration is invalid. Contact the site administrator.', 503, 'gemini_configuration'],
     quota: ['Card reading request quota was reached. Try again later.', 429, 'gemini_quota'],
+    rate_wait: ['Card reading is busy. Try again shortly.', 429, 'gemini_rate_wait'],
     timeout: ['Card reading timed out. Try again.', 503, 'gemini_timeout'],
     network_error: ['Card reading could not be reached. Try again.', 503, 'gemini_network'],
     upstream: ['Card reading is temporarily unavailable. Try again in a moment.', 503, 'gemini_upstream']
@@ -73,12 +75,16 @@ async function identifyWithGemini(image, contentType, env, userId, model, detail
   let rawReading;
   let review;
   let failure;
+  let lease;
   try {
+    lease = await acquireInteractiveLease(env, Math.floor(Date.now()/1000), userId);
+    const readingEnv = lease ? {...env, __intakeInteractiveLease: lease} : env;
     if (details) {
-      const result = await reviewWithGemini(env, image, contentType, requestId, details, model);
+      const result = await reviewWithGemini(readingEnv, image, contentType, requestId, details, model);
       fields = result.fields; rawReading = result.parsed;
-    } else fields = await analyzeWithGemini(env, image, contentType, requestId, (value, info) => { rawReading = value; review = info; }, model);
+    } else fields = await analyzeWithGemini(readingEnv, image, contentType, requestId, (value, info) => { rawReading = value; review = info; }, model);
   } catch (cause) { failure = cause; }
+  finally { if (lease) await releaseInteractiveLease(env, lease, failure?.code === 'quota' || review?.retryOutcome === 'quota'); }
   await safeRecordIdentification(env.DB, userId, {requestId, model, durationMs: Date.now() - startedAt,
     outcome: failure?.code || (fields ? 'success' : 'unreadable'), reading: {raw: safeRawReading(rawReading), normalized: safeRawReading(fields),
       fieldStates: readingFieldStates(rawReading, fields, failure), ...(review ? {review: {initial: safeRawReading(review.initial), retryOutcome: review.retryOutcome, missingBefore: review.missingBefore, missingAfter: review.missingAfter}} : {})}});

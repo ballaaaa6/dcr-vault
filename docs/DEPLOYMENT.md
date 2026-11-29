@@ -5,7 +5,7 @@
 - Site: https://dcrcards.pages.dev
 - Pages project: `dcrcards`. The Oracle image service uses its `/api/media/authorize` endpoint.
 - The project uses Direct Upload. `.github/workflows/pages-deployment.yml` builds the site and deploys with Wrangler; Functions are included from the root `functions/` directory.
-- The workflow applies pending D1 migrations before deployment. It skips publishing if Google OAuth, D1, or the validated Oracle origin configuration is missing.
+- The workflow applies pending D1 migrations, deploys the intake worker, and then deploys Pages. It fails without publishing Pages if required production or intake settings are missing.
 
 ## One-time Google sign-in setup
 
@@ -24,7 +24,16 @@ Google's ID token is verified by the server before account creation. Do not repl
 2. Add the returned database UUID as the GitHub Actions repository variable `CLOUDFLARE_D1_DATABASE_ID`.
 3. Create a separate Cloudflare API token with only Account `D1: Edit` permission and add it as the GitHub Actions secret `CLOUDFLARE_D1_API_TOKEN`. This token expires on 2027-11-19. Keep the existing `CLOUDFLARE_API_TOKEN` Pages deployment token limited to Pages Edit.
 4. Keep `CLOUDFLARE_ACCOUNT_ID` configured as a GitHub Actions secret.
-5. Once all values are present, the next push applies pending migrations, adds the D1 binding `DB`, `GOOGLE_CLIENT_ID`, and `ORCL_MEDIA_ORIGIN` generated from `ORCL_SERVICE_ORIGIN` to the Pages deployment, then publishes the site. Add `GEMINI_API_KEYS` as a Cloudflare Pages secret before using card identification; it must never be a repository variable or browser setting.
+5. Once all values are present, the next push applies pending migrations and deploys the worker and Pages. Add `GEMINI_API_KEYS` as a Cloudflare Pages secret before using interactive card identification; it must never be a repository variable or browser setting.
+
+## Batch intake infrastructure
+
+- Deploy the compatible Oracle image service before the Pages release. Draft images use private, one-use grants and are stored on Oracle. Create a Cloudflare Queue and set its name as repository variable `INTAKE_QUEUE_NAME`.
+- The queue has no application-level daily card allowance, aggregate per-user draft-storage quota, or fixed request spacing. Gemini and Cloudflare provider limits still apply; quota errors enter the retry path.
+- Add `INTAKE_GEMINI_API_KEYS` as a GitHub Actions secret for the worker. Use keys belonging to the same quota project as the Pages reader, or deploy a shared limiter that accounts for every project and client. Never commit keys or emit them in logs.
+- Add a separate least-privilege `CLOUDFLARE_INTAKE_API_TOKEN` with Worker deployment and queue permissions. The existing Pages token need not gain unrelated permissions. Confirm resources and token access before release.
+- The worker consumes the queue, dispatches pending outbox messages, and runs draft cleanup every minute. Draft images are private; active drafts expire after seven days of inactivity. Object deletion is retried, and cleanup tracking survives deletion of database owners or batches.
+- Paired readings remain disabled by default (`INTAKE_PAIR_READINGS = "false"`). Enable only after representative accuracy and cross-card contamination evaluation. The queue can process single-image jobs in the meantime.
 
 ## Gemini card-reading secret
 
@@ -52,9 +61,9 @@ The workflow generates a temporary `wrangler.toml` from `wrangler.template.toml`
 
 ## Automatic deployments
 
-- Pushes to `main` trigger build, D1 migration, then Cloudflare Pages deployment.
+- Pushes to `main` trigger build, D1 migration, intake worker deployment, then Cloudflare Pages deployment.
 - Workflow dispatch remains available in GitHub Actions.
-- If required OAuth, D1, or Oracle origin settings are missing, CI builds the app and reports that production deployment was skipped.
+- If required OAuth, D1, Oracle, or intake settings are missing, CI fails and does not deploy Pages.
 - The Pages deployment token expires on 2027-11-19. Rotate it before that date and update `CLOUDFLARE_API_TOKEN`.
 
 ## Data and local development

@@ -1,3 +1,46 @@
+- Add an isolated paired card-reading contract and single-attempt Gemini transport for future batch scheduling; it is not yet connected to card identification.
+- Add intake draft and job persistence schema for the in-progress batch workflow.
+- Add owner-scoped batch and card-draft endpoints with optimistic editing and bounded input.
+- Add private draft-image upload and retrieval with optimistic concurrency and cleanup tracking.
+- Add expiry and orphaned-image cleanup logic for batch drafts.
+- Add atomic, owner-scoped intake job creation with configurable paired readings and a durable outbox.
+- Add retryable dispatch of intake outbox notifications.
+- Add a D1-backed single-lease scheduler with per-owner fair rotation and a configurable request interval.
+- Add leased intake-job execution with stale-result guards and bounded retry handling.
+- Add a queue consumer and scheduled recovery entry point for the in-progress intake worker.
+- Split ambiguous paired readings into separately scheduled single-card jobs.
+- Add draft-to-vault saving with a stable card ID and retryable image transfer.
+- Add a browser client for the in-progress batch intake endpoints.
+- Route new-card intake through the in-progress multi-card view while keeping card editing on the existing form.
+- Add serialized per-card draft and image updates for the batch intake controller.
+- Add a completion transition for finished batches so collectors can start another set of cards.
+- Define Cloudflare queue and private image-storage bindings for the intake worker and Pages.
+- Coordinate interactive and batch Gemini requests using a shared D1 lease and per-attempt interval.
+- Enforce a configurable daily card-reading allowance per account for interactive and queued requests.
+- Preserve and safely rebase local draft edits when unrelated server-side card details change.
+- Show batch reading failures, quota waits, and unfinished photo transfers in the intake status.
+- Limit draft-photo storage per account, including uploads and replaced objects awaiting cleanup.
+- Allow users to stop queued readings and discard results from requests already in flight.
+- Let users explicitly resolve conflicting edits from another session without silently discarding their input.
+- Support removing individual draft photos without deleting the card.
+- Let users resume other active batches, keep pending edits across page navigation, and continue a multi-image upload when one file fails.
+- Show the number of selected cards ready to save and count identification progress only for cards with a completed reading.
+- Strengthen per-image reading instructions and keep the queued prompt version when retrying or splitting jobs.
+- Allow the image service to address independently versioned card photos while retaining existing image paths.
+- Verify orphaned image cleanup retries after storage failures and remains possible after account removal.
+- Begin moving private draft photos to the Oracle image service with separate one-use draft access grants.
+- Route draft storage and cleanup through Oracle and remove R2 deployment bindings.
+- Test Oracle draft object operations with scoped, one-use access grants.
+- Verify Oracle confirms the exact draft image length and digest before recording an upload.
+- Remove per-user daily reading and aggregate draft-storage quotas as requested.
+- Remove the fixed intake request interval and obsolete deployment quota settings.
+- Expose card classification details in batch review and preserve accurate inferred-field provenance.
+- Validate draft image integrity before AI processing and avoid applying classifications for a conflicting user-selected game.
+- Continue reading a valid card independently when its paired draft image is missing or corrupt.
+- Reuse existing game and language suggestions in the batch card form.
+- Restore full-size photo previews and link saved batch cards to the Vault.
+- Explain private draft storage and Gemini photo analysis in the privacy policy.
+
 - Let pointer movement select the original label positions through enlarged sheet previews.
 
 - Rotate both complete A4 sheet previews to landscape and fit them vertically in the dialog.

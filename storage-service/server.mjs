@@ -50,12 +50,13 @@ async function authorize(request, target, contentType) {
 
 function imagePath(grant, extension) {
   const objectKey = grant.objectKey || `${grant.ownerId}/${grant.cardId}/${grant.side}.${extension}`;
-  const match = objectKey.match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/(front|back|back-top-left|back-top-right|back-bottom-left|back-bottom-right)\.(jpg|png|webp)$/i);
+  const match = objectKey.match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/(front|back|back-top-left|back-top-right|back-bottom-left|back-bottom-right)(?:-([0-9a-f-]{36}))?\.(jpg|png|webp)$/i);
   if (!match || match[1] !== grant.ownerId || match[2] !== grant.cardId || match[3] !== grant.side) throw new HttpError(403, 'Invalid image path.');
-  const target = path.resolve(ROOT, match[1], match[2], `${match[3]}.${match[4]}`);
+  if (match[4] && !UUID.test(match[4])) throw new HttpError(403, 'Invalid image version.');
+  const target = path.resolve(ROOT, match[1], match[2], path.basename(objectKey));
   if (!target.startsWith(`${ROOT}${path.sep}`)) throw new HttpError(403, 'Invalid image path.');
-  if (grant.operation !== 'put' && match[4] !== TYPES[grant.contentType]) throw new HttpError(403, 'Image type mismatch.');
-  return {target, objectKey: `${match[1]}/${match[2]}/${match[3]}.${match[4]}`};
+  if (match[5] !== TYPES[grant.contentType]) throw new HttpError(403, 'Image type mismatch.');
+  return {target, objectKey};
 }
 
 async function readBody(request) {

@@ -31,11 +31,12 @@ async function waitForService(port, child) {
 test('image service creates variants, retains originals and removes derivatives on delete', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'dcr-service-test-'));
   const port = await unusedPort();
+  let objectKey = '';
   const auth = createServer(async (req, res) => {
     let body = ''; for await (const part of req) body += part;
     const grant = JSON.parse(body);
     res.writeHead(200, {'Content-Type': 'application/json'});
-    res.end(JSON.stringify({...grant, ownerId, objectKey: `${ownerId}/${cardId}/${grant.side}.webp`}));
+    res.end(JSON.stringify({...grant, ownerId, objectKey: objectKey || `${ownerId}/${cardId}/${grant.side}.webp`}));
   });
   auth.listen(0, '127.0.0.1'); await once(auth, 'listening');
   const env = {...process.env, DCR_IMAGE_ROOT: root, DCR_PORT: String(port), DCR_AUTHORIZATION_URL: `http://127.0.0.1:${auth.address().port}`, DCR_IMAGE_PYTHON: process.env.DCR_TEST_PYTHON || 'python'};
@@ -69,6 +70,14 @@ test('image service creates variants, retains originals and removes derivatives 
     assert.deepEqual(Buffer.from(await full.arrayBuffer()), original);
     assert.equal((await fetch(url, {method: 'DELETE', headers})).status, 200);
     assert.equal((await fetch(url, {headers})).status, 404);
+    const firstKey = `${ownerId}/${cardId}/front-11111111-1111-4111-8111-111111111111.webp`;
+    const secondKey = `${ownerId}/${cardId}/front-22222222-2222-4222-8222-222222222222.webp`;
+    objectKey = firstKey;
+    assert.equal((await (await fetch(url, {method:'PUT',headers,body:original})).json()).objectKey, firstKey);
+    objectKey = secondKey;
+    assert.equal((await (await fetch(url, {method:'PUT',headers,body:original})).json()).objectKey, secondKey);
+    objectKey = firstKey; assert.equal((await fetch(url, {method:'DELETE',headers})).status, 200);
+    objectKey = secondKey; assert.deepEqual(Buffer.from(await (await fetch(url,{headers})).arrayBuffer()), original);
   } finally {
     child.kill(); await once(child, 'exit').catch(() => {});
     await new Promise(resolve => auth.close(resolve));

@@ -9,7 +9,7 @@ export function supportedImageType(value) {
   return IMAGE_TYPES.has(type) ? type : '';
 }
 
-function randomCapability() {
+export function randomCapability() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }

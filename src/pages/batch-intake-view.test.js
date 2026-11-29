@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {batchIntakeMarkup, batchItemMarkup} from './batch-intake-view.js';
+
+test('batch intake renders the existing card fields and controls for each distinct item', () => {
+  const page = batchIntakeMarkup();
+  const item = {id:'a', draft:{name:'<Card>',gradeLabel:'NM'}, readingStatus:'idle',saveStatus:'draft'};
+  const card = batchItemMarkup(item, [], 0, true, false);
+  for (const label of ['Card images','Card details','Card game','Language','Year','Set','Card number','Name','Rarity','Condition / Grade','Cert number','Back corners','Category','Colors / elements','Subtype']) assert.ok(card.includes(label));
+  assert.ok(card.includes('&lt;Card&gt;'));
+  assert.ok(card.includes('data-batch-action="save"'));
+  assert.ok(card.includes('data-batch-action="remove"'));
+  assert.ok(page.includes('data-batch-action="identify-all"'));
+  assert.ok(page.includes('data-batch-action="save-selected"'));
+});
+
+test('closed card keeps its save and remove actions visible', () => {
+  const card = batchItemMarkup({id:'a',draft:{},readingStatus:'queued',saveStatus:'draft'}, [], 0, false, false);
+  assert.ok(card.includes('In queue'));
+  assert.ok(card.includes('data-batch-action="save"'));
+  assert.ok(card.includes('data-batch-action="remove"'));
+  assert.ok(!card.includes('batch-card-body'));
+});

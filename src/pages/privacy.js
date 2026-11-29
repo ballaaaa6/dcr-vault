@@ -7,7 +7,7 @@ export function privacyPage() {
       <div class="privacy-intro">
         <h1>Privacy policy</h1>
         <p>DCR Card Vault helps collectors organize their card collections. This policy explains the information used to sign in and store a collection.</p>
-        <p class="privacy-updated">Last updated · November 19, 2026</p>
+        <p class="privacy-updated">Last updated · November 30, 2026</p>
       </div>
       <div class="privacy-layout">
         <article class="privacy-content">
@@ -27,6 +27,8 @@ export function privacyPage() {
           <section id="storage"><h2>Storage and security</h2>
             <p>Account and card data are stored in Cloudflare D1. Sign-in uses an HttpOnly session cookie; the database stores a hash of the session token. Sessions expire after 30 days.</p>
             <p>Card photos are stored by our image service and are publicly accessible through certificate lookup.</p>
+            <p>When adding cards, draft details are stored in Cloudflare D1 and draft photos are stored privately in Cloudflare R2 so you can return to them. Drafts expire after seven days of inactivity and temporary photos are cleaned up after the draft is removed or expires.</p>
+            <p>If you choose to identify a card, its front photo is sent to Google's Gemini service for analysis. Review the result before saving. The card details and photos become publicly accessible through certificate lookup after they are saved.</p>
           </section>
           <section id="import"><h2>Importing old browser records</h2>
             <p>On first sign-in from a browser with older DCR Vault records, you can select which cards to import. The original browser copy remains in place. Import does not upload card photos.</p>

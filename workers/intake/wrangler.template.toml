@@ -1,0 +1,26 @@
+name = "dcr-intake-worker"
+main = "worker.js"
+compatibility_date = "2026-11-18"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dcr-vault"
+database_id = "__CLOUDFLARE_D1_DATABASE_ID__"
+
+[[queues.producers]]
+binding = "INTAKE_QUEUE"
+queue = "__INTAKE_QUEUE_NAME__"
+
+[[queues.consumers]]
+queue = "__INTAKE_QUEUE_NAME__"
+max_batch_size = 1
+max_batch_timeout = 0
+max_concurrency = 1
+max_retries = 3
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+ORCL_MEDIA_ORIGIN = "__ORCL_SERVICE_ORIGIN__"

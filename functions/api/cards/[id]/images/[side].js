@@ -26,6 +26,11 @@ async function capability(db, details) {
   return createImageCapability(db, details);
 }
 
+async function intakePhotosPending(owner) {
+  return owner.db.prepare("SELECT 1 AS pending FROM intake_items WHERE saved_card_id = ? AND user_id = ? AND save_status = 'images_pending' AND deleted_at IS NULL")
+    .bind(owner.cardId,owner.userId).first();
+}
+
 async function callImageService(env, scopeData, operation, contentType, objectKey = '', body = undefined, variant = '', digest = '') {
   const token = await capability(scopeData.db, {...scopeData, operation, contentType, objectKey});
   const method = operation === 'put' ? 'PUT' : operation === 'get' ? 'GET' : 'DELETE';
@@ -40,17 +45,18 @@ async function serviceFailure(response) {
 }
 
 function validStoredImage(result, scopeData, contentType) {
-  const match = String(result?.objectKey || '').match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/(front|back|back-top-left|back-top-right|back-bottom-left|back-bottom-right)\.(jpg|png|webp)$/i);
+  const match = String(result?.objectKey || '').match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/(front|back|back-top-left|back-top-right|back-bottom-left|back-bottom-right)(?:-([0-9a-f-]{36}))?\.(jpg|png|webp)$/i);
   const expectedExtension = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'}[contentType];
   return result && result.contentType === contentType && result.byteSize > 0 && result.byteSize <= IMAGE_MAX_BYTES
     && /^[0-9a-f]{64}$/i.test(result.sha256 || '')
     && match && match[1] === scopeData.userId && match[2] === scopeData.cardId
-    && match[3] === scopeData.side && match[4] === expectedExtension;
+    && match[3] === scopeData.side && (!match[4] || UUID.test(match[4])) && match[5] === expectedExtension;
 }
 
 export async function onRequestPut({request, env, params}) {
   const owner = await scope(request, env, params, true);
   if (owner.response) return owner.response;
+  if (await intakePhotosPending(owner)) return json({error:'Photos are still being added from your batch. Finish or retry that transfer first.',code:'intake_images_pending'},409);
   const contentType = supportedImageType(request.headers.get('content-type'));
   if (!contentType) return error('Choose a JPEG, PNG, or WebP image.');
   const image = await readImageBody(request);
@@ -112,6 +118,7 @@ export async function onRequestGet({request, env, params}) {
 export async function onRequestDelete({request, env, params}) {
   const owner = await scope(request, env, params, true);
   if (owner.response) return owner.response;
+  if (await intakePhotosPending(owner)) return json({error:'Photos are still being added from your batch. Finish or retry that transfer first.',code:'intake_images_pending'},409);
   const image = await owner.db.prepare('SELECT object_key, content_type FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?')
     .bind(owner.cardId, owner.userId, owner.side).first();
   if (!image) return json({ok: true});

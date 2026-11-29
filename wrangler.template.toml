@@ -8,6 +8,11 @@ database_name = "dcr-vault"
 database_id = "__CLOUDFLARE_D1_DATABASE_ID__"
 migrations_dir = "migrations"
 
+[[queues.producers]]
+binding = "INTAKE_QUEUE"
+queue = "__INTAKE_QUEUE_NAME__"
+
 [vars]
 GOOGLE_CLIENT_ID = "__GOOGLE_CLIENT_ID__"
 ORCL_MEDIA_ORIGIN = "__ORCL_SERVICE_ORIGIN__"
+INTAKE_PAIR_READINGS = "false"

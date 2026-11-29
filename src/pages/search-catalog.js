@@ -13,7 +13,7 @@ export function catalogField(id, label, placeholder, {wide = false, required = t
   </div></div>`;
 }
 
-async function optionsFor(field, query) {
+export async function optionsFor(field, query) {
   const values = field === 'game' ? CARD_GAMES : field === 'language' ? ['English', 'Japanese', 'Thai', 'Korean', 'Chinese (Simplified)', 'Chinese (Traditional)', 'German', 'French', 'Italian', 'Portuguese', 'Spanish', 'Indonesian', 'Dutch', 'Polish', 'Russian'] : [];
   return values.filter(value => value.toLowerCase().includes(query.toLowerCase()));
 }

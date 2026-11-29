@@ -47,11 +47,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+          CLOUDFLARE_INTAKE_API_TOKEN: ${{ secrets.CLOUDFLARE_INTAKE_API_TOKEN }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           ORCL_SERVICE_ORIGIN: ${{ vars.ORCL_SERVICE_ORIGIN }}
+          INTAKE_QUEUE_NAME: ${{ vars.INTAKE_QUEUE_NAME }}
+          INTAKE_GEMINI_API_KEYS: ${{ secrets.INTAKE_GEMINI_API_KEYS }}
         run: |
-          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_PAGES_API_TOKEN" || -z "$CLOUDFLARE_D1_API_TOKEN" || -z "$CLOUDFLARE_D1_DATABASE_ID" || -z "$GOOGLE_CLIENT_ID" || -z "$ORCL_SERVICE_ORIGIN" ]]; then
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_PAGES_API_TOKEN" || -z "$CLOUDFLARE_D1_API_TOKEN" || -z "$CLOUDFLARE_INTAKE_API_TOKEN" || -z "$CLOUDFLARE_D1_DATABASE_ID" || -z "$GOOGLE_CLIENT_ID" || -z "$ORCL_SERVICE_ORIGIN" || -z "$INTAKE_QUEUE_NAME" || -z "$INTAKE_GEMINI_API_KEYS" ]]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -89,6 +92,7 @@ jobs:
               and parsed.path in ("", "/")
               and not parsed.query
               and not parsed.fragment
+              and bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,61}[a-z0-9]", os.environ["INTAKE_QUEUE_NAME"]))
           )
           sys.exit(0 if valid else 1)
           PY
@@ -104,6 +108,7 @@ jobs:
           D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           ORCL_SERVICE_ORIGIN: ${{ vars.ORCL_SERVICE_ORIGIN }}
+          INTAKE_QUEUE_NAME: ${{ vars.INTAKE_QUEUE_NAME }}
         run: |
           python - <<'PY'
           import os
@@ -113,7 +118,15 @@ jobs:
           config = config.replace("__CLOUDFLARE_D1_DATABASE_ID__", os.environ["D1_DATABASE_ID"])
           config = config.replace("__GOOGLE_CLIENT_ID__", os.environ["GOOGLE_CLIENT_ID"])
           config = config.replace("__ORCL_SERVICE_ORIGIN__", os.environ["ORCL_SERVICE_ORIGIN"])
+          for name in ("INTAKE_QUEUE_NAME",):
+              config = config.replace(f"__{name}__", os.environ[name])
           Path("wrangler.toml").write_text(config, encoding="utf-8")
+          worker = Path("workers/intake/wrangler.template.toml").read_text(encoding="utf-8")
+          worker = worker.replace("__CLOUDFLARE_D1_DATABASE_ID__", os.environ["D1_DATABASE_ID"])
+          worker = worker.replace("__ORCL_SERVICE_ORIGIN__", os.environ["ORCL_SERVICE_ORIGIN"])
+          for name in ("INTAKE_QUEUE_NAME",):
+              worker = worker.replace(f"__{name}__", os.environ[name])
+          Path("workers/intake/wrangler.toml").write_text(worker, encoding="utf-8")
           PY
 
       - name: Apply D1 migrations
@@ -123,6 +136,19 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 migrations apply dcr-vault --remote --config wrangler.toml
+
+      - name: Deploy intake queue worker
+        if: ${{ steps.cloudflare-config.outputs.configured == 'true' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_INTAKE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/intake
+          command: deploy --config wrangler.toml
+          secrets: |
+            GEMINI_API_KEYS
+        env:
+          GEMINI_API_KEYS: ${{ secrets.INTAKE_GEMINI_API_KEYS }}
 
       - name: Deploy Cloudflare Pages
         if: ${{ steps.cloudflare-config.outputs.configured == 'true' }}
@@ -136,8 +162,9 @@ jobs:
         if: ${{ steps.cloudflare-config.outputs.configured != 'true' }}
         shell: bash
         run: |
-          echo "::warning::Google OAuth, Cloudflare D1, or a valid HTTPS ORCL_SERVICE_ORIGIN hostname is missing; the production deployment was skipped."
+          echo "::error::Production or batch intake configuration is missing or invalid; deployment was skipped."
           {
             echo "## Cloudflare Pages deployment skipped"
-            echo "Configure GOOGLE_CLIENT_ID, CLOUDFLARE_D1_DATABASE_ID, and ORCL_SERVICE_ORIGIN repository variables, plus CLOUDFLARE_D1_API_TOKEN, before production deployment. ORCL_SERVICE_ORIGIN must be an HTTPS hostname, not an IP address."
+            echo "Configure the documented Cloudflare, intake storage, queue, rate interval, and Gemini secret before production deployment."
           } >> "$GITHUB_STEP_SUMMARY"
+          exit 1

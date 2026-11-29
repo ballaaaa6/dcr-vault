@@ -1,6 +1,7 @@
 import {normalizeCardReading} from './card-reader-normalization.js';
 import {CARD_READING_PROMPT, CARD_READING_SCHEMA, ENGLISH_VALUES_PROMPT, FIRST_EDITION_PROMPT} from './card-reader-contract.js';
 import {reserveKey, recordAttempt, keyIdentifier} from './gemini-usage.js';
+import {reserveInteractiveAttempt} from './intake-interactive-limit.js';
 
 export const MODEL = 'gemini-3.5-flash-lite';
 const API_TIMEOUT_MS = 45000;
@@ -42,7 +43,7 @@ function textFromContent(content) {
   return '';
 }
 
-function outputText(output) {
+export function outputText(output) {
   const candidates = [output?.candidates?.[0]?.content?.parts, output?.text];
   for (const candidate of candidates) {
     const text = textFromContent(candidate);
@@ -108,7 +109,7 @@ function responseDiagnostics(output, parsed) {
   };
 }
 
-function readingError(code, status, upstreamStatus = 0) {
+export function readingError(code, status, upstreamStatus = 0) {
   const error = new Error(code);
   error.code = code;
   error.status = status;
@@ -140,7 +141,7 @@ function fetchDiagnostics(cause, elapsedMs) {
   };
 }
 
-async function postGemini(apiKey, payload, track, model) {
+export async function postGemini(apiKey, payload, track, model) {
   const startedAt = Date.now();
   let response;
   try {
@@ -191,6 +192,7 @@ async function requestReading(env, body, contentType, requestId, prompt, model) 
   ]}], generationConfig: {thinkingConfig: {thinkingLevel: "high"}, temperature: 0, responseMimeType: 'application/json', responseJsonSchema: CARD_READING_SCHEMA}});
   for (let index = 0; index < apiKeys.length; index += 1) {
     try {
+      await reserveInteractiveAttempt(env);
       const slot = env.DB ? await reserveKey(env.DB, apiKeys.length) : index;
       const keyId = await keyIdentifier(apiKeys[slot]);
       const track = (outcome, status, usage) => recordAttempt(env.DB, {requestId, slot, keyId, outcome, status, usage, model});
