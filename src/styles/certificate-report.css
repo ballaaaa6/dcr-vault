@@ -1,0 +1,15 @@
+.cert-report-link{text-align:center;color:var(--dcr-gray);font-size:var(--font-size-small);font-weight:400;margin:18px 0}
+.cert-report-link button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.certificate-report-dialog,.notification-message-dialog{width:min(520px,calc(100vw - 40px))}
+.certificate-report-dialog form{display:grid;gap:16px}.certificate-report-dialog h2,.certificate-report-dialog p{margin:0}
+.certificate-report-dialog .two-choice-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.certificate-report-dialog [data-report-status]:empty{display:none}
+.notification-message-text,.vault-report p{white-space:pre-wrap;overflow-wrap:anywhere}
+.notification-message-text{max-height:60dvh;overflow:auto}
+.vault-report{border-top:1px solid var(--dcr-border);margin-top:20px;padding-top:16px}.vault-report h2{font-size:var(--font-size-subheading)}
+.report-notification{height:auto;display:block;background:var(--dcr-white);color:var(--dcr-gray)}
+.report-notification>button:first-child{display:grid;gap:4px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.report-notification strong{color:inherit}.report-notification small{font-size:var(--font-size-small)}
+.report-notification .notification-full{border:0;background:none;color:inherit;text-decoration:underline;padding:5px 0;cursor:pointer}
+.report-notification:not(.is-unread){background:var(--dcr-border)}
+.report-notification.is-unread{color:var(--dcr-black)}

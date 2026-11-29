@@ -12,6 +12,8 @@ import {loginPage, initializeLogin} from './pages/login.js';
 import {verify} from './pages/verify.js';
 import {initializeCertificateViewer} from './components/certificate-viewer.js';
 import {initializeCertificateActions} from './components/certificate-actions.js';
+import {initializeCertificateReport} from './components/certificate-report.js';
+import {showVaultReport} from './components/vault-report.js';
 import {importPage} from './pages/import.js';
 import {getCards, getCertificate} from './store/cards.js';
 import {locationsRequest} from './store/locations.js';
@@ -109,13 +111,14 @@ export async function render() {
   if (path === '/profile') initializeProfile(user);
   if (path === '/archive') initializeSearchPage();
   if (path === '/vault') {
+    showVaultReport();
     initializeVault();
     import('./components/first-card-celebration.js').then(({celebrateFirstCard}) =>
       celebrateFirstCard(() => version === renderVersion && location.pathname === '/vault'));
   }
   if (path === '/showcase' || ownerCollection) initializeCollections(...collectionData);
   if (path === '/label') initializeLabel();
-  if (path === '/verify' || isCertificate) { initializeCertificateViewer(); initializeCertificateActions(); }
+  if (path === '/verify' || isCertificate) { initializeCertificateViewer(); initializeCertificateActions(); initializeCertificateReport(user); }
   savePageSkeleton(path, user?.id, app.querySelector('main'));
   window.scrollTo(0, 0);
 }
@@ -123,6 +126,8 @@ export async function render() {
 async function privatePage(path) {
   const cards = await getCards();
   if (path === '/vault') {
+    const params = new URLSearchParams(location.search);
+    if (params.has('report') && !cards.some(card => card.id === params.get('id'))) throw new Error('This card is no longer in your vault. You can still read the report in notifications.');
     const [locations, collections, images] = await Promise.all([locationsRequest(), collectionsRequest(), addVaultImages(cards)]);
     return vault(images, locations.locations, collections.collections);
   }

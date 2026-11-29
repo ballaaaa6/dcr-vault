@@ -1,3 +1,7 @@
+## Certificate reports - 2026-11-29
+
+- Signed-in users can report incorrect certificate information to card owners, who can read the report and open the affected card from notifications.
+
 ## Vault bulk favorites - 2026-11-29
 
 - Show Unfavorite when every selected vault card is already a favorite.

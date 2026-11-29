@@ -8,6 +8,7 @@ import {vaultBackground} from '../utils/vault-background.js';
 import {cardImageVariant} from '../utils/card-image-variant.js';
 import {languageName} from '../utils/card-language.js';
 import {availableCorners} from '../utils/card-corners.js';
+import {reportMarkup} from '../components/certificate-report.js';
 
 export function certificateImages(card) {
   const actual = [['Front', card.frontImage], ['Back', card.backImage]].filter(([, url]) => url);
@@ -61,7 +62,7 @@ export function verify(cards = []) {
       <input id="certificate-search" name="cert" type="text" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{1,8}" placeholder="Enter a Cert Number" value="${escapeHTML(cert)}" required>
       ${searchClearButton()}
       <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button></form>
-    ${pathCert !== null ? resultMarkup(cert, cards) : ''}</div></section></main>`;
+    ${pathCert !== null ? resultMarkup(cert, cards) : ''}${card ? reportMarkup() : ''}</div></section></main>`;
 }
 
 function vaultBackgroundFromCertificate(card) {

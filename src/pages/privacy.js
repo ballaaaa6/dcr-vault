@@ -12,7 +12,7 @@ export function privacyPage() {
       <div class="privacy-layout">
         <article class="privacy-content">
           <section id="information"><h2>Information we store</h2>
-            <p>When you sign in with Google, we store your Google account identifier, email address, display name, and profile photo URL.</p>
+            <p>When you sign in with Google, we store your Google account identifier, email address, display name, and profile photo URL. When you report certificate information, we store your account ID, the report text, and the card involved. The card owner can see the report text.</p>
             <p>If you edit your profile, we store your chosen display name and uploaded profile photo with your account.</p>
             <p>Your vault may store card names, sets, years, card numbers, grades, certificate numbers, status, prices, dates, purchase or sale sources, and notes that you enter.</p>
           </section>

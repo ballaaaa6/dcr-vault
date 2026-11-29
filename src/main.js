@@ -1,5 +1,6 @@
 import './styles/card-history.css';
 import './styles/notifications.css';
+import './styles/certificate-report.css';
 import {initializeActionTooltips} from './components/action-tooltips.js';
 import {initializeCornerCloseAnimation} from './components/corner-close.js';
 import {initializeActionIcons} from './components/action-icons.js';
