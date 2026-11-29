@@ -1,5 +1,7 @@
 import * as api from '../store/intake-batches.js';
 
+const MAX_BATCH_CARDS = 50;
+
 export class BatchIntakeState {
   constructor(client = api) {
     this.client = client; this.batch = null; this.batches = []; this.items = []; this.images = [];
@@ -27,6 +29,13 @@ export class BatchIntakeState {
     return true;
   }
 
+  get cards() {
+    return this.items.filter(item => item.saveStatus !== 'draft'
+      || Object.values(item.draft).some(Boolean)
+      || this.images.some(image => image.itemId === item.id));
+  }
+
+  get remainingSlots() { return Math.max(0, MAX_BATCH_CARDS - this.cards.length); }
   item(id) { return this.items.find(item => item.id === id); }
 
   async removeSavedItems() {

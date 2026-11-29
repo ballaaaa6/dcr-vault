@@ -1,3 +1,7 @@
+## 2026-11-30 - Clarify Add Card upload and filters
+
+- Explain the empty upload steps, show remaining batch capacity and filter counts, and keep other cards collapsed when deleting the open card.
+
 ## 2026-11-30 - Improve batch image upload
 
 - Show upload guidance for empty batches, limit each selection to 50 images, and distinguish saved cards.

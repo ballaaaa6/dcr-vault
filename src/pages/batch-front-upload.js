@@ -1,3 +1,4 @@
+import {showToast} from '../components/toast.js';
 import {addBatchFiles} from './batch-intake-actions.js';
 
 export function initializeFrontUpload(root, state, render) {
@@ -15,10 +16,10 @@ export function initializeFrontUpload(root, state, render) {
   };
   const add = files => {
     if (!files.length) return;
-    if (files.length > 50) {
-      panel.hidden = false;
-      status.textContent = 'Choose up to 50 images at a time.';
-      errors.replaceChildren();
+    if (!state.batch) return;
+    const remaining = Math.max(0, state.remainingSlots - (pending ? total - added - failed : 0));
+    if (files.length > remaining) {
+      showToast(remaining ? `This batch has room for ${remaining} more ${remaining === 1 ? 'image' : 'images'}.` : 'This batch has no available image slots.', 'warning');
       return;
     }
     if (!pending) {total = 0; added = 0; failed = 0; errors.replaceChildren();}

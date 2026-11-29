@@ -5,15 +5,21 @@ import {dropdown} from '../components/dropdown.js';
 export function renderBatch(state, openId, selected, filter) {
   const root = document.querySelector('#batch-items');
   if (!root) return;
-  const items = state.items.filter(item => item.saveStatus !== 'draft' || Object.values(item.draft).some(Boolean)
-    || state.images.some(image => image.itemId === item.id));
+  const items = state.cards;
   const unsaved = items.filter(item => item.saveStatus !== 'saved');
   const selectable = new Set(unsaved.map(item => item.id));
   for (const id of selected) if (!selectable.has(id)) selected.delete(id);
   document.querySelector('#batch-workspace').hidden = !items.length;
   document.querySelector('[data-front-drop]').classList.toggle('is-empty', !items.length);
   document.querySelector('.batch-upload-steps').hidden = Boolean(items.length);
-  const visible = items.filter(item => filter === 'all' || (filter === 'saved' ? item.saveStatus === 'saved' : filter === 'failed' ? item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending' : item.readingStatus === filter));
+  renderUploadGuidance(items.length, state.remainingSlots);
+  const groups = {
+    all: items,
+    review: items.filter(item => item.readingStatus === 'review'),
+    failed: items.filter(item => item.readingStatus === 'failed' || item.validationError || item.saveStatus === 'images_pending'),
+    saved: items.filter(item => item.saveStatus === 'saved')
+  };
+  const visible = groups[filter];
   unmountBatchCatalogs();
   root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, items.indexOf(item), item.id === openId, selected.has(item.id))).join('');
   mountBatchCatalogs(root);
@@ -32,11 +38,27 @@ export function renderBatch(state, openId, selected, filter) {
   const identified = withFront.filter(item => item.readingStatus === 'review').length, total = withFront.length;
   document.querySelector('#batch-progress-text').textContent = `${Math.min(identified,total)} / ${total} · ${count('reading')} analyzing · ${count('queued')} in queue`;
   const progress = document.querySelector('#batch-progress'); progress.max = Math.max(1,total); progress.value = Math.min(identified,total);
-  document.querySelectorAll('[data-batch-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.batchFilter === filter)));
+  document.querySelectorAll('[data-batch-filter]').forEach(button => {
+    const key = button.dataset.batchFilter;
+    button.setAttribute('aria-pressed', String(key === filter));
+    button.querySelector('span').textContent = `(${groups[key].length})`;
+  });
   const selectAll = document.querySelector('#batch-select-all');
   selectAll.disabled = !unsaved.length;
   selectAll.dataset.ids = unsaved.map(item => item.id).join(' ');
   renderBatchSelection(selected);
+}
+
+function renderUploadGuidance(cardCount, remaining) {
+  const zone = document.querySelector('[data-front-drop]');
+  zone.querySelector('[data-front-title]').textContent = cardCount ? 'Add more front images' : 'Add front images';
+  zone.querySelector('[data-front-description]').textContent = remaining
+    ? cardCount ? 'Click or drop more front images to add cards to this batch.' : 'Click to choose files or drag them here. Each front image starts a new card.'
+    : 'Remove a card to make room for another image.';
+  zone.querySelector('[data-front-capacity]').textContent = cardCount
+    ? `${remaining} ${remaining === 1 ? 'image' : 'images'} remaining`
+    : `Up to ${remaining} images per batch.`;
+  zone.querySelector('input').disabled = !remaining;
 }
 
 export function renderBatchSelection(selected) {

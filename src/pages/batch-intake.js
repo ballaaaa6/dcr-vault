@@ -114,9 +114,9 @@ export async function initializeBatchIntake() {
       else if (action === 'cert') {await generateBatchCert(state, id); render();}
       else if (action === 'identify' || action === 'identify-all') await identify(state, action === 'identify' ? [id] : eligibleIds(state), render);
       else if (action === 'save') {await saveBatchCards(state, [id], render); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
-      else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); openId = state.items[0]?.id || ''; render();}}
+      else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); if (openId === id) openId = ''; render();}}
       else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items, state.images);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}
-      else if (action === 'remove-selected') {if (await removeBatchCards(state, [...selected])) {selected.clear(); openId = state.items[0]?.id || ''; render();}}
+      else if (action === 'remove-selected') {if (await removeBatchCards(state, [...selected])) {selected.clear(); if (!state.item(openId)) openId = ''; render();}}
     } catch (cause) {report(cause);}
   });
 
