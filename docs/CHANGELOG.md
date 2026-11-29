@@ -1,3 +1,7 @@
+## Certificate report layout - 2026-11-29
+
+- Place the report link below the certificate panel, preserve its original layout, and remove the visible Details label from the report dialog.
+
 ## Certificate reports - 2026-11-29
 
 - Signed-in users can report incorrect certificate information to card owners, who can read the report and open the affected card from notifications.

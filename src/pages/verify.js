@@ -52,7 +52,7 @@ export function verify(cards = []) {
   const cert = normalizeCert(rawCert) || rawCert;
   const card = normalizeCert(cert) ? findByCert(cards, normalizeCert(cert)) : null;
   const background = card ? vaultBackgroundFromCertificate(card) : '';
-  return `<main class="lookup-page"><section class="lookup-panel" aria-labelledby="lookup-title">
+  return `<main class="lookup-page"><div class="lookup-wrapper"><section class="lookup-panel" aria-labelledby="lookup-title">
     ${background ? `<img class="lookup-background" src="/assets/cert-background/${background}.webp" alt="" aria-hidden="true">` : ''}
     <div class="lookup-content">
     <h1 id="lookup-title">Certificate Lookup</h1>
@@ -62,7 +62,7 @@ export function verify(cards = []) {
       <input id="certificate-search" name="cert" type="text" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{1,8}" placeholder="Enter a Cert Number" value="${escapeHTML(cert)}" required>
       ${searchClearButton()}
       <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button></form>
-    ${pathCert !== null ? resultMarkup(cert, cards) : ''}${card ? reportMarkup() : ''}</div></section></main>`;
+    ${pathCert !== null ? resultMarkup(cert, cards) : ''}</div></section>${card ? reportMarkup() : ''}</div></main>`;
 }
 
 function vaultBackgroundFromCertificate(card) {

@@ -19,6 +19,7 @@ test('certificate lookup renders a matching record and handles missing records',
   assert.match(markup, /cert-gallery/);
   assert.match(markup, /data-cert="00000012"/);
   assert.match(markup, /data-side="front"/);
+  assert.match(markup, /<\/section><p class="cert-report-link">/);
   const backMarkup = verify([{certNumber: '00000012', name: 'Card', backImage: '/back'}]);
   assert.match(backMarkup, /data-side="back"/);
   assert.match(verify([]), /No record found/);

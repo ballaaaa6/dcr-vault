@@ -4,7 +4,7 @@ export function reportMarkup() {
   return `<p class="cert-report-link">Found incorrect information? <button type="button" data-report-open>Report it to the owner</button></p>
     <dialog class="certificate-report-dialog two-choice-dialog" aria-labelledby="report-title"><button class="dialog-close" type="button" data-report-close aria-label="Close">×</button>
     <form data-report-form><h2 id="report-title">Report incorrect information</h2><p>Let the owner know what needs to be corrected.</p>
-    <label class="form-field" for="report-details"><span>Details</span><textarea class="form-control" id="report-details" rows="5" maxlength="1000" required placeholder="Describe what needs to be corrected"></textarea></label>
+    <div class="form-field"><textarea class="form-control" id="report-details" aria-label="Details" rows="5" maxlength="1000" required placeholder="Describe what needs to be corrected"></textarea></div>
     <p data-report-status role="status"></p><div class="two-choice-actions"><button class="btn btn-ghost" type="button" data-report-cancel>Cancel</button><button class="btn btn-primary" type="submit">Send report</button></div></form></dialog>`;
 }
 
