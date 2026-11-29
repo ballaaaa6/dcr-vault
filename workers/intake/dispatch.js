@@ -1,4 +1,5 @@
 import {claimIntakeJob} from '../../functions/_utils/intake-scheduler.js';
+import {failIntakeJob} from '../../functions/_utils/intake-job-failures.js';
 
 async function delay(db, ms) {
   const deadline = Date.now() + ms;
@@ -21,7 +22,8 @@ async function waitForStart(db, job, wait) {
     .bind(Math.floor(Date.now() / 1000), job.id, job.token).run();
   if (!expired.meta?.changes) return (await db.prepare('SELECT state FROM intake_dispatch_signals WHERE job_id = ? AND lease_token = ?')
     .bind(job.id, job.token).first())?.state || 'skipped';
-  throw new Error('Intake workflow did not start before its deadline');
+  await failIntakeJob(db, job, {code:'workflow_start_failed'}, 1, Math.floor(Date.now() / 1000));
+  return 'skipped';
 }
 
 export async function dispatchIntake(env, options = {}) {
@@ -35,7 +37,13 @@ export async function dispatchIntake(env, options = {}) {
     if (!job) return;
     await env.DB.prepare(`INSERT INTO intake_dispatch_signals(job_id, lease_token, state, updated_at)
       VALUES (?, ?, 'waiting', ?)`).bind(job.id, job.token, now).run();
-    await launch(job);
+    try { await launch(job); }
+    catch (cause) {
+      await failIntakeJob(env.DB, job, {code:'workflow_start_failed'}, 1, Math.floor(Date.now() / 1000));
+      await env.DB.prepare("UPDATE intake_dispatch_signals SET state = 'skipped', updated_at = ? WHERE job_id = ? AND lease_token = ? AND state = 'waiting'")
+        .bind(Math.floor(Date.now() / 1000), job.id, job.token).run();
+      continue;
+    }
     if (await signal(job) === 'started') await wait(1000 + Math.floor(random() * 1001));
   }
 }

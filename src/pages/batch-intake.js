@@ -3,19 +3,39 @@ import {renderBatch, confirmBatch} from './batch-intake-render.js';
 import {addBatchFiles, generateBatchCert, removeBatchCards, saveBatchCards, validBatchImage} from './batch-intake-actions.js';
 import {showToast} from '../components/toast.js';
 import {batchReady} from './batch-intake-validation.js';
+import {animateCornerSwitch} from '../components/corner-switch.js';
 
 export async function initializeBatchIntake() {
   const root = document.querySelector('.batch-intake-page');
   if (!root) return;
-  const state = new BatchIntakeState(), selected = new Set(), timers = new Map();
+  const state = new BatchIntakeState(), selected = new Set(), timers = new Map(), cornersOpen = new Set();
   let openId = '', filter = 'all', polling = false, fileQueue = Promise.resolve();
-  const render = () => renderBatch(state, openId, selected, filter);
+  const render = () => { renderBatch(state, openId, selected, filter); if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true); };
   const report = cause => showToast(cause.message || 'Could not update the card. Try again.', 'error');
   const flush = id => state.flush(id).catch(cause => {report(cause); if (state.item(id)?.conflict) render();});
   try { await state.initialize(); openId = state.items[0]?.id || ''; render(); }
   catch (cause) {report(cause); return;}
   const warnUnsaved = event => {if (state.pending.size || state.active) {event.preventDefault(); event.returnValue = '';}};
   window.addEventListener('beforeunload', warnUnsaved);
+
+  root.addEventListener('dragover', event => {
+    const field = event.target.closest('[data-batch-drop]');
+    if (field) {event.preventDefault(); field.classList.add('is-dragging');}
+  });
+  root.addEventListener('dragleave', event => {
+    const field = event.target.closest('[data-batch-drop]');
+    if (field && !field.contains(event.relatedTarget)) field.classList.remove('is-dragging');
+  });
+  root.addEventListener('drop', async event => {
+    const field = event.target.closest('[data-batch-drop]');
+    if (!field) return;
+    event.preventDefault(); field.classList.remove('is-dragging');
+    const file = event.dataTransfer.files?.[0], id = field.closest('[data-batch-item]')?.dataset.batchItem;
+    try {
+      if (!validBatchImage(file)) throw new Error('Choose a JPG, PNG or WebP image up to 10 MB.');
+      await state.upload(id, field.dataset.batchDrop, file); render();
+    } catch (cause) {report(cause);}
+  });
 
   root.addEventListener('input', event => {
     const field = event.target.dataset.batchField, id = event.target.closest('[data-batch-item]')?.dataset.batchItem;
@@ -56,6 +76,14 @@ export async function initializeBatchIntake() {
   });
 
   root.addEventListener('click', async event => {
+    const corner = event.target.closest('[data-batch-corner]');
+    if (corner) {
+      const id = corner.closest('[data-batch-item]').dataset.batchItem, showing = !cornersOpen.has(id);
+      if (showing) cornersOpen.add(id); else cornersOpen.delete(id);
+      setCorners(corner, showing); animateCornerSwitch(corner); return;
+    }
+    const closeReading = event.target.closest('[data-batch-close-reading]');
+    if (closeReading) {closeReading.closest('dialog').close(); return;}
     const viewer = root.querySelector('#batch-photo-viewer');
     if (event.target.closest('[data-batch-close-photo]') || event.target === viewer) {viewer.close(); return;}
     const preview = event.target.closest('[data-batch-view-photo]');
@@ -77,6 +105,7 @@ export async function initializeBatchIntake() {
     const id = button.closest('[data-batch-item]')?.dataset.batchItem, action = button.dataset.batchAction;
     try {
       if (action === 'toggle') {openId = openId === id ? '' : id; render();}
+      else if (action === 'reading-details') button.closest('[data-batch-item]').querySelector('[data-batch-reading-dialog]').showModal();
       else if (action === 'add-blank') {const item = await state.addItem(); openId = item.id; filter = 'all'; render();}
       else if (action === 'new-batch') {if (await confirmBatch('Start a new batch?', 'Save or remove all draft cards in this batch first. Saved cards remain in your vault.', 'Start new batch')) {const item = await state.startNewBatch(); selected.clear(); openId = item.id; filter = 'all'; render();}}
       else if (action === 'select-ready') {selected.clear(); state.items.filter(item => batchReady(item, state.items)).forEach(item => selected.add(item.id)); render();}
@@ -103,6 +132,16 @@ export async function initializeBatchIntake() {
     try {polling = true; if (await state.refresh()) render();} catch { /* Keep the local draft visible and retry on the next poll. */ }
     finally {polling = false;}
   }, 5000);
+}
+
+function setCorners(button, showing) {
+  if (!button) return;
+  const section = button.closest('.intake-card');
+  button.setAttribute('aria-pressed', String(showing));
+  button.setAttribute('aria-label', showing ? 'Show front and back images' : 'Show back corners');
+  section.querySelector('.corner-upload-flipper').classList.toggle('show-corners', showing);
+  section.querySelector('.corner-main').inert = showing;
+  section.querySelector('.corner-grid').inert = !showing;
 }
 
 function eligibleIds(state) {

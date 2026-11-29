@@ -3,6 +3,10 @@ import {dropdown} from '../components/dropdown.js';
 import {CONDITION_OPTIONS, conditionOptionLabel} from '../utils/label-options.js';
 import {CARD_CORNERS} from '../utils/card-corners.js';
 import {intakeImageUrl} from '../store/intake-batches.js';
+import {emptyPhotoMarkup, photoHelp} from './intake-photo-markup.js';
+import {intakeTooltip} from './intake-tooltip.js';
+import {tooltip} from '../components/tooltip.js';
+import {cornerSwitchIcon} from '../components/corner-switch.js';
 
 const fields = [['game','Card game','Choose card game'], ['language','Language','e.g. English'], ['year','Year','e.g. 1999'],
   ['setName','Set','e.g. Base Set'], ['cardNumber','Card number','e.g. 4'], ['name','Name','e.g. Charizard'], ['rarity','Rarity','e.g. Rare']];
@@ -11,7 +15,7 @@ const readingErrors = {quota:'Reading quota reached. Try again later.', timeout:
   upstream:'Reading service unavailable. Try again.', storage_unavailable:'Image storage unavailable. Try again.',
   image_missing:'Front image is missing. Upload it again.', image_invalid:'Front image could not be read. Upload it again.',
   card_unreadable:'Card could not be read. Enter details or try again.', ambiguous_batch:'Reading could not be matched. Try again.',
-  lease_expired:'Reading stopped. Try again.', draft_conflict:'Card changed during reading. Try again.'};
+  lease_expired:'Reading stopped. Try again.', workflow_start_failed:'Reading could not start. Try again.', draft_conflict:'Card changed during reading. Try again.'};
 
 export function batchIntakeMarkup() {
   return `<main class="app-page intake-page batch-intake-page"><header class="page-heading"><h1>Add a card to your vault</h1>
@@ -32,18 +36,16 @@ export function batchIntakeMarkup() {
 
 function field(item, [key,label,placeholder]) {
   const id = `batch-${item.id}-${key}`, value = item.draft[key] || '', wide = ['game','setName','cardNumber','name','rarity'].includes(key);
-  if (['game','language'].includes(key)) return `<div class="form-field ${wide ? 'intake-wide' : ''}"><label for="${id}-input">${label} <span class="required-mark">*</span></label>
+  return `<div class="form-field ${wide ? 'intake-wide' : ''}"><div class="reading-label"><label for="${id}-input">${label} <span class="required-mark">*</span></label>${intakeTooltip(key,label,`batch-${item.id}-tooltip`)}</div>
     <div class="catalog-control"><input type="hidden" id="${id}" data-batch-field="${key}" value="${esc(value)}"><div data-batch-catalog="${key}" data-label="${esc(label)}" data-placeholder="${esc(placeholder)}" data-prefix="batch-${item.id}"></div></div></div>`;
-  return `<div class="form-field ${wide ? 'intake-wide' : ''}"><label for="${id}">${label} <span class="required-mark">*</span></label>
-    <input class="form-control" id="${id}" data-batch-field="${key}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="${key === 'year' ? 4 : key === 'cardNumber' ? 30 : 120}"></div>`;
 }
 
 function photo(item, images, side, label) {
   const image = images.find(entry => entry.itemId === item.id && entry.side === side);
   const url = image ? `${intakeImageUrl(item.id, side)}?v=${image.version}` : '';
-  return `<div class="upload-item"><span class="upload-label">${esc(label)}</span><div class="upload-frame"><label class="upload-field ${url ? 'has-image' : ''}">
+  return `<div class="upload-item"><span class="upload-label">${esc(label)}${tooltip({id:`batch-${item.id}-photo-${side}`, label:`Help with ${label.toLowerCase()}`, message:photoHelp[side]})}</span><div class="upload-frame"><label class="upload-field ${url ? 'has-image' : ''}" data-batch-drop="${esc(side)}">
     <input type="file" accept="image/jpeg,image/png,image/webp" data-batch-photo="${esc(side)}" aria-label="Choose ${esc(label.toLowerCase())}">
-    <span class="upload-preview">${url ? `<img src="${esc(url)}" alt="${esc(label)}">` : '<strong>Click to upload</strong><span>JPG, PNG or WebP · up to 10 MB</span>'}</span></label>${url ? `<button type="button" class="btn upload-view" data-batch-view-photo="${esc(side)}" aria-label="Preview ${esc(label.toLowerCase())}">Preview</button><button type="button" class="upload-clear" data-batch-remove-photo="${esc(side)}" aria-label="Remove ${esc(label.toLowerCase())}">×</button>` : ''}</div></div>`;
+    <span class="upload-preview">${url ? `<img src="${esc(url)}" alt="${esc(label)}">` : emptyPhotoMarkup()}</span></label>${url ? `<button type="button" class="btn upload-view" data-batch-view-photo="${esc(side)}" aria-label="Preview ${esc(label.toLowerCase())}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg>Preview</button><button type="button" class="upload-clear" data-batch-remove-photo="${esc(side)}" aria-label="Remove ${esc(label.toLowerCase())}">×</button>` : ''}</div></div>`;
 }
 
 function readingDetails(item) {
@@ -51,24 +53,24 @@ function readingDetails(item) {
   const controls = details.map(([key,label,limit]) => {
     const value = Array.isArray(item.draft[key]) ? item.draft[key].join(', ') : item.draft[key] || '';
     const id = `batch-${item.id}-${key}`;
-    return `<div class="form-field"><label for="${id}">${label}</label><input id="${id}" class="form-control" data-batch-field="${key}" ${key === 'colorElements' ? 'data-batch-array="true"' : ''} maxlength="${limit}" value="${esc(value)}" ${key === 'colorElements' ? 'placeholder="Separate colors with commas"' : ''}></div>`;
+    return `<div class="identification-read-field"><b><label for="${id}">${label}</label></b><input id="${id}" class="form-control" data-batch-field="${key}" ${key === 'colorElements' ? 'data-batch-array="true"' : ''} maxlength="${limit}" value="${esc(value)}"></div>`;
   }).join('');
   const inferred = (item.reading?.fields?.inferredFields || []).filter(key => key !== 'rarity' || item.reading?.applied?.includes('rarity'));
-  return `<details class="batch-reading-details"><summary>Additional card details</summary>${inferred.length ? `<p>Inferred from model knowledge: ${esc(inferred.join(', '))}</p>` : ''}<div class="field-grid">${controls}</div></details>`;
+  return `<dialog class="identification-dialog" data-batch-reading-dialog aria-label="Review card reading"><header class="identification-dialog-header"><div><h2>Review card reading</h2><p>Review and edit the details read from the photo.</p></div><button class="dialog-close" type="button" data-batch-close-reading aria-label="Close">×</button></header><div class="identification-dialog-content"><section class="identification-read-summary"><p>Review the values and edit them if needed.</p>${inferred.length ? `<p>Inferred from model knowledge: ${esc(inferred.join(', '))}</p>` : ''}<div class="identification-read-grid">${controls}</div></section></div></dialog>`;
 }
 
 function details(item, images) {
   const options = [['', 'Choose condition'], ...CONDITION_OPTIONS.map(value => [value, conditionOptionLabel(value)])];
   const corners = CARD_CORNERS.map(([side,label]) => photo(item, images, side, label)).join('');
   return `<div class="batch-card-body" ${item.saving || item.saveStatus !== 'draft' ? 'inert' : ''} ${item.saving ? 'aria-busy="true"' : ''}><div class="intake-grid"><section class="surface-card intake-card"><div class="section-heading"><div><h2>Card images</h2><p>Choose front, back, and back-corner photos for this card.</p></div></div>
-    <div class="upload-grid">${photo(item, images, 'front', 'Front image')}${photo(item, images, 'back', 'Back image')}</div>
-    <details class="batch-corners"><summary>Back corners</summary><div class="upload-grid">${corners}</div></details>
-    <div class="identification-actions"><p class="identification-notice">Upload a front photo and let us fill in the details. Review them before adding your card.</p><button type="button" class="btn btn-ghost" data-batch-action="identify">Identify card</button></div></section>
-    <section class="surface-card intake-card"><div class="section-heading"><div><h2>Card details</h2><p>Review the card details; Cert and Grade stay independent.</p></div></div>
+    <button class="corner-switch intake-corner-switch" type="button" data-batch-corner aria-label="Show back corners" aria-pressed="false">${cornerSwitchIcon()}</button>
+    <div class="corner-upload-shell"><div class="corner-upload-flipper"><div class="upload-grid corner-main">${photo(item, images, 'front', 'Front image')}${photo(item, images, 'back', 'Back image')}</div><div class="upload-grid corner-grid" inert>${corners}</div></div></div>
+    <div class="identification-actions"><p class="identification-notice">Give your card a head start. Upload a front photo and let us fill in the details for you. Take a moment to review them before adding your card to the vault.</p><button type="button" class="btn btn-ghost" data-batch-action="identify" ${!images.some(image => image.itemId === item.id && image.side === 'front') || ['queued','reading'].includes(item.readingStatus) ? 'disabled' : ''}>${item.readingStatus === 'review' ? 'Identify again' : 'Identify card'}</button></div></section>
+    <section class="surface-card intake-card"><div class="section-heading"><div><div class="card-details-title"><h2>Card details</h2><button class="identification-info" data-batch-action="reading-details" type="button" aria-label="View card reading details" ${item.readingStatus === 'review' ? '' : 'hidden'}>i</button></div><p>Review the card details; Cert and Grade stay independent.</p></div></div>
     <div class="field-grid">${fields.map(entry => field(item, entry)).join('')}
-    <div class="form-field"><label>Condition / Grade <span class="required-mark">*</span></label>${dropdown({id:`batch-${item.id}-grade`, label:'Condition / Grade', options, value:item.draft.gradeLabel || '', required:true})}</div>
-    <div class="form-field"><label for="batch-${item.id}-cert">Cert number <span class="required-mark">*</span></label><div class="batch-cert"><input class="form-control" id="batch-${item.id}-cert" data-batch-field="certNumber" value="${esc(item.draft.certNumber || '')}" inputmode="numeric" maxlength="8" placeholder="1 to 8 digits"><button class="btn btn-ghost" type="button" data-batch-action="cert" aria-label="Generate an available Cert number">⚄</button></div></div></div>
-    ${readingDetails(item)}<div class="batch-card-footer"><button type="button" class="btn btn-ghost" data-batch-action="previous">Previous</button><button type="button" class="btn btn-ghost" data-batch-action="next">Next</button><button type="button" class="btn btn-primary" data-batch-action="save">Add card</button></div></section></div></div>`;
+    <div class="form-field"><div class="reading-label"><label for="batch-${item.id}-grade-trigger">Condition / Grade <span class="required-mark">*</span></label>${intakeTooltip('grade','Condition / Grade',`batch-${item.id}-tooltip`)}</div>${dropdown({id:`batch-${item.id}-grade`, label:'Condition / Grade', options, value:item.draft.gradeLabel || '', required:true})}</div>
+    <div class="form-field cert-field"><div class="reading-label"><label for="batch-${item.id}-cert">Cert number <span class="required-mark">*</span></label>${intakeTooltip('cert','Cert number',`batch-${item.id}-tooltip`)}</div><span class="cert-input-row"><input class="form-control" id="batch-${item.id}-cert" data-batch-field="certNumber" value="${esc(item.draft.certNumber || '')}" inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}" placeholder="1 to 8 digits"><button class="btn btn-ghost cert-random" type="button" data-batch-action="cert" aria-label="Generate an available Cert number"><svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10 H12 A2 2 0 0 1 14 12 V19 A2 2 0 0 1 12 21 H5 A2 2 0 0 1 3 19 V12 A2 2 0 0 1 5 10 Z"></path><path d="M10 6.75 L10 5 A2 2 0 0 1 12 3 L19 3 A2 2 0 0 1 21 5 L21 12 A2 2 0 0 1 19 14 L17.25 14"></path><path d="M6.5 13.25 V13.75 M10.5 17.25 V17.75 M17.5 6.25 V6.75"></path></svg></button></span></div></div>
+    <button type="button" class="btn btn-primary manual-submit" data-batch-action="save">Add card</button>${readingDetails(item)}</section></div></div>`;
 }
 
 export function batchItemMarkup(item, images, index, open, selected) {

@@ -1,3 +1,5 @@
+import {emptyPhotoMarkup, photoHelp} from './intake-photo-markup.js';
+export {emptyPhotoMarkup} from './intake-photo-markup.js';
 import {intakeTooltip} from './intake-tooltip.js';
 import {tooltip} from '../components/tooltip.js';
 import {catalogField} from './search-catalog.js';
@@ -7,14 +9,6 @@ import {identificationDialogMarkup} from './card-identification.js';
 import {cornerSwitchIcon} from '../components/corner-switch.js';
 import {CARD_CORNERS} from '../utils/card-corners.js';
 
-const photoHelp = {
-  front: 'Upload the full card front.',
-  back: 'Upload the full card back.',
-  'back-top-left': 'Upload the back top left corner.',
-  'back-top-right': 'Upload the back top right corner.',
-  'back-bottom-left': 'Upload the back bottom left corner.',
-  'back-bottom-right': 'Upload the back bottom right corner.'
-};
 
 function photoField(side, label) {
   return `<div class="upload-item"><span class="upload-label">${label}${tooltip({id: `photo-help-${side}`, label: `Help with ${label.toLowerCase()}`, message: photoHelp[side]})}</span><div class="upload-frame">
@@ -25,9 +19,6 @@ function photoField(side, label) {
   </div></div>`;
 }
 
-export function emptyPhotoMarkup() {
-  return `<svg class="upload-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m4 17 5-5 3 3 3-3 5 5"></path></svg><strong>Click to upload</strong><span>or drag and drop</span><small>JPG, PNG or WebP · up to 10 MB</small>`;
-}
 
 export function searchMarkup(card = null) {
   return `

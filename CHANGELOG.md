@@ -1,3 +1,7 @@
+## 2026-11-30 - Restore batch card editor and reading
+
+- Restore the original card editor inside batch cards and recover failed intake workflow starts.
+
 ## 2026-11-30 - Align batch deployment checks
 
 - Update intake regression checks for the removal of daily and storage quotas and fixed request spacing while retaining atomic claims and scheduler validation.

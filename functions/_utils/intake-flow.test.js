@@ -42,6 +42,37 @@ async function fixture() {
 const reading = (id,name) => ({card_id:id, game:'Pokemon',language:'English',set_name:'Base Set',release_year:'1999',has_first_edition:false,
   card_number:'1/102',name,rarity:'R',category:'Pokemon',color_element:[],subtype_detail:'',inferred_fields:[]});
 
+test('a rejected workflow launch releases the card with a visible failure', async () => {
+  const {sql,env,call} = await fixture();
+  try {
+    const batch = (await (await call(createBatch,'POST')).json()).batch;
+    const item = (await (await call(createItem,'POST',{id:batch.id})).json()).item;
+    await call(putImage,'PUT',{id:item.id,side:'front'},new Uint8Array([255,216,255,1]),
+      {'Content-Type':'image/jpeg','X-Intake-Version':'0'});
+    await call(identify,'POST',{id:batch.id},JSON.stringify({itemIds:[item.id]}),{'Content-Type':'application/json'});
+    await dispatchIntake(env, {launch:async () => {throw new Error('unavailable');}});
+    const row = sql.prepare('SELECT reading_status, error_code FROM intake_items WHERE id = ?').get(item.id);
+    assert.equal(row.reading_status, 'failed');
+    assert.equal(row.error_code, 'workflow_start_failed');
+  } finally {sql.close();}
+});
+
+test('a workflow that never signals start releases its card instead of blocking the queue', async () => {
+  const {sql,env,call} = await fixture();
+  try {
+    const batch = (await (await call(createBatch,'POST')).json()).batch;
+    const item = (await (await call(createItem,'POST',{id:batch.id})).json()).item;
+    await call(putImage,'PUT',{id:item.id,side:'front'},new Uint8Array([255,216,255,1]),
+      {'Content-Type':'image/jpeg','X-Intake-Version':'0'});
+    await call(identify,'POST',{id:batch.id},JSON.stringify({itemIds:[item.id]}),{'Content-Type':'application/json'});
+    await dispatchIntake(env, {launch:async () => {}, wait:async () => {}});
+    const row = sql.prepare('SELECT reading_status, error_code FROM intake_items WHERE id = ?').get(item.id);
+    assert.equal(row.reading_status, 'failed');
+    assert.equal(row.error_code, 'workflow_start_failed');
+    assert.equal(sql.prepare('SELECT state FROM intake_dispatch_signals').get().state, 'skipped');
+  } finally {sql.close();}
+});
+
 test('dispatches eight ordered pairs before any Gemini request completes', async () => {
   const {sql,env,call} = await fixture(), original = globalThis.fetch, ids = [], starts = [], completions = [], executions = [];
   globalThis.fetch = async (_url, init) => {

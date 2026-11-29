@@ -15,7 +15,7 @@ export function mountBatchCatalogs(container) {
     const {batchCatalog:field, label, placeholder, prefix} = element.dataset;
     const value = document.getElementById(`${prefix}-${field}`)?.value || '';
     const root = createRoot(element);
-    root.render(createElement(catalogSelect, {field, label, placeholder, maxLength:field === 'language' ? 60 : 120,
+    root.render(createElement(catalogSelect, {field, label, placeholder, maxLength:field === 'year' ? 4 : field === 'cardNumber' ? 30 : 120,
       optionsFor, initialValue:value, idPrefix:prefix, onEdit:() => {}, onBlur:() => {}}));
     roots.push(root);
   }

@@ -6,7 +6,10 @@ test('batch intake renders the existing card fields and controls for each distin
   const page = batchIntakeMarkup();
   const item = {id:'a', draft:{name:'<Card>',gradeLabel:'NM'}, readingStatus:'idle',saveStatus:'draft'};
   const card = batchItemMarkup(item, [], 0, true, false);
-  for (const label of ['Card images','Card details','Card game','Language','Year','Set','Card number','Name','Rarity','Condition / Grade','Cert number','Back corners','Category','Colors / elements','Subtype']) assert.ok(card.includes(label));
+  for (const label of ['Card images','Card details','Card game','Language','Year','Set','Card number','Name','Rarity','Condition / Grade','Cert number','Show back corners','Category','Colors / elements','Subtype']) assert.ok(card.includes(label));
+  assert.ok(!card.includes('Additional card details'));
+  assert.ok(card.includes('data-batch-reading-dialog'));
+  assert.ok(card.includes('batch-a-tooltip-game'));
   assert.ok(card.includes('&lt;Card&gt;'));
   assert.ok(card.includes('data-batch-action="save"'));
   assert.ok(card.includes('data-batch-action="remove"'));
