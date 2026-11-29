@@ -1,3 +1,5 @@
+- Show landscape front and back sheet previews with synchronized label highlighting.
+
 - Show History dates in English with abbreviated months and shorten the privacy note.
 
 - Add a bulk Favorite button to the Vault selection toolbar.

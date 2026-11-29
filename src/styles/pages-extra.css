@@ -311,3 +311,14 @@
 .label-vault-list label[hidden]{display:none}
 .favorite-picker-filter{display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media(max-width:760px){.label-vault-toolbar{flex-wrap:wrap}}
+
+/* Landscape sheet previews retain the printed positions while highlighting paired labels. */
+.label-dialog:has(.sheet-preview-pages){width:min(720px,calc(100% - 48px))}
+.label-dialog:has(.sheet-preview-paged){width:min(720px,calc(100% - 48px))}
+.label-dialog:has(.sheet-preview-pages) .sheet-preview-pages,.label-dialog:has(.sheet-preview-paged) .sheet-preview-paged{max-height:calc(85dvh - 150px);overflow:auto}
+.sheet-preview-pair{grid-template-columns:1fr;gap:12px}
+.label-dialog:has(.sheet-preview-pages) .sheet-page-image{width:100%;max-height:none;overflow:visible}
+.sheet-preview-label{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform 150ms ease,filter 150ms ease}
+.sheet-preview-label.is-active{transform:scale(1.35);filter:drop-shadow(0 2px 2px var(--dcr-gray))}
+.sheet-preview-label:focus-visible{outline:2px solid var(--dcr-red)}
+@media(prefers-reduced-motion:reduce){.sheet-preview-label{transition:none}}

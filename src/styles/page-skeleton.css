@@ -42,3 +42,5 @@
 
 @media(min-width:761px){.sk-page .intake-card .upload-grid{margin-bottom:0}}
 @media(max-width:760px){.sk-page .intake-card .sk-upload{width:100%}}
+
+.sk-sheet-preview .sk-sheet-image{aspect-ratio:297/210}

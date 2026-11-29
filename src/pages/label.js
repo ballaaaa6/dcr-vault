@@ -1,6 +1,6 @@
 import {showToast, dismissToast} from '../components/toast.js';
 import {sheetPreviewSkeleton} from '../components/page-skeleton.js';
-import {sheetPreviewMarkup, initializeSheetPreview} from '../components/sheet-preview.js';
+import {sheetPreviewMarkup, initializeSheetPreview, sheetPreviewSide} from '../components/sheet-preview.js';
 import {heartCheckbox} from '../components/heart-checkbox.js';
 import {compareVaultCards, vaultSortSelect} from '../utils/vault-sort.js';
 import {getCertificate} from '../store/cards.js';
@@ -122,8 +122,8 @@ async function previewSheets() {
     for (let i = 0; i < labels.length; i += 40) {
       const sides = [];
       for (const side of ['front', 'back']) {
-        const svg = await api.renderSheetSvg(labels.slice(i, i + 40), side);
-        sides.push(`<figure class="sheet-page"><figcaption>Sheet ${Math.floor(i / 40) + 1} · ${side}</figcaption><img class="sheet-page-image" alt="Sheet ${Math.floor(i / 40) + 1} ${side}" src="${esc(api.labelSvgDataUri(svg))}"></figure>`);
+        const svg = await api.renderSheetSvg([], side);
+        sides.push(sheetPreviewSide(labels.slice(i, i + 40), side, Math.floor(i / 40) + 1, api.labelSvgDataUri(svg)));
       }
       sheets.push(`<div class="sheet-preview-pair">${sides.join('')}</div>`);
     }
