@@ -1,6 +1,7 @@
 import {batchItemMarkup} from './batch-intake-view.js';
 import {mountBatchCatalogs, unmountBatchCatalogs} from './batch-intake-catalog.js';
 import {dropdown} from '../components/dropdown.js';
+import {updateProgressBar} from '../components/progress-bar.js';
 
 export function renderBatch(state, openId, selected, filter) {
   const root = document.querySelector('#batch-items');
@@ -37,7 +38,7 @@ export function renderBatch(state, openId, selected, filter) {
   const withFront = items.filter(item => state.images.some(image => image.itemId === item.id && image.side === 'front'));
   const identified = withFront.filter(item => item.readingStatus === 'review').length, total = withFront.length;
   document.querySelector('#batch-progress-text').textContent = `${Math.min(identified,total)} / ${total} · ${count('reading')} analyzing · ${count('queued')} in queue`;
-  const progress = document.querySelector('#batch-progress'); progress.max = Math.max(1,total); progress.value = Math.min(identified,total);
+  updateProgressBar(document.querySelector('#batch-progress'), Math.min(identified,total), total);
   document.querySelectorAll('[data-batch-filter]').forEach(button => {
     const key = button.dataset.batchFilter;
     button.setAttribute('aria-pressed', String(key === filter));

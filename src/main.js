@@ -1,5 +1,6 @@
 import './styles/card-history.css';
 import './styles/batch-intake.css';
+import './styles/progress-bar.css';
 import './styles/notifications.css';
 import './styles/certificate-report.css';
 import {initializeActionTooltips} from './components/action-tooltips.js';

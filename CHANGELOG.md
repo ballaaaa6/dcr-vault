@@ -1,3 +1,7 @@
+## 2026-11-30 - Unify progress bars
+
+- Use a reusable red gradient progress bar with a glowing tip and shimmer for image uploads and identification.
+
 ## 2026-11-30 - Clarify Add Card upload and filters
 
 - Explain the empty upload steps, show remaining batch capacity and filter counts, and keep other cards collapsed when deleting the open card.

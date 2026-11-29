@@ -8,6 +8,7 @@ import {emptyPhotoMarkup, photoHelp, photoUploadIcon} from './intake-photo-marku
 import {intakeTooltip} from './intake-tooltip.js';
 import {tooltip} from '../components/tooltip.js';
 import {cornerSwitchIcon} from '../components/corner-switch.js';
+import {progressBar} from '../components/progress-bar.js';
 
 const fields = [['game','Card game','Choose card game'], ['language','Language','e.g. English'], ['year','Year','e.g. 1999'],
   ['setName','Set','e.g. Base Set'], ['cardNumber','Card number','e.g. 4'], ['name','Name','e.g. Charizard'], ['rarity','Rarity','e.g. Rare']];
@@ -22,11 +23,11 @@ export function batchIntakeMarkup() {
   return `<main class="app-page intake-page batch-intake-page"><header class="page-heading"><h1>Add a card to your vault</h1>
     <p class="page-description">Card details and photos appear on the public certificate; your vault details remain private.</p></header>
     <section class="batch-add-bar is-empty" data-front-drop><label class="batch-upload-label" for="batch-front-input" tabindex="0" role="button"><span class="batch-upload-icon">${photoUploadIcon()}</span><strong data-front-title>Add front images</strong><span data-front-description>Click to choose files or drag them here. Each front image starts a new card.</span><span data-front-capacity>Up to 50 images per batch.</span><span class="batch-upload-format">JPG, PNG or WebP · up to 10 MB each</span></label>
-    <input id="batch-front-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="front-upload-status" hidden><p role="status" aria-live="polite" data-front-status></p><progress data-front-progress></progress><ul data-front-errors></ul></div></section>
+    <input id="batch-front-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="front-upload-status" hidden><p role="status" aria-live="polite" data-front-status></p>${progressBar({label:'Front image upload progress', attribute:'data-front-progress'})}<ul data-front-errors></ul></div></section>
     <ol class="batch-upload-steps"><li><strong>Upload front images</strong><span>Use one clear photo of the full front per card.</span></li><li><strong>Identify and review</strong><span>Run identification, check the details, and add back photos if you have them.</span></li><li><strong>Save to your vault</strong><span>Add cards once their details are ready.</span></li></ol>
     <div id="batch-picker"></div><div id="batch-workspace" hidden><div class="batch-heading"><div id="batch-heading-details"><h2>Your cards <span id="batch-count"></span></h2><p id="batch-summary" aria-live="polite"></p></div><div class="batch-heading-actions">
     <button class="btn btn-primary" type="button" data-batch-action="identify-all">Identify cards</button></div></div>
-    <div class="batch-progress"><div><strong>Identification progress</strong><span id="batch-progress-text"></span></div><progress id="batch-progress" max="1" value="0"></progress></div>
+    <div class="batch-progress"><div><strong>Identification progress</strong><span id="batch-progress-text"></span></div>${progressBar({id:'batch-progress', label:'Identification progress'})}</div>
     <div class="batch-filter" aria-label="Filter cards"><button type="button" data-batch-filter="all" aria-pressed="true">All <span>(0)</span></button><button type="button" data-batch-filter="review" aria-pressed="false">To review <span>(0)</span></button><button type="button" data-batch-filter="failed" aria-pressed="false">Needs attention <span>(0)</span></button><button type="button" data-batch-filter="saved" aria-pressed="false">Saved <span>(0)</span></button></div>
     <div id="batch-items"></div><p id="batch-empty" hidden>No cards in this view.</p>
     <div class="batch-bulk"><label>${heartCheckbox('id="batch-select-all"')} Select all unsaved</label><span id="batch-selected-count">0 selected</span><button class="batch-select-ready" type="button" data-batch-action="select-ready">Select ready</button>

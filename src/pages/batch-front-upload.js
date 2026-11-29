@@ -1,5 +1,6 @@
 import {showToast} from '../components/toast.js';
 import {addBatchFiles} from './batch-intake-actions.js';
+import {updateProgressBar} from '../components/progress-bar.js';
 
 export function initializeFrontUpload(root, state, render) {
   const zone = root.querySelector('[data-front-drop]');
@@ -11,7 +12,7 @@ export function initializeFrontUpload(root, state, render) {
   const update = () => {
     panel.hidden = false;
     status.textContent = pending ? `${total} images received · ${added} added · ${failed} failed · Preparing / uploading…` : `${added} images added to this batch · ${failed} failed`;
-    progress.max = Math.max(1, total); progress.value = added + failed;
+    updateProgressBar(progress, added + failed, total);
     zone.setAttribute('aria-busy', String(pending > 0));
   };
   const add = files => {
