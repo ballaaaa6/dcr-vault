@@ -1,3 +1,7 @@
+## Notification pointer connection - 2026-11-29
+
+- Extend the notification panel pointer to meet the bottom of the bell button.
+
 ## Notification panel pointer - 2026-11-29
 
 - Position the notification panel below the header and add a pointer toward the bell.
