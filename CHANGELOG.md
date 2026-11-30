@@ -1,3 +1,7 @@
+## 2026-11-30 - Highlight invitation reward
+
+- Emphasize the 50-slot invitation reward with the shared red color and section-title size.
+
 ## 2026-11-30 - Compact vault invitation
 
 - Shorten the invitation text and buttons and arrange them in a responsive row.
