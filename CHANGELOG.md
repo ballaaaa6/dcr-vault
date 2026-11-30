@@ -1,3 +1,7 @@
+## 2026-11-30 - Soften batch Cert text
+
+- Match the Cert text beside card names to the supporting card details.
+
 ## 2026-11-30 - Shorten removal confirmation
 
 - Make the batch removal message more concise.
