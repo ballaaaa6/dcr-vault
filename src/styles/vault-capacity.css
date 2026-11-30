@@ -53,3 +53,5 @@
 .vault-capacity-body [data-code-select] .catalog-select__control { height: 44px; min-height: 44px; }
 .vault-capacity-body [data-code-select] .catalog-select__value-container { min-width: 0; }
 .vault-capacity-body [data-code-select] .catalog-select__menu.dropdown-menu { position: static; width: 100%; min-width: 0; max-width: none; margin-top: 4px; }
+
+.vault-capacity-body [data-code-select] .catalog-clear { top: 22px; }

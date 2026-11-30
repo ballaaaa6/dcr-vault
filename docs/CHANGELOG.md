@@ -1,3 +1,7 @@
+## Create code clear button - 2026-11-30
+
+- Keep quantity clear buttons centered in their inputs when their dropdown menus expand.
+
 ## Create code dialog - 2026-11-30
 
 - Keep quantity controls stable, expand dropdowns in the dialog flow, and suggest an editable code name from the quantities and date.
