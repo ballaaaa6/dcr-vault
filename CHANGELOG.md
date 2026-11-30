@@ -1,3 +1,7 @@
+## 2026-11-30 - Compact code search
+
+- Reduce the Manage Codes search field width to fit its placeholder.
+
 ## 2026-11-30 - Highlight invitation reward
 
 - Emphasize the 50-slot invitation reward with the shared red color and section-title size.
@@ -1837,4 +1841,3 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 ## 2026-11-30 - Compact code search
 
 - Reduce the Manage Codes search field width to fit its placeholder.
-
