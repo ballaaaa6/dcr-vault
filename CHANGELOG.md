@@ -1,3 +1,7 @@
+## 2026-11-30 - Keep corner switch visible
+
+- Keep the card corner image switch visible without hovering.
+
 ## 2026-11-30 - Label circular actions
 
 - Show the shared action tooltip on the favorite button and document the convention for new red circular controls.
