@@ -1,3 +1,7 @@
+## 2026-11-30 - Show and search redemption codes
+
+- Show each redemption code alongside its name and support searching by either value.
+
 ## 2026-11-30 - Hold trash animation during deletion
 
 - Keep the trash lid open while deletion or confirmation is pending, then close it when finished.
