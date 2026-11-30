@@ -1,3 +1,7 @@
+## 2026-11-30 - Add nighttime Certificate Lookup artwork
+
+- Add aligned night variants for all 18 certificate backgrounds and blend the artwork into the dark panel.
+
 ## 2026-11-30 - Add Dark Mode background artwork
 
 - Use alternate artwork in Home, Login, Privacy, Add Card, Labels, Showcase, and Profile.

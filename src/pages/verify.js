@@ -53,7 +53,8 @@ export function verify(cards = []) {
   const card = normalizeCert(cert) ? findByCert(cards, normalizeCert(cert)) : null;
   const background = card ? vaultBackgroundFromCertificate(card) : '';
   return `<main class="lookup-page"><div class="lookup-wrapper"><section class="lookup-panel" aria-labelledby="lookup-title">
-    ${background ? `<img class="lookup-background" src="/assets/cert-background/${background}.webp" alt="" aria-hidden="true">` : ''}
+    ${background ? `<img class="lookup-background lookup-background-light" src="/assets/cert-background/${background}.webp" alt="" aria-hidden="true" loading="lazy">
+    <img class="lookup-background lookup-background-dark" src="/assets/cert-background/dark/${background}.webp" alt="" aria-hidden="true" loading="lazy">` : ''}
     <div class="lookup-content">
     <h1 id="lookup-title">Certificate Lookup</h1>
     <p class="lookup-description">Card details are provided and maintained by the owner. This certificate page does not verify the card’s authenticity or condition.</p>
