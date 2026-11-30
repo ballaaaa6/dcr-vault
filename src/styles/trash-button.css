@@ -6,6 +6,6 @@
 .trash-button-lid{height:6px;transform-origin:20% 100%}
 .trash-button-bin{height:20px}
 .trash-button.is-clearing{background:var(--dcr-red-light);color:var(--dcr-red)}
-.trash-button.is-clearing .trash-button-lid{animation:trash-button-lid .6s ease}
-@keyframes trash-button-lid{0%,100%{transform:rotate(0)}35%,65%{transform:rotate(-45deg) translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.trash-button{transition:none}.trash-button.is-clearing .trash-button-lid{animation:none}}
+.trash-button-lid{transition:transform .21s ease}
+.trash-button.is-clearing .trash-button-lid{transform:rotate(-45deg) translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.trash-button{transition:none}.trash-button-lid{transition:none}}

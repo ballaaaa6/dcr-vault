@@ -158,8 +158,9 @@ document.addEventListener('click', async event => {
   }
   if (action === 'remove') { entries = entries.filter(item => item.cert !== button.dataset.cert); refresh(); }
   if (action === 'clear' && !busy && entries.length) {
-    animateTrash(button);
-    entries = []; refresh(); status('Labels cleared.');
+    busy = true;
+    await animateTrash(button, () => { entries = []; });
+    busy = false; refresh(); status('Labels cleared.');
   }
   if (action === 'view') viewLabel(button.dataset.cert);
   if (action === 'preview') await previewSheets();

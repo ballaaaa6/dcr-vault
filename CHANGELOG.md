@@ -1,3 +1,7 @@
+## 2026-11-30 - Hold trash animation during deletion
+
+- Keep the trash lid open while deletion or confirmation is pending, then close it when finished.
+
 ## 2026-11-30 - Refine vault capacity colors
 
 - Keep remaining slots gray, highlight low capacity in orange, and show a red full state.

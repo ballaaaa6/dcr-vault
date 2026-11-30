@@ -9,7 +9,7 @@ import {showToast} from '../components/toast.js';
 import {listView, detailView, collectionItems} from './collections-view.js';
 import {initializeCollectionSorting} from './collections-sorting.js';
 
-let groups = [], cards = [], selectedId = '', deleteId = '', preview = false;
+let groups = [], cards = [], selectedId = '', deleteId = '', preview = false, deletePending = false, deleteAnimation = null;
 const content = () => document.getElementById('collections-content');
 const current = () => groups.find(group => group.id === selectedId);
 const dialog = () => document.getElementById('collections-dialog');
@@ -94,7 +94,23 @@ async function handleAction(action) {
   if (action === 'copy') { await navigator.clipboard.writeText(document.getElementById('collection-share-link').value); return showToast('Link copied.', 'success'); }
   if (action === 'enable-share' || action === 'disable-share') { await collectionsRequest('PATCH', {id: selectedId, share: action === 'enable-share'}); await refresh(); shareDialog(); dialog().querySelector('[data-share-switch]').focus(); return; }
   if (action === 'delete') return openDeleteConfirmation(selectedId);
-  if (action === 'confirm-delete') { await collectionsRequest('DELETE', {id: deleteId}); if (selectedId === deleteId) { selectedId = ''; navigate(); } deleteId = ''; deleteDialog().close(); await refresh(); showToast('Showcase deleted.', 'success'); }
+  if (action === 'confirm-delete') return confirmDelete();
+}
+async function confirmDelete() {
+  if (deletePending) return;
+  deletePending = true;
+  const modal = deleteDialog(), controls = modal.querySelectorAll('button');
+  controls.forEach(button => { button.disabled = true; });
+  try {
+    await collectionsRequest('DELETE', {id: deleteId});
+    if (selectedId === deleteId) { selectedId = ''; navigate(); }
+    deleteId = ''; modal.close();
+    await deleteAnimation;
+    await refresh(); showToast('Showcase deleted.', 'success');
+  } finally {
+    deletePending = false;
+    controls.forEach(button => { button.disabled = false; });
+  }
 }
 function openDeleteConfirmation(id) {
   deleteId = id;
@@ -104,7 +120,14 @@ function openDeleteConfirmation(id) {
 async function handleClick(event) {
   const target = event.target.closest('button'); if (!target) return;
   if (target.hasAttribute('data-close')) return target.closest('dialog').close();
-  if (target.dataset.deleteId) { target.disabled = true; await animateTrash(target); target.disabled = false; return openDeleteConfirmation(target.dataset.deleteId); }
+  if (target.dataset.deleteId) {
+    target.disabled = true;
+    try { deleteAnimation = animateTrash(target, () => new Promise(resolve => {
+      deleteDialog().addEventListener('close', resolve, {once: true});
+      openDeleteConfirmation(target.dataset.deleteId);
+    })); await deleteAnimation; } finally { target.disabled = false; deleteAnimation = null; }
+    return;
+  }
   if (target.dataset.groupAction) { selectedId = target.dataset.groupId; navigate(current()); draw(); return handleAction(target.dataset.groupAction); }
   if (target.dataset.open) { selectedId = target.dataset.open; navigate(current()); return draw(); }
   if (target.dataset.action) { target.closest('details')?.removeAttribute('open'); return handleAction(target.dataset.action); }
@@ -115,6 +138,7 @@ export function initializeCollections(initialGroups, initialCards, ownerCollecti
   let name = ''; try { name = decodeURIComponent(ownerCollection || ''); } catch {}
   selectedId = groups.find(group => group.name.toLowerCase() === name.toLowerCase())?.id || ''; preview = false; draw();
   const page = document.querySelector('.collections-page');
+  deleteDialog().addEventListener('cancel', event => { if (deletePending) event.preventDefault(); });
   initializeCollectionSorting(page, async ids => {
     if (current()) await collectionsRequest('PATCH', {id: selectedId, cardOrder: ids});
     else {

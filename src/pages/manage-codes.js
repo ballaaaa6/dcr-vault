@@ -95,7 +95,7 @@ function bindRow(row, load, codes) {
   const deleteButton = row.querySelector('[data-delete]');
   if (deleteButton) deleteButton.onclick = async () => {
     deleteButton.disabled = true;
-    try {await Promise.all([request(api, {action:'delete', id:row.dataset.codeId}), animateTrash(deleteButton)]); await load();}
+    try {await animateTrash(deleteButton, () => request(api, {action:'delete', id:row.dataset.codeId})); await load();}
     catch (error) {deleteButton.disabled = false; showToast(error.message, 'error');}
   };
   const button = row.querySelector('[data-close]');
