@@ -83,3 +83,5 @@
   --batch-saving-bg: #203d42; --batch-saving-text: #a1e6ea;
   --batch-cancelled-bg: #393341; --batch-cancelled-text: #ded2ed;
 }
+
+:root{--switch-day:#3d7eae;--switch-night:#1d1f2c;--switch-sun:#ecca2f;--switch-moon:#c4c9d1;--switch-crater:#929aa5;--switch-cloud:#d0e8f4;--switch-shadow:rgba(0,0,0,.3)}

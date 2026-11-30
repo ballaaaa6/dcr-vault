@@ -1,3 +1,8 @@
+## 2026-11-30 - Refine navigation and page visuals
+
+- Restore Home artwork, refine the label queue header, and remove the profile subtitle.
+- Use a compact avatar menu and an animated day/night theme switch.
+
 ## 2026-11-30 - Add Light and Dark themes
 
 - Replace Documentation in the account menu with a Dark mode switch, follow the device theme by default, and remember the chosen theme in the browser.

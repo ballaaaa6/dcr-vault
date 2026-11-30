@@ -141,9 +141,9 @@
 .label-add>.muted{margin:8px 0 16px;font-size:var(--font-size-description)}
 .label-controls{display:flex;flex-wrap:wrap;gap:10px}
 .label-list-heading{position:sticky;top:76px;z-index:2;isolation:isolate;display:flex;align-items:start;justify-content:space-between;gap:12px;margin:-24px -24px 0;padding:24px 24px 0}
-.label-list-heading::before,.label-list-heading::after{content:"";position:absolute;pointer-events:none}
-.label-list-heading::before{inset:0;z-index:-1;background-color:var(--ui-surface);background-image:linear-gradient(color-mix(in srgb,var(--ui-surface) 85%,transparent),color-mix(in srgb,var(--ui-surface) 85%,transparent)),var(--label-background);background-position:top center;background-size:100% auto;background-repeat:no-repeat;border-radius:21px 21px 0 0}
-.label-list-heading::after{top:-100vh;right:-1px;bottom:0;left:-1px;z-index:-2;background:var(--ui-surface)}
+.label-list-heading::before{content:"";position:absolute;pointer-events:none}
+.label-list-heading::before{inset:0;z-index:-1;background-color:var(--ui-raised);background-image:linear-gradient(color-mix(in srgb,var(--ui-raised) 85%,transparent),color-mix(in srgb,var(--ui-raised) 85%,transparent)),var(--label-background);background-position:top center;background-size:100% auto;background-repeat:no-repeat;border-radius:21px 21px 0 0}
+
 .label-list-heading p{margin:0 0 16px}
 
 .label-clear{position:absolute;top:0;right:8px;transform:translate(35%,-35%);z-index:1}
@@ -203,7 +203,7 @@
 
 
 @media(max-width:480px){.label-list-heading{top:68px}}
-@media(max-width:760px){.label-list-heading::after{display:none}}
+
 
 /* Keep these page titles close to the top of the content area. */
 .app-page:is(.vault-page,.label-page,.profile-page){padding-top:16px}

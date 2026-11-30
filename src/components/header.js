@@ -35,7 +35,7 @@ const menuIcons = {
 
 function accountItem(label) {
   const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${menuIcons[label]}</svg>`;
-  if (label === 'Dark mode') return `<button type="button" role="switch" aria-checked="${isDarkTheme()}" data-theme-switch>${icon}<span>Dark mode</span><span class="theme-switch-track" aria-hidden="true"></span></button>`;
+  if (label === 'Dark mode') return `<button type="button" role="switch" aria-checked="${isDarkTheme()}" data-theme-switch>${icon}<span>Dark mode</span><span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-stars">✦ · ✦</span><span class="theme-switch-orb"><span class="theme-switch-moon"></span></span><span class="theme-switch-clouds"></span></span></button>`;
   const actions = {'Redeem Code':'redeem', 'Invite Friends':'invite'};
   if (actions[label]) return `<button type="button" data-vault-dialog="${actions[label]}">${icon}<span>${label}</span></button>`;
   if (label === 'Manage Codes') return `<a href="/manage-codes">${icon}<span>${label}</span></a>`;
@@ -60,7 +60,7 @@ export function header(activePath, user = null) {
     return `<a href="${href}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
   }).join('');
   const account = user
-    ? `<div class="account-menu"><button class="account-trigger" type="button" aria-expanded="false" aria-controls="account-popover">${avatar(user)}<span>${escapeHTML(user.displayName || user.email)}</span><span aria-hidden="true">▾</span></button>${accountPopover(user)}</div>`
+    ? `<div class="account-menu"><button class="account-trigger" type="button" aria-expanded="false" aria-controls="account-popover" aria-label="Account menu">${avatar(user)}</button>${accountPopover(user)}</div>`
     : '<a class="account-link" href="/login">Sign in</a>';
 
   return `

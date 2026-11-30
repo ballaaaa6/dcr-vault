@@ -39,28 +39,26 @@
 .account-popover small[data-vault-capacity]{font-size:var(--font-size-description)}
 .account-capacity-count{color:var(--ui-accent);font-weight:700}
 
-.theme-switch-track {
-  position: relative;
-  width: 34px;
-  height: 20px;
-  flex: none;
-  margin-inline-start: auto;
-  border-radius: 999px;
-  background: var(--ui-switch-off);
-}
-.theme-switch-track::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--dcr-white);
-}
-[data-theme-switch][aria-checked="true"] .theme-switch-track { background: var(--dcr-red); }
-[data-theme-switch][aria-checked="true"] .theme-switch-track::after { inset-inline-start: 17px; }
+/* Theme switch inspired by Galahhad's MIT-licensed Uiverse switch. */
+.theme-switch-track{position:relative;width:52px;height:24px;flex:none;margin-inline-start:auto;overflow:hidden;border-radius:999px;background:var(--switch-day);transition:background .3s}
+.theme-switch-orb{position:absolute;z-index:2;top:3px;left:3px;width:18px;height:18px;overflow:hidden;border-radius:50%;background:var(--switch-sun);box-shadow:0 1px 3px var(--switch-shadow);transition:transform .3s}
+.theme-switch-moon{position:absolute;inset:0;border-radius:50%;background:var(--switch-moon);transform:translateX(100%);transition:transform .3s}
+.theme-switch-moon::after{content:'••';position:absolute;top:0;left:4px;color:var(--switch-crater);font-size:12px;letter-spacing:2px}
+.theme-switch-clouds{position:absolute;right:-3px;bottom:-7px;width:35px;height:17px;border-radius:50%;background:var(--dcr-white);box-shadow:-10px 4px 0 var(--dcr-white),-1px -3px 0 var(--switch-cloud)}
+.theme-switch-stars{position:absolute;top:1px;left:5px;color:var(--dcr-white);font-size:9px;opacity:0;transition:opacity .3s}
+[data-theme-switch][aria-checked="true"] .theme-switch-track{background:var(--switch-night)}
+[data-theme-switch][aria-checked="true"] .theme-switch-orb{transform:translateX(28px)}
+[data-theme-switch][aria-checked="true"] .theme-switch-moon{transform:translateX(0)}
+[data-theme-switch][aria-checked="true"] .theme-switch-stars{opacity:1}
+[data-theme-switch][aria-checked="true"] .theme-switch-clouds{transform:translateY(20px)}
+@media(prefers-reduced-motion:reduce){.theme-switch-track,.theme-switch-orb,.theme-switch-moon,.theme-switch-stars{transition:none}}
 
 @media(max-width:1100px) {
   .account-popover { max-height: var(--dropdown-available-height, 65dvh); overflow-y: auto; }
 }
+
+.account-trigger{padding:3px;border-radius:50%}
+.account-menu:has(.account-popover:not([hidden]))::before{content:'';position:absolute;top:100%;right:12px;z-index:3;width:18px;height:11px;background:var(--ui-raised);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.account-menu[data-dropdown-placement="top"]:has(.account-popover:not([hidden]))::before{top:auto;bottom:100%;transform:rotate(180deg)}
+@media(max-width:1100px){.account-popover{position:absolute;top:calc(100% + 10px);right:0;margin:0;box-shadow:var(--shadow)}.account-menu[data-dropdown-placement="top"] .account-popover{top:auto;bottom:calc(100% + 10px)}}
+@media(max-width:480px){.site-nav{gap:2px;padding-inline:6px}.site-nav>a{padding-inline:8px}}
