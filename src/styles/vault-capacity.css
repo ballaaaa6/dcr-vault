@@ -1,4 +1,4 @@
-.vault-capacity-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.vault-capacity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .vault-capacity-dialog { width: min(560px, calc(100vw - 60px)); }
 .vault-capacity-body { max-height: min(65vh, 600px); overflow: auto; padding: 8px var(--button-effect-space, 8px); }
 .vault-capacity-body form { display: grid; gap: 8px; }
@@ -8,7 +8,7 @@
 .vault-capacity-status:not([hidden]) { margin: 8px 0 0; }
 
 .vault-profile-capacity { padding: 24px; }
-.vault-capacity-meter { width: min(100%, 320px); margin-top: 12px; }
+.vault-capacity-meter { width: 100%; margin-top: 12px; }
 .vault-capacity-count { margin: 0 0 10px; color: var(--dcr-gray); font-size: var(--font-size-body); }
 .vault-capacity-count strong { color: var(--dcr-black); font-size: var(--font-size-page-title); line-height: 1; }
 .vault-capacity-remaining { margin: 10px 0 0; color: var(--dcr-gray); font-size: var(--font-size-description); font-weight: 600; }

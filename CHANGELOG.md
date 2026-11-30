@@ -1,3 +1,7 @@
+## 2026-11-30 - Adjust vault capacity layout
+
+- Extend the capacity bar across the card and align the invitation and redemption buttons to the right with swapped emphasis.
+
 ## 2026-11-30 - Highlight vault capacity
 
 - Make the used card count prominent and show remaining space with a capacity bar.
