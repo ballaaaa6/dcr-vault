@@ -17,7 +17,7 @@ async function request(url, data) {
 }
 
 export function manageCodes() {
-  return `<main class="app-page manage-codes"><header class="page-heading codes-heading"><div><h1>Manage Codes</h1><p class="page-description">Create and manage codes for extra vault capacity.</p></div><button class="btn btn-primary" type="button" data-open-create>Create code</button></header>
+  return `<main class="app-page manage-codes"><header class="page-heading codes-heading"><div><h1>Manage Codes</h1><p class="page-description">Create and manage codes for extra vault capacity.</p></div><button class="btn btn-primary" type="button" data-open-create>+ Create</button></header>
     <section class="surface-card codes-create" hidden><h2>Create code</h2><form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
     <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div><div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
     <div class="codes-actions"><button class="btn btn-ghost" type="button" data-cancel-create>Cancel</button><button class="btn btn-primary">Create code</button></div></form></section>
@@ -75,13 +75,16 @@ function renderCodes(list, codes, page, load) {
 
 function codeCard(code, canCopy) {
   const state = status(code), stateClass = state.toLowerCase().replace(' ', '-');
-  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy ${canCopy ? '' : 'disabled'}>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div>${!canCopy ? '<p class="code-copy-note">This older code cannot be recovered.</p>' : ''}<details class="code-details"><summary>Redemptions</summary><div data-history>Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</details></article>`;
+  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy ${canCopy ? '' : 'disabled'}>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
 }
 
 function bindRow(row, load, codes) {
-  const details = row.querySelector('details');
-  details.ontoggle = async () => {
-    if (!details.open) return;
+  const details = row.querySelector('.code-details');
+  const toggle = row.querySelector('.code-card-toggle');
+  toggle.onclick = async () => {
+    details.hidden = !details.hidden;
+    toggle.setAttribute('aria-expanded', String(!details.hidden));
+    if (details.hidden) return;
     const history = row.querySelector('[data-history]');
     try {const result = await request(`${api}?id=${encodeURIComponent(row.dataset.codeId)}`); history.innerHTML = result.history.length ? `<ul>${result.history.map(item => `<li>${esc(item.email || 'Former member')} · ${esc(date(item.usedAt))}</li>`).join('')}</ul>` : '<p>No redemptions yet.</p>';}
     catch (error) {history.textContent = error.message;}

@@ -1,3 +1,8 @@
+## 2026-11-30 - Compact code cards
+
+- Collapse code cards by default and show redemption history directly when opened.
+- Rename the create action to + Create.
+
 ## 2026-11-30 - Share compact text-only search height
 
 - Apply the compact search height to text-only search bars throughout the app.
