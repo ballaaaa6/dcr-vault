@@ -79,8 +79,8 @@ async function showInvites(body) {
   const {path, history} = await request('/api/vault-invites', {});
   const url = new URL(path, location.origin).href;
   body.innerHTML = `<p>When a friend joins through your link, you each get room for 50 more cards.</p>
-    <label for="vault-invite-link">Your invitation link</label><input id="vault-invite-link" readonly value="${esc(url)}">
-    <button class="btn btn-primary" type="button">Copy link</button>
+    <label for="vault-invite-link">Your invitation link</label><div class="search-bar vault-invite-link"><input id="vault-invite-link" readonly value="${esc(url)}">
+    <button type="button">Copy link</button></div>
     <p>${history.length} joined · +${50 * history.length} cards</p>
     ${history.length ? `<ul>${history.map(row => `<li>${esc(row.name)} · ${date(row.createdAt)}</li>`).join('')}</ul>` : '<p>Your successful invitations will appear here.</p>'}`;
   body.querySelector('button').onclick = () => copy(url);
@@ -95,7 +95,7 @@ const date = value => new Date(value * 1000).toLocaleDateString();
 
 function showRedeem(body, message) {
   body.innerHTML = `<form><label for="vault-redeem-code">Code</label>
-    <input id="vault-redeem-code" name="code" required maxlength="24" autocomplete="off">
+    <div class="search-bar"><input id="vault-redeem-code" name="code" required maxlength="24" autocomplete="off"></div>
     <button class="btn btn-primary">Check code</button></form>`;
   const form = body.querySelector('form'), button = form.querySelector('button');
   let preview = '';

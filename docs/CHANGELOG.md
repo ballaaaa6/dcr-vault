@@ -1,3 +1,7 @@
+## Profile capacity and dialogs - 2026-11-30
+
+- Extend the continuous profile scene across Vault capacity and match invitation and redeem fields to the shared search style.
+
 ## Ordered parallel card identification - 2026-11-30
 
 - Dispatch card pairs in display order and start each request independently after a randomized 1–2 second interval, without waiting for prior readings to finish.

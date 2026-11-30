@@ -19,7 +19,7 @@ function placeScene(form, cards, image) {
 }
 
 export function initializeProfileScene(form) {
-  const cards = [...form.querySelectorAll('.profile-identity, .profile-section')];
+  const cards = [...form.querySelectorAll('.profile-identity, .vault-profile-capacity, .profile-section')];
   const image = new Image();
   const update = () => placeScene(form, cards, image);
   image.onload = () => {
@@ -34,7 +34,7 @@ export function initializeProfileScene(form) {
   image.src = sceneUrl;
 }
 
-export function profilePetals() {
+export function profilePetals(hasCapacity = false) {
   const petals = Array.from({length: 16}, (_, index) => `<i class="profile-petal profile-petal-${index + 1}"></i>`).join('');
-  return `<svg class="profile-petal-definitions" aria-hidden="true"><defs><clipPath id="profile-petal-clip" clipPathUnits="userSpaceOnUse"><rect rx="20"></rect><rect rx="20"></rect></clipPath></defs></svg><div class="profile-petals" aria-hidden="true">${petals}</div>`;
+  return `<svg class="profile-petal-definitions" aria-hidden="true"><defs><clipPath id="profile-petal-clip" clipPathUnits="userSpaceOnUse">${Array.from({length: hasCapacity ? 3 : 2}, () => '<rect rx="20"></rect>').join('')}</clipPath></defs></svg><div class="profile-petals" aria-hidden="true">${petals}</div>`;
 }

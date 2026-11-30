@@ -8,3 +8,6 @@
 .vault-capacity-status:not([hidden]) { margin: 8px 0 0; }
 
 .vault-profile-capacity { padding: 24px; }
+
+.vault-capacity-body .vault-invite-link { background: var(--dcr-border); }
+.vault-capacity-body .search-bar input { width: auto; }
