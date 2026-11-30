@@ -4,7 +4,7 @@ import {findByCert} from '../store/cards.js';
 import {escapeHTML} from '../utils/format.js';
 import {certificateFromPath, normalizeCert} from '../utils/cert.js';
 import {classificationLabel} from '../utils/card-classification.js';
-import {vaultBackground} from '../utils/vault-background.js';
+import {certificateBackground} from '../utils/certificate-background.js';
 import {cardImageVariant} from '../utils/card-image-variant.js';
 import {languageName} from '../utils/card-language.js';
 import {availableCorners} from '../utils/card-corners.js';
@@ -51,7 +51,7 @@ export function verify(cards = []) {
   const rawCert = pathCert ?? '';
   const cert = normalizeCert(rawCert) || rawCert;
   const card = normalizeCert(cert) ? findByCert(cards, normalizeCert(cert)) : null;
-  const background = card ? vaultBackgroundFromCertificate(card) : '';
+  const background = card ? certificateBackground(card) : '';
   return `<main class="lookup-page"><div class="lookup-wrapper"><section class="lookup-panel" aria-labelledby="lookup-title">
     ${background ? `<img class="lookup-background lookup-background-light" src="/assets/cert-background/${background}.webp" alt="" aria-hidden="true" loading="lazy">
     <img class="lookup-background lookup-background-dark" src="/assets/cert-background/dark/${background}.webp" alt="" aria-hidden="true" loading="lazy">` : ''}
@@ -66,7 +66,3 @@ export function verify(cards = []) {
     ${pathCert !== null ? resultMarkup(cert, cards) : ''}</div></section>${card ? reportMarkup() : ''}</div></main>`;
 }
 
-function vaultBackgroundFromCertificate(card) {
-  const allowed = new Set(['grass', 'fire', 'water', 'lightning', 'psychic', 'fighting', 'darkness', 'metal', 'dragon', 'fairy', 'colorless', 'item', 'pokemon-tool', 'supporter', 'stadium', 'basic-energy', 'special-energy', 'unknown']);
-  return allowed.has(card.backgroundType) ? card.backgroundType : vaultBackground(card);
-}
