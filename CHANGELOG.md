@@ -1,3 +1,7 @@
+## 2026-11-30 - Highlight vault capacity
+
+- Make the used card count prominent and show remaining space with a capacity bar.
+
 ## 2026-11-30 - Clarify invitation rewards
 
 - Highlight the 50-card reward and explain that both people receive it when a friend joins through the link.

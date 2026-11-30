@@ -5,6 +5,7 @@ import {createRoot} from 'react-dom/client';
 import {catalogSelect} from './catalog-select.js';
 import {showToast} from './toast.js';
 import {initializeVaultCodeName} from './vault-code-name.js';
+import {progressBar, updateProgressBar} from './progress-bar.js';
 
 export async function getVaultCapacity() {
   return request('/api/vault-capacity');
@@ -24,11 +25,31 @@ export function capacityText(vault) {
 
 export function updateCapacity(vault) {
   document.querySelectorAll('[data-vault-capacity]').forEach(node => {node.textContent = capacityText(vault);});
+  document.querySelectorAll('[data-vault-capacity-profile]').forEach(node => renderCapacity(node, vault));
   window.dispatchEvent(new CustomEvent('vault-capacity-change', {detail:vault}));
 }
 
+function capacityDisplay(vault) {
+  const total = vault.capacity === null ? 'Unlimited' : `/ ${esc(vault.capacity)} cards`;
+  const remaining = vault.capacity === null ? 'Unlimited capacity' : `${esc(vault.remaining)} slots available`;
+  return `<p class="vault-capacity-count"><strong>${esc(vault.used)}</strong> <span>${total}</span></p>
+    ${vault.capacity === null ? '' : progressBar({label:'Vault capacity used', attribute:'data-vault-progress'})}
+    <p class="vault-capacity-remaining">${remaining}</p>`;
+}
+
+function renderCapacity(node, vault) {
+  node.innerHTML = capacityDisplay(vault);
+  const bar = node.querySelector('[data-vault-progress]');
+  if (bar) updateProgressBar(bar, vault.used, vault.capacity);
+}
+
+export function initializeProfileCapacity(vault) {
+  const node = document.querySelector('[data-vault-capacity-profile]');
+  if (node && vault) renderCapacity(node, vault);
+}
+
 export function profileCapacity(vault) {
-  return `<section class="surface-card vault-profile-capacity"><h2>Vault capacity</h2><p data-vault-capacity>${esc(capacityText(vault))}</p>
+  return `<section class="surface-card vault-profile-capacity"><h2>Vault capacity</h2><div class="vault-capacity-meter" data-vault-capacity-profile>${capacityDisplay(vault)}</div>
     <p>Invite a friend and get room for 50 more cards each when they join.</p>
     <div class="vault-capacity-actions"><button class="btn btn-primary" type="button" data-vault-dialog="invite">Invite Friends</button>
     <button class="btn btn-ghost" type="button" data-vault-dialog="redeem">Redeem Code</button></div></section>`;

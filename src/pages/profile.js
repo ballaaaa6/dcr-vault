@@ -1,5 +1,5 @@
 import {avatar} from '../components/header.js';
-import {profileCapacity} from '../components/vault-capacity.js';
+import {initializeProfileCapacity, profileCapacity} from '../components/vault-capacity.js';
 import {initializeProfileScene, profilePetals} from '../components/profile-scene.js';
 import {escapeHTML} from '../utils/format.js';
 import {displayDate} from '../components/date-picker.js';
@@ -60,6 +60,7 @@ function renderProfile(form, avatarButton, current) {
 export function initializeProfile(user) {
   const form = document.querySelector('#profile-form');
   initializeProfileScene(form);
+  initializeProfileCapacity(user.vault);
   const photoStatus = form.querySelector('.profile-photo-status');
   const avatarButton = form.querySelector('#profile-avatar');
   const dialog = document.querySelector('.profile-photo-dialog');
