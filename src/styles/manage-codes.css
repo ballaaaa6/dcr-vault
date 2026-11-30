@@ -5,8 +5,7 @@
 .codes-actions { display:flex; justify-content:flex-end; gap:12px; padding:var(--button-effect-space); }
 .codes-result .rounded-input { margin-bottom:12px; }
 .codes-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px; }
-.codes-toolbar .search-bar { flex:1 1 200px; min-height:50px; }
-.codes-toolbar .search-bar input { padding:10px 20px; }
+.codes-toolbar .search-bar { flex:1 1 200px; }
 .code-row { border:1px solid var(--dcr-border); border-radius:var(--radius); padding:20px; margin-bottom:12px; background:var(--dcr-white); }
 .code-row.is-closed { background:var(--dcr-border); color:var(--dcr-text-secondary); }
 .code-card-main { display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto; gap:12px; align-items:center; overflow-wrap:anywhere; }

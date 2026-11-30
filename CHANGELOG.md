@@ -1,3 +1,7 @@
+## 2026-11-30 - Share compact text-only search height
+
+- Apply the compact search height to text-only search bars throughout the app.
+
 ## 2026-11-30 - Highlight account capacity
 
 - Emphasize the card count in the account menu in red while keeping supporting text gray.

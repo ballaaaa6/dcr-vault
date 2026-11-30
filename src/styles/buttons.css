@@ -28,6 +28,10 @@
 .search-bar .search-clear:hover{background:transparent;color:var(--dcr-black)}
 .search-bar input:placeholder-shown + .search-clear{display:none}
 
+/* Text-only search fields share a compact height without changing search bars with buttons. */
+.search-bar:has(> input:only-child){min-height:50px}
+.search-bar:has(> input:only-child) input{padding:10px 20px}
+
 /* Shared compact rounded text field, matching search controls. */
 .rounded-input{display:flex;min-width:0;border:1px solid var(--dcr-border);border-radius:999px;background:var(--dcr-white);box-shadow:0 8px 28px rgba(17,17,17,.06)}
 .rounded-input:focus-within{border-color:var(--dcr-red);box-shadow:0 0 0 4px var(--dcr-red-light)}
