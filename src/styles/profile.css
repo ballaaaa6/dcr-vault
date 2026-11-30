@@ -35,3 +35,5 @@
 .profile-section .inline-edit-status:empty{display:none}
 
 .profile-identity .inline-edit-display{font-size:var(--font-size-username)}
+
+.account-capacity-count{color:var(--dcr-red);font-weight:700}

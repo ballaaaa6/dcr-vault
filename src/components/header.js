@@ -1,4 +1,4 @@
-import {capacityText, initializeVaultCapacity} from './vault-capacity.js';
+import {capacitySummary, initializeVaultCapacity} from './vault-capacity.js';
 import {positionPopup} from './dropdown.js';
 // Shared navigation for all DCR Card Vault pages.
 import {escapeHTML} from '../utils/format.js';
@@ -44,7 +44,7 @@ function accountItem(label) {
 
 function accountPopover(user) {
   const groups = [['Profile', 'Billing', ...(user.vaultOwner ? ['Gemini usage'] : []), 'Settings'], ['Redeem Code', ...(user.vaultOwner ? ['Manage Codes'] : []), 'Invite Friends'], ['Support', 'Documentation'], ['Log out']];
-  return `<div class="account-popover" id="account-popover" hidden><div class="account-identity">${avatar(user)}<div><strong>${escapeHTML(user.displayName || user.email)}</strong><small>${escapeHTML(user.email)}</small>${user.vault ? `<small data-vault-capacity>${escapeHTML(capacityText(user.vault))}</small>` : ''}</div></div>${groups.map(group => `<div class="account-group">${group.map(accountItem).join('')}</div>`).join('')}</div>`;
+  return `<div class="account-popover" id="account-popover" hidden><div class="account-identity">${avatar(user)}<div><strong>${escapeHTML(user.displayName || user.email)}</strong><small>${escapeHTML(user.email)}</small>${user.vault ? `<small data-vault-capacity>${capacitySummary(user.vault)}</small>` : ''}</div></div>${groups.map(group => `<div class="account-group">${group.map(accountItem).join('')}</div>`).join('')}</div>`;
 }
 
 export function headerSkeleton() {

@@ -1,3 +1,7 @@
+## 2026-11-30 - Highlight account capacity
+
+- Emphasize the card count in the account menu in red while keeping supporting text gray.
+
 ## 2026-11-30 - Arrange code filters and search
 
 - Place filters before the full-width, compact search field on Manage Codes.

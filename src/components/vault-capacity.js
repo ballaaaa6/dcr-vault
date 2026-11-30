@@ -18,12 +18,14 @@ async function request(path, data) {
   return result;
 }
 
-export function capacityText(vault) {
-  return vault.capacity === null ? `${vault.used} cards · Unlimited` : `${vault.used} / ${vault.capacity} cards · ${vault.remaining} available`;
+export function capacitySummary(vault) {
+  const count = vault.capacity === null ? esc(vault.used) : `${esc(vault.used)} / ${esc(vault.capacity)}`;
+  const remainder = vault.capacity === null ? 'cards · Unlimited' : `cards · ${esc(vault.remaining)} available`;
+  return `<span class="account-capacity-count">${count}</span> ${remainder}`;
 }
 
 export function updateCapacity(vault) {
-  document.querySelectorAll('[data-vault-capacity]').forEach(node => {node.textContent = capacityText(vault);});
+  document.querySelectorAll('[data-vault-capacity]').forEach(node => {node.innerHTML = capacitySummary(vault);});
   document.querySelectorAll('[data-vault-capacity-profile]').forEach(node => renderCapacity(node, vault));
   window.dispatchEvent(new CustomEvent('vault-capacity-change', {detail:vault}));
 }
