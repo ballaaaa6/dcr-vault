@@ -50,9 +50,9 @@ export function initializeProfileCapacity(vault) {
 
 export function profileCapacity(vault) {
   return `<section class="surface-card vault-profile-capacity"><h2>Vault capacity</h2><div class="vault-capacity-meter" data-vault-capacity-profile>${capacityDisplay(vault)}</div>
-    <p>Invite a friend and get room for 50 more cards each when they join.</p>
-    <div class="vault-capacity-actions"><button class="btn btn-ghost" type="button" data-vault-dialog="invite">Invite Friends</button>
-    <button class="btn btn-primary" type="button" data-vault-dialog="redeem">Redeem Code</button></div></section>`;
+    <div class="vault-capacity-invite"><p>Invite a friend, both get <strong>+50 slots</strong>.</p>
+    <div class="vault-capacity-actions"><button class="btn btn-ghost" type="button" data-vault-dialog="invite">Invite</button>
+    <button class="btn btn-primary" type="button" data-vault-dialog="redeem">Redeem</button></div></div></section>`;
 }
 
 const titles = {invite:'Invite Friends', redeem:'Redeem Code', codes:'Create Codes'};

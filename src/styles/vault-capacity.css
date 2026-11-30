@@ -1,4 +1,6 @@
-.vault-capacity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.vault-capacity-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.vault-capacity-invite p { margin: 0; }
+.vault-capacity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
 .vault-capacity-dialog { width: min(560px, calc(100vw - 60px)); }
 .vault-capacity-body { max-height: min(65vh, 600px); overflow: auto; padding: 8px var(--button-effect-space, 8px); }
 .vault-capacity-body form { display: grid; gap: 8px; }
