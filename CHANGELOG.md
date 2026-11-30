@@ -2,6 +2,11 @@
 
 - Emphasize the card count in the account menu in red while keeping supporting text gray.
 
+## 2026-11-30 - Redesign code cards
+
+- Add a single-use option to Maximum uses.
+- Present codes as cards with distinct status badges, close controls, and copying for newly created codes across sessions; older codes remain unrecoverable.
+
 ## 2026-11-30 - Arrange code filters and search
 
 - Place filters before the full-width, compact search field on Manage Codes.

@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readdirSync, readFileSync} from 'node:fs';
 import {vaultCapacity} from './vault-capacity.js';
 import {establishSession} from '../api/auth/google.js';
-import {onRequestPost as codes} from '../api/vault-codes.js';
+import {onRequestGet as listCodes, onRequestPost as codes} from '../api/vault-codes.js';
 import {onRequestGet as invite} from '../invite/[token].js';
 import {tokenHash} from './sessions.js';
 
@@ -27,7 +27,7 @@ async function setup(t) {
         all: async () => ({results:statement.all(...args)})
       };
     };
-    return {bind};
+    return {...bind(), bind};
   };
   const DB = {prepare, async batch(list) {
     sql.exec('BEGIN');
@@ -74,6 +74,9 @@ test('codes reject repeat use, support independent unlimited options and preserv
   const create = {action:'create',label:'Reward',bonus:50,maxUses:2,expiresAt:null};
   assert.equal((await action('a', create)).status, 403);
   const {code} = await (await action('owner', create)).json();
+  const list = id => listCodes({env:{DB}, request:new Request('https://vault.test/api/vault-codes', {headers:{Cookie:`dcr_session=${id}`}})});
+  assert.equal((await list('a')).status, 403);
+  assert.equal((await (await list('owner')).json()).codes[0].code, code);
   assert.equal((await action('a', {action:'redeem',code})).status, 200);
   assert.equal((await action('a', {action:'redeem',code})).status, 409);
   const {id} = sql.prepare('SELECT id FROM vault_codes').get();

@@ -30,11 +30,11 @@ export function initializeManageCodes() {
   const create = page.querySelector('.codes-create'), form = create.querySelector('form');
   const list = page.querySelector('[data-codes-list]');
   let codes = [];
-  page.querySelector('[data-open-create]').onclick = () => {if (!page.querySelector('.codes-result').hidden && !window.confirm('The previously created code cannot be shown again. Have you copied it?')) return; create.hidden = false; form.elements.label.focus();};
+  page.querySelector('[data-open-create]').onclick = () => {create.hidden = false; form.elements.label.focus();};
   page.querySelector('[data-cancel-create]').onclick = () => {create.hidden = true; page.querySelector('[data-open-create]').focus();};
   initializeVaultCodeName(form);
   mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
-  mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
+  mountCodeSelect(form, 'maxUses', 'Maximum uses', ['1','10','50','100','500','1000','Unlimited']);
   const render = () => renderCodes(list, codes, page, load);
   async function load() {
     try {codes = (await request(api)).codes; render();}
@@ -54,7 +54,7 @@ async function createCode(event, page, form, load) {
     const result = await request(api, {action:'create', label:form.elements.label.value, bonus:codeNumber(form.querySelector('#vault-code-bonus').value), maxUses:codeNumber(form.querySelector('#vault-code-maxUses').value), expiresAt:null});
     const output = page.querySelector('.codes-result');
     output.hidden = false;
-    output.innerHTML = `<h2>Code created</h2><p>Copy this code now. It cannot be shown again.</p><div class="rounded-input"><input readonly aria-label="Created code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
+    output.innerHTML = `<h2>Code created</h2><p>Copy this code now or from its card later.</p><div class="rounded-input"><input readonly aria-label="Created code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
     output.querySelector('button').onclick = async () => {try {await navigator.clipboard.writeText(result.code); showToast('Copied.', 'success');} catch {showToast('Select the code to copy it.', 'warning');}};
     page.querySelector('.codes-create').hidden = true;
     await load();
@@ -69,18 +69,28 @@ function renderCodes(list, codes, page, load) {
   const visible = codes.filter(code => code.label.toLowerCase().includes(query) && (filter === 'all' || status(code) === filter));
   if (sort === 'old') visible.reverse();
   if (sort === 'name') visible.sort((a,b) => a.label.localeCompare(b.label));
-  list.innerHTML = visible.map(code => `<details class="code-row" data-code-id="${esc(code.id)}"><summary><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span>${status(code)}</span></summary><div class="code-details"><h3>Redemptions</h3><div data-history>Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}${status(code) === 'Active' ? '<button class="btn btn-ghost" type="button">Close code</button>' : ''}</div></details>`).join('') || `<p>${codes.length ? 'No matching codes.' : 'No codes created yet.'}</p>`;
-  list.querySelectorAll('.code-row').forEach(row => bindRow(row, load));
+  list.innerHTML = visible.map(code => codeCard(code, Boolean(code.code))).join('') || `<p>${codes.length ? 'No matching codes.' : 'No codes created yet.'}</p>`;
+  list.querySelectorAll('.code-row').forEach(row => bindRow(row, load, codes));
 }
 
-function bindRow(row, load) {
-  row.ontoggle = async () => {
-    if (!row.open) return;
+function codeCard(code, canCopy) {
+  const state = status(code), stateClass = state.toLowerCase().replace(' ', '-');
+  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy ${canCopy ? '' : 'disabled'}>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div>${!canCopy ? '<p class="code-copy-note">This older code cannot be recovered.</p>' : ''}<details class="code-details"><summary>Redemptions</summary><div data-history>Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</details></article>`;
+}
+
+function bindRow(row, load, codes) {
+  const details = row.querySelector('details');
+  details.ontoggle = async () => {
+    if (!details.open) return;
     const history = row.querySelector('[data-history]');
     try {const result = await request(`${api}?id=${encodeURIComponent(row.dataset.codeId)}`); history.innerHTML = result.history.length ? `<ul>${result.history.map(item => `<li>${esc(item.email || 'Former member')} · ${esc(date(item.usedAt))}</li>`).join('')}</ul>` : '<p>No redemptions yet.</p>';}
     catch (error) {history.textContent = error.message;}
   };
-  const button = row.querySelector('button');
+  row.querySelector('[data-copy]').onclick = async () => {
+    try {await navigator.clipboard.writeText(codes.find(code => code.id === row.dataset.codeId).code); showToast('Copied.', 'success');}
+    catch {showToast('Could not copy the code.', 'error');}
+  };
+  const button = row.querySelector('[data-close]');
   if (button) button.onclick = async () => {
     if (!window.confirm('Close this code to future redemptions?')) return;
     button.disabled = true;

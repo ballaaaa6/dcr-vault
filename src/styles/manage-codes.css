@@ -7,8 +7,19 @@
 .codes-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px; }
 .codes-toolbar .search-bar { flex:1 1 200px; min-height:50px; }
 .codes-toolbar .search-bar input { padding:10px 20px; }
-.code-row { border-top:1px solid var(--dcr-gray); }
-.code-row summary { display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)); gap:12px; align-items:center; padding:18px 0; cursor:pointer; overflow-wrap:anywhere; }
-.code-details { padding:0 0 20px; }
+.code-row { border:1px solid var(--dcr-border); border-radius:var(--radius); padding:20px; margin-bottom:12px; background:var(--dcr-white); }
+.code-row.is-closed { background:var(--dcr-border); color:var(--dcr-text-secondary); }
+.code-card-main { display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto; gap:12px; align-items:center; overflow-wrap:anywhere; }
+.code-status { justify-self:start; border-radius:999px; padding:4px 12px; font-size:var(--font-size-description); font-weight:600; }
+.code-status.is-active { background:var(--dcr-green-light); color:var(--dcr-green-dark); }
+.code-status.is-closed { background:var(--batch-cancelled-bg); color:var(--batch-cancelled-text); }
+.code-status.is-used-up { background:var(--batch-review-bg); color:var(--batch-review-text); }
+.code-status.is-expired { background:var(--dcr-red-light); color:var(--dcr-red-dark); }
+.code-card-actions { display:flex; align-items:center; gap:12px; padding:var(--button-effect-space); }
+.code-close { border:0; border-radius:50%; width:36px; height:36px; background:var(--dcr-red); color:var(--dcr-white); font-size:24px; cursor:pointer; }
+.code-close:hover { background:var(--dcr-red-dark); }
+.code-copy-note { color:var(--dcr-text-secondary); font-size:var(--font-size-small); margin:4px 0; }
+.code-details { margin-top:12px; }
+.code-details summary { cursor:pointer; }
 .code-details ul { padding-left:20px; }
-@media (max-width:700px) { .codes-heading { align-items:flex-start; flex-direction:column; } .code-row summary { grid-template-columns:1fr 1fr; } .code-row summary strong { grid-column:1 / -1; } }
+@media (max-width:700px) { .codes-heading { align-items:flex-start; flex-direction:column; } .code-card-main { grid-template-columns:1fr 1fr; } .code-card-main strong, .code-card-actions { grid-column:1 / -1; } }

@@ -16,7 +16,7 @@ async function authorized(request, env, admin = false) {
 export async function onRequestGet({request, env}) {
   const session = await authorized(request, env, true);
   if (session.response) return session.response;
-  const {results} = await env.DB.prepare(`SELECT c.id, c.label, CASE WHEN c.unlimited_cards = 1 THEN NULL ELSE c.bonus END AS bonus, CASE WHEN c.unlimited_uses = 1 THEN NULL ELSE c.max_uses END AS maxUses, c.disabled, c.expires_at AS expiresAt,
+  const {results} = await env.DB.prepare(`SELECT c.id, c.label, c.code_text AS code, CASE WHEN c.unlimited_cards = 1 THEN NULL ELSE c.bonus END AS bonus, CASE WHEN c.unlimited_uses = 1 THEN NULL ELSE c.max_uses END AS maxUses, c.disabled, c.expires_at AS expiresAt,
     (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) AS used FROM vault_codes c ORDER BY c.created_at DESC`).all();
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({codes: results});
@@ -33,9 +33,9 @@ async function createCode(db, body) {
     !(expiresAt === null || Number.isSafeInteger(expiresAt) && expiresAt > now())) return error('Check the code settings.');
   const id = crypto.randomUUID();
   const code = 'DCR-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-  await db.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at,unlimited_cards,unlimited_uses) VALUES (?,?,?,?,?,?,?,?,?)')
-    .bind(id, await tokenHash(code), label, bonus ?? 1, maxUses ?? 1, expiresAt, now(), Number(bonus === null), Number(maxUses === null)).run();
-  return json({code}, 201);
+  await db.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at,unlimited_cards,unlimited_uses,code_text) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .bind(id, await tokenHash(code), label, bonus ?? 1, maxUses ?? 1, expiresAt, now(), Number(bonus === null), Number(maxUses === null), code).run();
+  return json({id, code}, 201);
 }
 
 async function redeem(db, userId, body) {

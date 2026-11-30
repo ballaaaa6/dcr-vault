@@ -62,7 +62,8 @@ function usageSkeleton() {
 }
 
 function codesSkeleton() {
-  return `<main class="app-page sk-page">${heading()}${panel(`<div class="codes-toolbar">${bar('sk-sort')}${bar('sk-sort')}${bar('sk-input')}</div>${usageResultsSkeleton()}`)}</main>`;
+  const cards = Array.from({length: 3}, () => `<div class="code-row"><div class="code-card-main">${bar('sk-medium')}${bar('sk-label')}${bar('sk-label')}${bar('sk-label')}${bar('sk-button')}</div></div>`).join('');
+  return `<main class="app-page sk-page">${heading()}${panel(`<div class="codes-toolbar">${bar('sk-sort')}${bar('sk-sort')}${bar('sk-input')}</div>${cards}`)}</main>`;
 }
 
 const pageSkeletons = {
