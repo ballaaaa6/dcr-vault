@@ -10,6 +10,7 @@
   background-color: var(--ui-field);
   color: var(--ui-text);
 }
+:root[data-theme="dark"] .catalog-select__control { background-color: var(--ui-field); border-color: var(--ui-control-border); }
 :root[data-theme="dark"] :is(.catalog-select__single-value, .catalog-select__input, .catalog-select__menu-notice) { color: var(--ui-text); }
 :root[data-theme="dark"] .dropdown-action-icon { filter: brightness(0) invert(1); }
 :root[data-theme="dark"] :focus-visible { outline-color: var(--ui-accent); }

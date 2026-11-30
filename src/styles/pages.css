@@ -47,7 +47,7 @@
 .intake-card{background-image:linear-gradient(color-mix(in srgb,var(--ui-surface) 50%,transparent),color-mix(in srgb,var(--ui-surface) 50%,transparent)),var(--mountain-pair-art);background-size:100% 100%,200% 100%;background-repeat:no-repeat}
 .intake-card:first-child{background-position:center,left center}
 .intake-card:last-child{background-position:center,right center}
-.intake-card .section-heading h2,.intake-card .section-heading p,.intake-card .upload-label,.intake-card .form-field>label,.intake-card .reading-label>label,.intake-card .identification-notice{background:color-mix(in srgb,var(--ui-surface) 78%,transparent);box-shadow:0 0 10px 5px color-mix(in srgb,var(--dcr-white) 78%,transparent);border-radius:5px}
+.intake-card .section-heading h2,.intake-card .section-heading p,.intake-card .upload-label,.intake-card .form-field>label,.intake-card .reading-label>label,.intake-card .identification-notice{background:color-mix(in srgb,var(--ui-surface) 78%,transparent);box-shadow:0 0 10px 5px color-mix(in srgb,var(--ui-surface) 78%,transparent);border-radius:5px}
 .intake-card .upload-field{background:color-mix(in srgb,var(--ui-surface) 78%,transparent)}
 .intake-card .upload-field:hover,.intake-card .upload-field:focus-within,.intake-card .upload-field.is-dragging{background:var(--dcr-red-light)}
 .intake-card .upload-frame::after{position:absolute;inset:0;content:'';border:1px dashed var(--dcr-red);border-radius:16px;clip-path:inset(0 100% 0 0);pointer-events:none;transition:clip-path .45s ease}

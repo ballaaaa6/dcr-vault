@@ -1,3 +1,7 @@
+## 2026-11-30 - Fix Add Card dark theme
+
+- Match text backgrounds and catalog controls to the selected theme.
+
 ## 2026-11-30 - Document certificate artwork composition
 
 - Describe how future certificate backgrounds fade from the right into the panel background.
