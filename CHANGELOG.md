@@ -1,3 +1,7 @@
+## 2026-11-30 - Fix dark theme controls
+
+- Match certificate share tooltips and inline editors to the selected theme.
+
 ## 2026-11-30 - Refresh Vault card artwork
 
 - Use transparent paper-cut artwork for unselected Vault rows in both themes.
