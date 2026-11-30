@@ -1,3 +1,8 @@
+## 2026-11-30 - Fix Home and Labels artwork
+
+- Render Home glitter on a transparent layer and align Labels artwork from the top right.
+- Hide the Print queue frame above the sticky heading.
+
 ## 2026-11-30 - Refine the Labels print queue and restore Home glitter
 
 - Clip scrolling queue rows at the sticky heading and blend the queue artwork into the panel in both themes.

@@ -25,7 +25,21 @@
 .home-benefit img{width:38px;height:38px;object-fit:contain;margin-bottom:8px}
 .home-benefit strong{color:var(--ui-text);font-size:var(--font-size-description)}
 .home-art{position:relative;align-self:stretch;display:grid;min-height:400px;place-items:center;overflow:hidden}
-.home-glitter{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.home-glitter{position:absolute;inset:0;pointer-events:none;color:var(--notification-bell-yellow)}
+.home-glitter::before,.home-glitter::after{
+  content:"";position:absolute;inset:-24px;
+  background:
+    radial-gradient(circle at 17px 32px,currentColor 1px,transparent 3px),
+    radial-gradient(circle at 118px 81px,var(--dcr-white) 1px,transparent 4px),
+    radial-gradient(circle at 67px 143px,currentColor 0.5px,transparent 2px);
+  background-size:173px 197px,211px 167px,199px 229px;
+  animation:home-glitter-drift 6s ease-in-out infinite alternate;
+}
+.home-glitter::after{transform:translate(18px,22px);animation-delay:-3s}
+@keyframes home-glitter-drift{
+  from{opacity:.12;translate:0 14px}
+  to{opacity:.75;translate:8px -12px}
+}
 @media(prefers-reduced-motion:reduce){.home-glitter{display:none}}
 @media(max-width:980px){
   .home-hero{grid-template-columns:1fr 0.8fr;min-height:0}
