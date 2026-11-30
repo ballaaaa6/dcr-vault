@@ -1,3 +1,7 @@
+## 2026-11-30 - Document certificate artwork composition
+
+- Describe how future certificate backgrounds fade from the right into the panel background.
+
 ## 2026-11-30 - Add Yu-Gi-Oh! origami certificate backgrounds
 
 - Select paired day and night artwork by monster attribute or Spell and Trap category.

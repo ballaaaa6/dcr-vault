@@ -46,3 +46,7 @@
 ## Page headings
 
 - Do not add a red eyebrow or introductory text line above the main heading on new pages.
+
+## Certificate background artwork
+
+- For new certificate backgrounds, follow `docs/certificate-background-artwork.md`. Compose the scene from the right and gradually fade it toward the left until its color nearly matches the panel background.
