@@ -1,7 +1,7 @@
 img.image-loading {
   content: linear-gradient(transparent, transparent);
-  background-color: var(--dcr-white);
-  background-image: linear-gradient(135deg, var(--dcr-red) 0%, var(--dcr-image-loading-pink) 35%, var(--dcr-red-light) 55%, var(--dcr-white) 75%);
+  background-color: var(--ui-surface);
+  background-image: linear-gradient(135deg, var(--dcr-red) 0%, var(--dcr-image-loading-pink) 35%, var(--dcr-red-light) 55%, var(--ui-surface) 75%);
   background-size: 180% 180%;
   animation: image-loading-drift 11s ease-in-out infinite alternate;
   box-shadow: 0 0 16px 3px var(--dcr-image-loading-glow);

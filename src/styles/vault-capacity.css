@@ -1,6 +1,6 @@
 .vault-capacity-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 0; }
 .vault-capacity-invite p { margin: 0; }
-.vault-capacity-invite strong { color: var(--dcr-red); font-size: var(--font-size-section-title); }
+.vault-capacity-invite strong { color: var(--ui-accent); font-size: var(--font-size-section-title); }
 .vault-capacity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
 .vault-capacity-dialog { width: min(560px, calc(100vw - 60px)); }
 .vault-capacity-body { max-height: min(65vh, 600px); overflow: auto; padding: 8px var(--button-effect-space, 8px); }
@@ -13,7 +13,7 @@
 .vault-profile-capacity { padding: 24px; }
 .vault-capacity-meter { width: 100%; margin-top: 12px; }
 .vault-capacity-count { margin: 0 0 10px; color: var(--dcr-gray); font-size: var(--font-size-body); }
-.vault-capacity-count strong { color: var(--dcr-black); font-size: var(--font-size-page-title); line-height: 1; }
+.vault-capacity-count strong { color: var(--ui-text); font-size: var(--font-size-page-title); line-height: 1; }
 .vault-capacity-remaining { margin: 10px 0 0; color: var(--dcr-gray); font-size: var(--font-size-description); font-weight: 600; }
 
 .vault-capacity-body .vault-invite-link { background: var(--dcr-border); }
@@ -21,7 +21,7 @@
 
 .two-choice-dialog.vault-capacity-dialog[data-kind=invite] { width: min(var(--invite-width, 560px), calc(100% - 48px)); }
 .two-choice-dialog.vault-capacity-dialog[data-kind=redeem] { width: min(400px, calc(100% - 48px)); }
-.vault-invite-link textarea { flex: 1; min-width: 0; field-sizing: content; resize: none; overflow: hidden; overflow-wrap: anywhere; border: 0; outline: 0; padding: 14px 20px; background: transparent; color: var(--dcr-black); font: var(--font-size-body)/1.5 Arial, sans-serif; }
+.vault-invite-link textarea { flex: 1; min-width: 0; field-sizing: content; resize: none; overflow: hidden; overflow-wrap: anywhere; border: 0; outline: 0; padding: 14px 20px; background: transparent; color: var(--ui-text); font: var(--font-size-body)/1.5 Arial, sans-serif; }
 .vault-invite-link { align-items: stretch; border-radius: 30px; }
 
 .vault-capacity-body [data-code-select] .catalog-select__control { min-height: 44px; border-radius: 999px; }
@@ -32,7 +32,7 @@
 .vault-capacity-body .vault-invite-link textarea { padding: 9px 20px; line-height: 1.35; }
 .vault-capacity-body .vault-redeem-input input { padding: 9px 20px; line-height: 1.35; }
 .vault-invite-intro { text-wrap: balance; }
-.vault-invite-intro strong { color: var(--dcr-red); font-size: var(--font-size-section-title); }
+.vault-invite-intro strong { color: var(--ui-accent); font-size: var(--font-size-section-title); }
 .vault-capacity-body .vault-invite-history { color: var(--dcr-gray); font-size: var(--font-size-description); }
 
 .vault-code-quantities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

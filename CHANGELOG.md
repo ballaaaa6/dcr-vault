@@ -1,3 +1,8 @@
+## 2026-11-30 - Add Light and Dark themes
+
+- Replace Documentation in the account menu with a Dark mode switch, follow the device theme by default, and remember the chosen theme in the browser.
+- Theme shared controls and every page, while preserving the certificate and label export colors.
+
 ## 2026-11-30 - Show and search redemption codes
 
 - Show each redemption code alongside its name and support searching by either value.

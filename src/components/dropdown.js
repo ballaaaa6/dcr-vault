@@ -15,6 +15,11 @@ export function positionPopup(control, trigger, menu) {
   const viewportTop = window.visualViewport?.offsetTop || 0;
   const maxHeight = Number.parseFloat(getComputedStyle(control).getPropertyValue('--dropdown-max-height')) || Infinity;
   const {placement, availableHeight} = dropdownPlacement(trigger.getBoundingClientRect(), viewportTop, viewportHeight, Math.min(menu.scrollHeight, maxHeight));
+  if (control.classList.contains('account-menu') && matchMedia('(max-width:1100px)').matches) {
+    const below = viewportTop + viewportHeight - menu.getBoundingClientRect().top - 8;
+    menu.style.setProperty('--dropdown-available-height', Math.max(0, below) + 'px');
+    return;
+  }
   control.dataset.dropdownPlacement = placement;
   menu.style.setProperty('--dropdown-available-height', `${availableHeight}px`);
   if (control.classList.contains('location-menu')) {

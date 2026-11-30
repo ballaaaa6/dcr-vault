@@ -1,7 +1,7 @@
 .progress-bar{position:relative;width:100%;height:7px;border-radius:999px;background:var(--dcr-border)}
 .progress-bar-fill{position:absolute;inset:0 auto 0 0;width:var(--progress-value,0%);overflow:hidden;border-radius:inherit;background:linear-gradient(90deg,var(--dcr-red),var(--dcr-red-dark));transition:width 1.2s cubic-bezier(.25,.46,.45,.94)}
-.progress-bar-shimmer{position:absolute;inset:0 auto 0 0;width:55%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--dcr-white) 35%,transparent),transparent);animation:progress-shimmer 3.7s ease-in-out infinite}
-.progress-bar-cap{position:absolute;top:50%;left:var(--progress-value,0%);width:11px;height:11px;box-sizing:border-box;border:2px solid var(--dcr-red-dark);border-radius:50%;background:var(--dcr-white);box-shadow:0 0 10px 3px var(--dcr-image-loading-glow);transform:translate(-50%,-50%);opacity:0;transition:left 1.2s cubic-bezier(.25,.46,.45,.94),opacity .2s}
+.progress-bar-shimmer{position:absolute;inset:0 auto 0 0;width:55%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ui-surface) 35%,transparent),transparent);animation:progress-shimmer 3.7s ease-in-out infinite}
+.progress-bar-cap{position:absolute;top:50%;left:var(--progress-value,0%);width:11px;height:11px;box-sizing:border-box;border:2px solid var(--dcr-red-dark);border-radius:50%;background:var(--ui-surface);box-shadow:0 0 10px 3px var(--dcr-image-loading-glow);transform:translate(-50%,-50%);opacity:0;transition:left 1.2s cubic-bezier(.25,.46,.45,.94),opacity .2s}
 .progress-bar.has-progress .progress-bar-cap{opacity:1}
 @keyframes progress-shimmer{0%{transform:translateX(-120%)} 40%,100%{transform:translateX(320%)}}
 @media(prefers-reduced-motion:reduce){.progress-bar-fill,.progress-bar-cap{transition:none}.progress-bar-shimmer{animation:none;display:none}}

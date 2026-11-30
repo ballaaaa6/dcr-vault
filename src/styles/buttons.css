@@ -5,13 +5,13 @@
 .btn-white{background:var(--dcr-white);color:var(--dcr-red);box-shadow:0 4px 0 var(--dcr-red-light),0 10px 20px rgba(0,0,0,.12)}
 .btn-white:hover{transform:translateY(-2px)}
 .btn-white:active{transform:translateY(2px);box-shadow:0 1px 0 var(--dcr-red-light)}
-.btn-ghost{background:var(--dcr-white);color:var(--dcr-red);border-color:var(--dcr-red)}
+.btn-ghost{background:var(--ui-surface);color:var(--ui-accent);border-color:var(--dcr-red)}
 /* Reserve room for button shadows, hover movement, and focus outlines. */
 :root{--button-effect-space:32px}
 .button-safe-scroll{padding:8px 24px var(--button-effect-space);margin:0 -24px}
-.search-bar{display:flex;min-height:60px;gap:0;overflow:hidden;border:1px solid var(--dcr-border);border-radius:999px;background:var(--dcr-white);box-shadow:0 8px 28px rgba(17,17,17,.06);transition:border-color .18s,box-shadow .18s}
+.search-bar{display:flex;min-height:60px;gap:0;overflow:hidden;border:1px solid var(--dcr-border);border-radius:999px;background:var(--ui-surface);box-shadow:0 8px 28px rgba(17,17,17,.06);transition:border-color .18s,box-shadow .18s}
 .search-bar:focus-within{border-color:var(--dcr-red);box-shadow:0 0 0 4px var(--dcr-red-light)}
-.search-bar input{flex:1;min-width:0;border:0;outline:0;padding:14px 20px;background:transparent;color:var(--dcr-black)}
+.search-bar input{flex:1;min-width:0;border:0;outline:0;padding:14px 20px;background:transparent;color:var(--ui-text)}
 .search-bar input{font-family:Arial,sans-serif;font-size:var(--font-size-body)}
 .search-bar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;border:0;padding:0 16px;background:var(--dcr-red);color:var(--dcr-white);font-weight:700;transition:background .18s}
 .search-bar button:hover{background:var(--dcr-red-dark)}
@@ -25,7 +25,7 @@
 }
 
 .search-bar .search-clear{padding:0 12px;background:transparent;color:var(--dcr-gray);font-family:Arial,sans-serif;font-size:24px;font-weight:400;line-height:1}
-.search-bar .search-clear:hover{background:transparent;color:var(--dcr-black)}
+.search-bar .search-clear:hover{background:transparent;color:var(--ui-text)}
 .search-bar input:placeholder-shown + .search-clear{display:none}
 
 /* Text-only search fields share a compact height without changing search bars with buttons. */
@@ -33,6 +33,6 @@
 .search-bar:has(> input:only-child) input{padding:10px 20px}
 
 /* Shared compact rounded text field, matching search controls. */
-.rounded-input{display:flex;min-width:0;border:1px solid var(--dcr-border);border-radius:999px;background:var(--dcr-white);box-shadow:0 8px 28px rgba(17,17,17,.06)}
+.rounded-input{display:flex;min-width:0;border:1px solid var(--dcr-border);border-radius:999px;background:var(--ui-surface);box-shadow:0 8px 28px rgba(17,17,17,.06)}
 .rounded-input:focus-within{border-color:var(--dcr-red);box-shadow:0 0 0 4px var(--dcr-red-light)}
-.rounded-input input{flex:1;min-width:0;border:0;outline:0;padding:9px 16px;background:transparent;color:var(--dcr-black);font:var(--font-size-body)/1.5 Arial,sans-serif}
+.rounded-input input{flex:1;min-width:0;border:0;outline:0;padding:9px 16px;background:transparent;color:var(--ui-text);font:var(--font-size-body)/1.5 Arial,sans-serif}

@@ -1,3 +1,4 @@
+import {initializeTheme} from './utils/theme.js';
 import './styles/trash-button.css';
 import './styles/card-history.css';
 import './styles/batch-intake.css';
@@ -18,6 +19,7 @@ import {initializeTextCursor} from './utils/text-cursor.js';
 import {initializeFormValidation} from './utils/form-validation.js';
 import './styles/form-validation.css';
 import './styles/image-loading.css';
+initializeTheme();
 initializeCornerCloseAnimation();
 initializeActionIcons();
 initializeActionTooltips();

@@ -1,4 +1,5 @@
 import {capacitySummary, initializeVaultCapacity} from './vault-capacity.js';
+import {bindThemeSwitch, isDarkTheme} from '../utils/theme.js';
 import {positionPopup} from './dropdown.js';
 // Shared navigation for all DCR Card Vault pages.
 import {escapeHTML} from '../utils/format.js';
@@ -28,12 +29,13 @@ const menuIcons = {
   'Manage Codes': '<path d="M4 8h16v12H4zM8 8V4h8v4"/>',
   'Invite Friends': '<path d="M12 5v14M5 12h14"/>',
   Support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
-  Documentation: '<path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1m0-14c2-2 5-2 9-1v14c-4-1-7-1-9 1m0-14v14"/>',
+  'Dark mode': '<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3z"/>',
   'Log out': '<path d="M10 17v3H4V4h6v3m4 1 4 4-4 4m4-4H8"/>'
 };
 
 function accountItem(label) {
   const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${menuIcons[label]}</svg>`;
+  if (label === 'Dark mode') return `<button type="button" role="switch" aria-checked="${isDarkTheme()}" data-theme-switch>${icon}<span>Dark mode</span><span class="theme-switch-track" aria-hidden="true"></span></button>`;
   const actions = {'Redeem Code':'redeem', 'Invite Friends':'invite'};
   if (actions[label]) return `<button type="button" data-vault-dialog="${actions[label]}">${icon}<span>${label}</span></button>`;
   if (label === 'Manage Codes') return `<a href="/manage-codes">${icon}<span>${label}</span></a>`;
@@ -43,7 +45,7 @@ function accountItem(label) {
 }
 
 function accountPopover(user) {
-  const groups = [['Profile', 'Billing', ...(user.vaultOwner ? ['Gemini usage'] : []), 'Settings'], ['Redeem Code', ...(user.vaultOwner ? ['Manage Codes'] : []), 'Invite Friends'], ['Support', 'Documentation'], ['Log out']];
+  const groups = [['Profile', 'Billing', ...(user.vaultOwner ? ['Gemini usage'] : []), 'Settings', 'Dark mode'], ['Redeem Code', ...(user.vaultOwner ? ['Manage Codes'] : []), 'Invite Friends'], ['Support'], ['Log out']];
   return `<div class="account-popover" id="account-popover" hidden><div class="account-identity">${avatar(user)}<div><strong>${escapeHTML(user.displayName || user.email)}</strong><small>${escapeHTML(user.email)}</small>${user.vault ? `<small data-vault-capacity>${capacitySummary(user.vault)}</small>` : ''}</div></div>${groups.map(group => `<div class="account-group">${group.map(accountItem).join('')}</div>`).join('')}</div>`;
 }
 
@@ -82,6 +84,7 @@ export function header(activePath, user = null) {
 
 export function bindHeader() {
   bindNotifications();
+  bindThemeSwitch();
   initializeVaultCapacity();
   const headerElement = document.querySelector('.site-header');
   const toggle = document.querySelector('.menu-toggle');

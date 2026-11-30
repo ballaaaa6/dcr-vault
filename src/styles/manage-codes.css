@@ -5,7 +5,7 @@
 .codes-actions { display:flex; justify-content:flex-end; gap:12px; padding:var(--button-effect-space); }
 .codes-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px; }
 .codes-toolbar .search-bar { flex:1 1 200px; }
-.code-row { border:1px solid var(--dcr-border); border-radius:var(--radius); padding:0 16px; margin-bottom:12px; background:var(--dcr-white); }
+.code-row { border:1px solid var(--dcr-border); border-radius:var(--radius); padding:0 16px; margin-bottom:12px; background:var(--ui-surface); }
 .code-row.is-closed { background:var(--dcr-border); color:var(--dcr-text-secondary); }
 .code-card-main { display:flex; gap:12px; align-items:center; }
 .code-card-toggle { flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)); gap:12px; align-items:center; padding:8px 0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
@@ -15,7 +15,7 @@
 .code-status.is-active { background:var(--dcr-green-light); color:var(--dcr-green-dark); }
 .code-status.is-closed { background:var(--batch-cancelled-bg); color:var(--batch-cancelled-text); }
 .code-status.is-used-up { background:var(--batch-review-bg); color:var(--batch-review-text); }
-.code-status.is-expired { background:var(--dcr-red-light); color:var(--dcr-red-dark); }
+.code-status.is-expired { background:var(--dcr-red-light); color:var(--ui-accent-strong); }
 .code-card-actions { display:flex; align-items:center; gap:12px; padding:8px; }
 .code-close { flex:none; border:0; border-radius:50%; width:48px; height:48px; background:var(--dcr-red); color:var(--dcr-white); font-size:24px; cursor:pointer; }
 .code-close:hover { background:var(--dcr-red-dark); }

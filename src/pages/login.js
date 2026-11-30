@@ -1,3 +1,4 @@
+import {isDarkTheme} from '../utils/theme.js';
 import {nextRoute} from '../utils/routes.js';
 import {getGoogleConfig, signInWithGoogle} from '../auth.js';
 import {hasImportDecision, loadLegacyCards} from '../store/db.js';
@@ -35,6 +36,8 @@ function loadGoogleScript() {
   });
 }
 
+let updateGoogleButton;
+
 export async function initializeLogin() {
   const status = document.getElementById('login-status');
   try {
@@ -48,8 +51,15 @@ export async function initializeLogin() {
     await loadGoogleScript();
     window.google.accounts.id.initialize({client_id: config.clientId, nonce: config.nonce, callback: window.__googleCredential});
     const host = document.getElementById('google-signin');
-    host.replaceChildren();
-    window.google.accounts.id.renderButton(host, {theme: 'outline', size: 'large', shape: 'rectangular', width: Math.min(400, host.clientWidth), text: 'continue_with', logo_alignment: 'left'});
+    const renderButton = () => {
+      if (!host.isConnected) return;
+      host.replaceChildren();
+      window.google.accounts.id.renderButton(host, {theme: isDarkTheme() ? 'outline_dark' : 'outline', size: 'large', shape: 'rectangular', width: Math.min(400, host.clientWidth), text: 'continue_with', logo_alignment: 'left'});
+    };
+    window.removeEventListener('dcr-theme-change', updateGoogleButton);
+    updateGoogleButton = renderButton;
+    window.addEventListener('dcr-theme-change', updateGoogleButton);
+    renderButton();
     status.textContent = '';
   } catch (error) {
     document.getElementById('google-signin')?.replaceChildren();

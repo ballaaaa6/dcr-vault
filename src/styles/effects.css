@@ -1,2 +1,2 @@
-.btn{will-change:transform}.card img{transition:transform .3s}.card:hover img{transform:scale(1.03)}.skeleton{display:block;background:linear-gradient(90deg,var(--dcr-red-light),var(--dcr-white),var(--dcr-red-light));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+.btn{will-change:transform}.card img{transition:transform .3s}.card:hover img{transform:scale(1.03)}.skeleton{display:block;background:linear-gradient(90deg,var(--dcr-red-light),var(--ui-surface),var(--dcr-red-light));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}}

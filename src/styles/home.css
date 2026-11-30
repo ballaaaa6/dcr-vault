@@ -4,11 +4,11 @@
   #app:has(.home-page) .site-footer{padding-top:8px;padding-bottom:10px}
 }
 .home-page{display:flex;flex:1;padding:22px 0 18px}
-.home-hero{position:relative;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:32px;width:min(1320px,calc(100% - 48px));min-height:0;margin:0 auto;overflow:hidden;border:1px solid var(--dcr-border);border-radius:34px;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.88) 34%,rgba(255,255,255,.3) 53%,transparent 69%),url(/assets/home/crimson-peak-hero.png) center / cover no-repeat;box-shadow:var(--shadow)}
+.home-hero{position:relative;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:32px;width:min(1320px,calc(100% - 48px));min-height:0;margin:0 auto;overflow:hidden;border:1px solid var(--dcr-border);border-radius:34px;background:linear-gradient(90deg,rgb(var(--ui-art-rgb) / .98) 0%,rgb(var(--ui-art-rgb) / .88) 34%,rgb(var(--ui-art-rgb) / .3) 53%,transparent 69%),url(/assets/home/crimson-peak-hero.png) center / cover no-repeat;box-shadow:var(--shadow)}
 .home-copy{container-type:inline-size;position:relative;z-index:2;padding:clamp(28px,4vw,68px)}
-.home-eyebrow{margin-bottom:20px;color:var(--dcr-red);font-size:var(--font-size-small);font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.home-eyebrow{margin-bottom:20px;color:var(--ui-accent);font-size:var(--font-size-small);font-weight:750;letter-spacing:.14em;text-transform:uppercase}
 .home-title{max-width:680px;margin:0;font-size:var(--font-size-hero-title);line-height:1.03;letter-spacing:-.055em}
-.home-title span{color:var(--dcr-red)}
+.home-title span{color:var(--ui-accent)}
 .home-description{max-width:540px;margin:18px 0 22px;color:var(--dcr-gray);font-size:var(--font-size-description);line-height:1.7}
 .home-search-form{width:100%}
 .search-label{display:block;margin:0 0 9px 4px;font-size:var(--font-size-body);font-weight:700}
@@ -17,13 +17,13 @@
 .home-search-form .search-bar button{padding:0 16px;font-size:var(--font-size-body)}
 .search-hint{margin:11px 4px 0;color:var(--dcr-gray);font-size:var(--font-size-description)}
 .home-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
-.home-benefit{position:relative;display:flex;min-width:0;flex-direction:column;padding:12px;border:1px solid var(--dcr-border);border-radius:12px;background:var(--dcr-white);color:var(--dcr-gray);font-size:var(--font-size-description);line-height:1.4}
+.home-benefit{position:relative;display:flex;min-width:0;flex-direction:column;padding:12px;border:1px solid var(--dcr-border);border-radius:12px;background:var(--ui-surface);color:var(--dcr-gray);font-size:var(--font-size-description);line-height:1.4}
 .home-benefit::after{position:absolute;inset:-1px;content:'';border:1px solid var(--dcr-red);border-radius:inherit;clip-path:inset(0 100% 0 0);pointer-events:none;transition:clip-path .45s ease}
 .home-benefit:hover{background:var(--dcr-red-light)}
 .home-benefit:is(:hover,:focus-visible)::after{clip-path:inset(0)}
 @media(prefers-reduced-motion:reduce){.home-benefit::after{transition:none}}
 .home-benefit img{width:38px;height:38px;object-fit:contain;margin-bottom:8px}
-.home-benefit strong{color:var(--dcr-black);font-size:var(--font-size-description)}
+.home-benefit strong{color:var(--ui-text);font-size:var(--font-size-description)}
 .home-art{position:relative;align-self:stretch;display:grid;min-height:400px;place-items:center;overflow:hidden}
 .home-glitter{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.home-glitter{display:none}}
@@ -34,7 +34,7 @@
 }
 @media(max-width:760px){
   .home-page{padding:14px 0 18px}
-  .home-hero{grid-template-columns:1fr;width:calc(100% - 28px);min-height:0;border-radius:26px;background:var(--dcr-white)}
+  .home-hero{grid-template-columns:1fr;width:calc(100% - 28px);min-height:0;border-radius:26px;background:var(--ui-surface)}
   .home-copy{padding:38px 26px 20px}
   .home-description{margin:18px 0 24px;font-size:var(--font-size-description)}
   .home-art{min-height:350px;background:url(/assets/home/crimson-peak-hero.png) right center / cover no-repeat}
