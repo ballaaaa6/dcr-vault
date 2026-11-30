@@ -20,8 +20,8 @@ async function request(path, data) {
 
 export function capacitySummary(vault) {
   const count = vault.capacity === null ? esc(vault.used) : `${esc(vault.used)} / ${esc(vault.capacity)}`;
-  const remainder = vault.capacity === null ? 'cards · Unlimited' : `cards · ${esc(vault.remaining)} available`;
-  return `<span class="account-capacity-count">${count}</span> ${remainder}`;
+  const remainder = vault.capacity === null ? 'Unlimited' : `${esc(vault.remaining)} available`;
+  return `<span class="account-capacity-count">${count} cards</span> · ${remainder}`;
 }
 
 export function updateCapacity(vault) {

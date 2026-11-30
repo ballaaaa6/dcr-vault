@@ -1,3 +1,7 @@
+## 2026-11-30 - Increase account capacity prominence
+
+- Enlarge the account capacity line and include the cards label in its red count.
+
 ## 2026-11-30 - Compact code cards
 
 - Collapse code cards by default and show redemption history directly when opened.

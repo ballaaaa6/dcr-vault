@@ -36,4 +36,5 @@
 
 .profile-identity .inline-edit-display{font-size:var(--font-size-username)}
 
+.account-popover small[data-vault-capacity]{font-size:var(--font-size-description)}
 .account-capacity-count{color:var(--dcr-red);font-weight:700}
