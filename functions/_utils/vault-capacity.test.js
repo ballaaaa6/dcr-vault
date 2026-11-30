@@ -69,7 +69,7 @@ test('one card uses one slot, a full vault rejects inserts and deletion returns 
   add.run('extra', '00000101');
 });
 
-test('codes reject repeat use, enforce globally single-use unlimited and preserve disabled grants', async t => {
+test('codes reject repeat use, support independent unlimited options and preserve disabled grants', async t => {
   const {sql, DB, action} = await setup(t);
   const create = {action:'create',label:'Reward',bonus:50,maxUses:2,expiresAt:null};
   assert.equal((await action('a', create)).status, 403);
@@ -80,10 +80,15 @@ test('codes reject repeat use, enforce globally single-use unlimited and preserv
   await action('owner', {action:'disable',id});
   assert.equal((await action('b', {action:'redeem',code})).status, 409);
   assert.equal((await vaultCapacity(DB, 'a')).capacity, 150);
-  assert.equal((await action('owner', {...create,bonus:null})).status, 400);
+  assert.equal((await action('owner', {...create,bonus:null,maxUses:0})).status, 400);
   const unlimited = await (await action('owner', {...create,bonus:null,maxUses:1})).json();
   const attempts = await Promise.all(['a','b'].map(id => action(id, {action:'redeem',code:unlimited.code})));
   assert.deepEqual(attempts.map(response => response.status).sort(), [200,409]);
+  const both = await (await action('owner', {...create,bonus:null,maxUses:null})).json();
+  assert.equal((await action('a', {action:'redeem',code:both.code})).status, 200);
+  assert.equal((await action('b', {action:'redeem',code:both.code})).status, 200);
+  assert.equal((await action('a', {action:'redeem',code:both.code})).status, 409);
+  assert.equal((await vaultCapacity(DB, 'b')).capacity, null);
 });
 
 test('the latest invite credits both sides once when the Google account is first created', async t => {

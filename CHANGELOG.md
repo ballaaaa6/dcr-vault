@@ -1,3 +1,8 @@
+## 2026-11-30 - Code creation controls
+
+- Use shared rounded inputs and editable quantity choices for code creation, with independent unlimited cards and uses.
+- Remove expiration from new codes while retaining existing code expiry.
+
 ## 2026-11-30 - Vault capacity
 
 - Count saved cards against a 100-card starting capacity. Batch upload accepts up to the available slots.

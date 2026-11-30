@@ -16,7 +16,7 @@ async function authorized(request, env, admin = false) {
 export async function onRequestGet({request, env}) {
   const session = await authorized(request, env, true);
   if (session.response) return session.response;
-  const {results} = await env.DB.prepare(`SELECT c.id, c.label, c.bonus, c.max_uses AS maxUses, c.disabled, c.expires_at AS expiresAt,
+  const {results} = await env.DB.prepare(`SELECT c.id, c.label, CASE WHEN c.unlimited_cards = 1 THEN NULL ELSE c.bonus END AS bonus, CASE WHEN c.unlimited_uses = 1 THEN NULL ELSE c.max_uses END AS maxUses, c.disabled, c.expires_at AS expiresAt,
     (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) AS used FROM vault_codes c ORDER BY c.created_at DESC`).all();
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({codes: results});
@@ -29,12 +29,12 @@ async function createCode(db, body) {
   const {bonus, maxUses, expiresAt} = body;
   const label = typeof body.label === 'string' ? body.label.trim() : '';
   if (!label || label.length > 100 || !(bonus === null || Number.isSafeInteger(bonus) && bonus > 0 && bonus <= 1000000) ||
-    !Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 1000000 || (bonus === null && maxUses !== 1) ||
+    !(maxUses === null || Number.isSafeInteger(maxUses) && maxUses > 0 && maxUses <= 1000000) ||
     !(expiresAt === null || Number.isSafeInteger(expiresAt) && expiresAt > now())) return error('Check the code settings.');
   const id = crypto.randomUUID();
   const code = 'DCR-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-  await db.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at) VALUES (?,?,?,?,?,?,?)')
-    .bind(id, await tokenHash(code), label, bonus, maxUses, expiresAt, now()).run();
+  await db.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at,unlimited_cards,unlimited_uses) VALUES (?,?,?,?,?,?,?,?,?)')
+    .bind(id, await tokenHash(code), label, bonus ?? 1, maxUses ?? 1, expiresAt, now(), Number(bonus === null), Number(maxUses === null)).run();
   return json({code}, 201);
 }
 
@@ -43,10 +43,10 @@ async function redeem(db, userId, body) {
   if (!/^DCR-[A-F0-9]{20}$/.test(code)) return error('This code is unavailable.');
   const digest = await tokenHash(code);
   const lookup = `FROM vault_codes c WHERE digest = ? AND ${live}
-    AND (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) < c.max_uses
+    AND (c.unlimited_uses = 1 OR (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) < c.max_uses)
     AND NOT EXISTS (SELECT 1 FROM vault_code_uses WHERE code_id = c.id AND user_id = ?)`;
   if (body.action === 'preview') {
-    const row = await db.prepare(`SELECT bonus ${lookup}`).bind(digest, now(), userId).first();
+    const row = await db.prepare(`SELECT CASE WHEN c.unlimited_cards = 1 THEN NULL ELSE c.bonus END AS bonus ${lookup}`).bind(digest, now(), userId).first();
     return row ? json(row) : error('This code is unavailable or already redeemed.', 409);
   }
   const result = await db.prepare(`INSERT INTO vault_code_uses(code_id,user_id,used_at) SELECT c.id,?,? ${lookup}`)

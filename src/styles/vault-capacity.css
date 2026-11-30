@@ -2,7 +2,7 @@
 .vault-capacity-dialog { width: min(560px, calc(100vw - 60px)); }
 .vault-capacity-body { max-height: min(65vh, 600px); overflow: auto; padding: 8px var(--button-effect-space, 8px); }
 .vault-capacity-body form { display: grid; gap: 8px; }
-.vault-capacity-body input:not([type=checkbox]) { width: 100%; }
+.vault-capacity-body .rounded-input input { width: 100%; }
 .vault-capacity-body details { margin-block: 10px; overflow-wrap: anywhere; }
 .vault-capacity-body summary { cursor: pointer; }
 .vault-capacity-status:not([hidden]) { margin: 8px 0 0; }
@@ -16,3 +16,7 @@
 .two-choice-dialog.vault-capacity-dialog[data-kind=redeem] { width: min(400px, calc(100% - 48px)); }
 .vault-invite-link textarea { flex: 1; min-width: 0; field-sizing: content; resize: none; overflow: hidden; overflow-wrap: anywhere; border: 0; outline: 0; padding: 14px 20px; background: transparent; color: var(--dcr-black); font: var(--font-size-body)/1.5 Arial, sans-serif; }
 .vault-invite-link { align-items: stretch; border-radius: 30px; }
+
+.vault-capacity-body [data-code-select] .catalog-select__control { min-height: 44px; border-radius: 999px; }
+.vault-capacity-body [data-code-select] .catalog-select__indicator-separator { display: none; }
+.vault-capacity-body [data-code-select] .catalog-select__menu { z-index: 30; }

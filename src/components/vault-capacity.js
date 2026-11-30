@@ -1,6 +1,8 @@
 import '../styles/vault-capacity.css';
 import {escapeHTML as esc} from '../utils/format.js';
-import {datePicker, initializeDatePicker} from './date-picker.js';
+import {createElement} from 'react';
+import {createRoot} from 'react-dom/client';
+import {catalogSelect} from './catalog-select.js';
 import {showToast} from './toast.js';
 
 export async function getVaultCapacity() {
@@ -42,7 +44,7 @@ function makeDialog() {
     <h2 id="vault-capacity-title"></h2><div class="vault-capacity-body button-safe-scroll"></div>
     <p class="vault-capacity-status" role="status" hidden></p>`;
   dialog.querySelector('.dialog-close').onclick = () => dialog.close();
-  dialog.onclose = () => dialog.remove();
+  dialog.onclose = () => { dialog.querySelectorAll('[data-code-select]').forEach(node => node._root?.unmount()); dialog.remove(); };
   return dialog;
 }
 
@@ -125,33 +127,43 @@ function showRedeem(body, message) {
   };
 }
 
+function mountCodeSelect(form, field, label, values) {
+  const mount = form.querySelector(`[data-code-select="${field}"]`);
+  mount._root = createRoot(mount);
+  mount._root.render(createElement(catalogSelect, {field, label, idPrefix:'vault-code', maxLength:9,
+    initialValue:values[0], placeholder:'Select or enter a number',
+    optionsFor:async (_field, query) => values.filter(value => value.toLowerCase().includes(query.toLowerCase())),
+    onEdit:() => {}, onBlur:() => {}}));
+}
+
+function codeNumber(value) {
+  if (value.trim().toLowerCase() === 'unlimited') return null;
+  if (!/^[0-9]+$/.test(value.trim())) throw new Error('Enter a number or select Unlimited.');
+  const number = Number(value);
+  if (!Number.isSafeInteger(number) || number < 1 || number > 1000000) throw new Error('Enter a number between 1 and 1,000,000.');
+  return number;
+}
+
 async function showCodes(body, message) {
-  body.innerHTML = `<form><label for="vault-code-label">Name</label><input id="vault-code-label" name="label" maxlength="100" required>
-    <label><input type="checkbox" name="unlimited"> Unlimited cards (one redemption)</label>
-    <label for="vault-code-bonus">Extra cards</label><input id="vault-code-bonus" type="number" name="bonus" value="50" min="1" max="1000000" required>
-    <label for="vault-code-uses">Maximum uses</label><input id="vault-code-uses" type="number" name="maxUses" value="1" min="1" max="1000000" required>
-    ${datePicker('', {name:'expires', label:'Expiration date (optional)', id:'vault-code-expiration', allowFuture:true})}
+  body.innerHTML = `<form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
+    <label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div>
+    <label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div>
     <button class="btn btn-primary" data-create-code>Create code</button></form>
     <div data-created-code></div><h3>Created codes</h3><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
   const form = body.querySelector('form'), list = body.querySelector('[data-code-list]');
-  initializeDatePicker(form.querySelector('[data-date-picker]').parentElement);
-  form.unlimited.onchange = () => {
-    form.bonus.disabled = form.unlimited.checked;
-    form.maxUses.disabled = form.unlimited.checked;
-  };
+  mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
+  mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
   form.onsubmit = async event => {
     event.preventDefault();
     const button = form.querySelector('[data-create-code]');
     button.disabled = true;
     try {
-      const unlimited = form.unlimited.checked;
-      const expiry = form.elements.expires.value;
-      const expiresAt = expiry ? Math.floor(new Date(expiry + 'T23:59:59').getTime() / 1000) : null;
       const result = await request(codesApi, {action:'create', label:form.elements.namedItem('label').value,
-        bonus:unlimited ? null : Number(form.bonus.value), maxUses:unlimited ? 1 : Number(form.maxUses.value), expiresAt});
+        bonus:codeNumber(form.querySelector('#vault-code-bonus').value), maxUses:codeNumber(form.querySelector('#vault-code-maxUses').value), expiresAt:null});
       const output = body.querySelector('[data-created-code]');
-      output.innerHTML = `<label for="created-vault-code">Copy this code now</label><input readonly id="created-vault-code" value="${esc(result.code)}"><button type="button" class="btn btn-ghost">Copy code</button>`;
+      output.innerHTML = `<label for="created-vault-code">Copy this code now</label><div class="rounded-input"><input readonly id="created-vault-code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
       output.querySelector('button').onclick = () => copy(result.code);
+      message('');
       await listCodes(list, message);
     } catch (cause) {message(cause.message);}
     finally {button.disabled = false;}
@@ -162,13 +174,13 @@ async function showCodes(body, message) {
 function codeStatus(code) {
   if (code.disabled) return 'Closed';
   if (code.expiresAt && code.expiresAt * 1000 <= Date.now()) return 'Expired';
-  return code.used >= code.maxUses ? 'Used up' : 'Active';
+  return code.maxUses !== null && code.used >= code.maxUses ? 'Used up' : 'Active';
 }
 
 async function listCodes(list, message) {
   const {codes} = await request(codesApi);
   list.innerHTML = codes.map(code => `<details data-code-id="${esc(code.id)}"><summary>${esc(code.label)} · ${benefit(code.bonus)} ·
-    ${code.used} / ${code.maxUses} · ${codeStatus(code)}${code.expiresAt ? ' · Expires ' + date(code.expiresAt) : ''}</summary><p data-code-history></p>
+    ${code.used} / ${code.maxUses === null ? 'Unlimited' : code.maxUses} · ${codeStatus(code)}${code.expiresAt ? ' · Expires ' + date(code.expiresAt) : ''}</summary><p data-code-history></p>
     ${codeStatus(code) === 'Active' ? '<button type="button" class="btn btn-ghost">Close code</button>' : ''}</details>`).join('') || '<p>No codes created yet.</p>';
   list.querySelectorAll('details').forEach(row => {
     row.ontoggle = async () => {

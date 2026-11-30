@@ -50,3 +50,5 @@
 30. Use the shared progressBar and updateProgressBar from src/components/progress-bar.js for determinate progress bars; supply an accessible label and update the value and maximum as work advances.
 
 31. Register new red circular icon-only action controls in the shared selector in src/components/action-tooltips.js and give each an accessible aria-label describing its action. Reuse an existing registered class where appropriate.
+
+32. For new general text inputs, use the shared rounded-input class in src/styles/buttons.css; reuse the existing search-bar for search fields and the shared catalog select for editable choices.
