@@ -1,3 +1,8 @@
+## 2026-11-30 - Code dialog layout
+
+- Show all quantity choices when opened and arrange both fields in one row.
+- Separate the scrollable code list from the create button and refine its empty state.
+
 ## 2026-11-30 - Code creation controls
 
 - Use shared rounded inputs and editable quantity choices for code creation, with independent unlimited cards and uses.

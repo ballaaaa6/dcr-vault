@@ -27,3 +27,14 @@
 .vault-invite-intro { text-wrap: balance; }
 .vault-invite-intro strong { color: var(--dcr-red); }
 .vault-capacity-body .vault-invite-history { color: var(--dcr-gray); font-size: var(--font-size-description); }
+
+.vault-code-quantities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vault-code-quantities > div { min-width: 0; }
+.vault-code-quantities label { display: block; margin-bottom: 8px; }
+.vault-capacity-body [data-created-code]:not(:empty) { margin-top: var(--button-effect-space); }
+.vault-capacity-body [data-code-list] { margin-top: var(--button-effect-space); }
+.vault-capacity-body [data-code-list].has-codes { border-top: 1px solid var(--dcr-border); max-height: 193px; overflow-y: auto; overscroll-behavior: contain; }
+.vault-capacity-body [data-code-list] details { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--dcr-border); }
+.vault-capacity-body [data-code-list] summary { min-height: 23px; line-height: 23px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vault-capacity-body [data-code-list] details[open] { padding-bottom: var(--button-effect-space); }
+.vault-code-empty { margin: 0; color: var(--dcr-gray); font-size: var(--font-size-description); }

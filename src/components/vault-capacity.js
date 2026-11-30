@@ -131,7 +131,7 @@ function mountCodeSelect(form, field, label, values) {
   const mount = form.querySelector(`[data-code-select="${field}"]`);
   mount._root = createRoot(mount);
   mount._root.render(createElement(catalogSelect, {field, label, idPrefix:'vault-code', maxLength:9,
-    initialValue:values[0], placeholder:'Select or enter a number',
+    initialValue:values[0], showAllOnFocus:true, placeholder:'Select or enter a number',
     optionsFor:async (_field, query) => values.filter(value => value.toLowerCase().includes(query.toLowerCase())),
     onEdit:() => {}, onBlur:() => {}}));
 }
@@ -146,10 +146,10 @@ function codeNumber(value) {
 
 async function showCodes(body, message) {
   body.innerHTML = `<form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
-    <label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div>
-    <label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div>
+    <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div>
+    <div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
     <button class="btn btn-primary" data-create-code>Create code</button></form>
-    <div data-created-code></div><h3>Created codes</h3><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
+    <div data-created-code></div><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
   const form = body.querySelector('form'), list = body.querySelector('[data-code-list]');
   mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
   mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
@@ -179,9 +179,10 @@ function codeStatus(code) {
 
 async function listCodes(list, message) {
   const {codes} = await request(codesApi);
+  list.classList.toggle('has-codes', codes.length > 0);
   list.innerHTML = codes.map(code => `<details data-code-id="${esc(code.id)}"><summary>${esc(code.label)} · ${benefit(code.bonus)} ·
     ${code.used} / ${code.maxUses === null ? 'Unlimited' : code.maxUses} · ${codeStatus(code)}${code.expiresAt ? ' · Expires ' + date(code.expiresAt) : ''}</summary><p data-code-history></p>
-    ${codeStatus(code) === 'Active' ? '<button type="button" class="btn btn-ghost">Close code</button>' : ''}</details>`).join('') || '<p>No codes created yet.</p>';
+    ${codeStatus(code) === 'Active' ? '<button type="button" class="btn btn-ghost">Close code</button>' : ''}</details>`).join('') || '<p class="vault-code-empty">No codes created yet.</p>';
   list.querySelectorAll('details').forEach(row => {
     row.ontoggle = async () => {
       if (!row.open) return;
