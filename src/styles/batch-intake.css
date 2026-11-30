@@ -16,7 +16,7 @@
 .batch-upload-label{display:flex;flex:1;flex-direction:column;gap:4px;cursor:pointer}.batch-upload-label strong{font-size:var(--font-size-section-title)}.batch-upload-label span{color:var(--dcr-text-secondary);font-size:var(--font-size-description)}
 .batch-intake-page .batch-add-bar.is-empty{min-height:240px;justify-content:center;text-align:center}.batch-add-bar.is-empty .batch-upload-label{justify-content:center;align-self:stretch}.batch-upload-steps{display:flex;justify-content:center;gap:48px;margin:24px 0;padding-left:24px;color:var(--dcr-text-secondary)}.batch-upload-steps[hidden]{display:none}.batch-card.is-saved{background:var(--dcr-border)}
 @media(max-width:760px){.batch-upload-steps{flex-direction:column;gap:8px}.batch-intake-page .batch-add-bar.is-empty{min-height:200px}}
-.batch-upload-icon{display:none}.batch-add-bar.is-empty .batch-upload-icon{display:block;margin-bottom:8px}.batch-upload-icon .upload-icon{width:36px;height:36px}
+.batch-upload-icon{display:none}.batch-add-bar.is-empty .batch-upload-icon{display:block;line-height:0}.batch-upload-icon .upload-icon{width:36px;height:36px;margin:0}
 .batch-upload-steps li{max-width:250px}.batch-upload-steps strong,.batch-upload-steps span{display:block}.batch-upload-steps strong{color:var(--dcr-text)}.batch-upload-steps span{margin-top:4px;font-size:var(--font-size-description)}
 .batch-upload-label .batch-upload-format{font-size:var(--font-size-small)}.batch-upload-label:has(+ input:disabled){cursor:default}
 

@@ -1,3 +1,7 @@
+## 2026-11-30 - Share photo upload icon
+
+- Replace image upload placeholders with the shared blue picture icon and bring the batch upload icon closer to its heading.
+
 ## 2026-11-30 - Refine vault codes
 
 - Compact code cards, improve copy feedback and use the app confirmation dialog.
