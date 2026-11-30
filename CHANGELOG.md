@@ -1,3 +1,7 @@
+## 2026-11-30 - Tighten vault capacity spacing
+
+- Reduce the gap above the invitation row to make the capacity card more compact.
+
 ## 2026-11-30 - Compact code search
 
 - Reduce the Manage Codes search field width to fit its placeholder.

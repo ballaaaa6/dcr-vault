@@ -1,4 +1,4 @@
-.vault-capacity-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.vault-capacity-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 0; }
 .vault-capacity-invite p { margin: 0; }
 .vault-capacity-invite strong { color: var(--dcr-red); font-size: var(--font-size-section-title); }
 .vault-capacity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
