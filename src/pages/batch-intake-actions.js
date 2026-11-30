@@ -55,7 +55,7 @@ export async function saveBatchCards(state, ids, onChange = () => {}) {
 }
 
 export async function removeBatchCards(state, ids) {
-  if (!ids.length || !await confirmBatch('Remove cards?', `Remove ${ids.length} draft card${ids.length === 1 ? '' : 's'}? Saved cards stay in your vault.`, 'Remove')) return false;
+  if (!ids.length || !await confirmBatch('Remove cards?', `Remove ${ids.length} draft${ids.length === 1 ? '' : 's'}? Saved cards stay.`, 'Remove')) return false;
   for (const id of ids) await state.remove(id);
   return true;
 }

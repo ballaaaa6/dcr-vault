@@ -1,3 +1,7 @@
+## 2026-11-30 - Shorten removal confirmation
+
+- Make the batch removal message more concise.
+
 ## 2026-11-30 - Clarify quick card controls
 
 - Shorten the condition placeholder and show the Cert number beside the card name.
