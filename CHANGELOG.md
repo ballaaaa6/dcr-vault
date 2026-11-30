@@ -1,3 +1,7 @@
+## 2026-11-30 - Arrange code filters and search
+
+- Place filters before the full-width, compact search field on Manage Codes.
+
 ## 2026-11-30 - Tighten vault capacity spacing
 
 - Reduce the gap above the invitation row to make the capacity card more compact.

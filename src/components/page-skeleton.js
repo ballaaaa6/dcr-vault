@@ -62,7 +62,7 @@ function usageSkeleton() {
 }
 
 function codesSkeleton() {
-  return `<main class="app-page sk-page">${heading()}${panel(`<div class="form-toolbar">${bar('sk-input')}${bar('sk-sort')}${bar('sk-sort')}</div>${usageResultsSkeleton()}`)}</main>`;
+  return `<main class="app-page sk-page">${heading()}${panel(`<div class="codes-toolbar">${bar('sk-sort')}${bar('sk-sort')}${bar('sk-input')}</div>${usageResultsSkeleton()}`)}</main>`;
 }
 
 const pageSkeletons = {
