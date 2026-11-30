@@ -17,7 +17,7 @@ export async function onRequestGet({request, env}) {
   const session = await authorized(request, env, true);
   if (session.response) return session.response;
   const {results} = await env.DB.prepare(`SELECT c.id, c.label, c.code_text AS code, CASE WHEN c.unlimited_cards = 1 THEN NULL ELSE c.bonus END AS bonus, CASE WHEN c.unlimited_uses = 1 THEN NULL ELSE c.max_uses END AS maxUses, c.disabled, c.expires_at AS expiresAt,
-    (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) AS used FROM vault_codes c ORDER BY c.created_at DESC`).all();
+    (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) AS used FROM vault_codes c WHERE c.deleted = 0 ORDER BY c.created_at DESC`).all();
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return json({codes: results});
   const history = await env.DB.prepare(`SELECT u.email, x.used_at AS usedAt FROM vault_code_uses x
@@ -71,14 +71,19 @@ async function redeem(db, userId, body) {
 export async function onRequestPost({request, env}) {
   const body = await readJson(request);
   const action = body?.action;
-  if (!['create', 'disable', 'preview', 'redeem'].includes(action)) return error('Unknown code action.');
-  const session = await authorized(request, env, ['create', 'disable'].includes(action));
+  if (!['create', 'disable', 'delete', 'preview', 'redeem'].includes(action)) return error('Unknown code action.');
+  const session = await authorized(request, env, ['create', 'disable', 'delete'].includes(action));
   if (session.response) return session.response;
   if (action === 'create') return createCode(env.DB, body);
   if (action === 'disable') {
     if (typeof body.id !== 'string') return error('Invalid code ID.');
     await env.DB.prepare('UPDATE vault_codes SET disabled = 1 WHERE id = ?').bind(body.id).run();
     return json({ok: true});
+  }
+  if (action === 'delete') {
+    if (typeof body.id !== 'string') return error('Invalid code ID.');
+    const result = await env.DB.prepare('UPDATE vault_codes SET deleted = 1 WHERE id = ? AND disabled = 1 AND deleted = 0').bind(body.id).run();
+    return result.meta?.changes ? json({ok: true}) : error('Closed code not found.', 404);
   }
   return redeem(env.DB, session.user.id, body);
 }

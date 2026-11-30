@@ -1,4 +1,5 @@
 import '../styles/manage-codes.css';
+import '../styles/collections.css';
 import {dropdown} from '../components/dropdown.js';
 import {mountCodeSelect, codeNumber} from '../components/vault-capacity.js';
 import {initializeVaultCodeName} from '../components/vault-code-name.js';
@@ -21,7 +22,6 @@ export function manageCodes() {
     <section class="surface-card codes-create" hidden><h2>Create code</h2><form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
     <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div><div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
     <div class="codes-actions"><button class="btn btn-ghost" type="button" data-cancel-create>Cancel</button><button class="btn btn-primary">Create code</button></div></form></section>
-    <section class="surface-card codes-result" hidden aria-live="polite"></section>
     <section class="surface-card"><div class="codes-toolbar">${dropdown({id:'codes-status',label:'Status',options:[['all','All statuses'],['Active','Active'],['Used up','Used up'],['Closed','Closed'],['Expired','Expired']],value:'all'})}${dropdown({id:'codes-sort',label:'Sort',options:[['new','Newest first'],['old','Oldest first'],['name','Name']],value:'new'})}<div class="search-bar"><input type="search" data-search aria-label="Search code names" placeholder="Search code names"></div></div><div data-codes-list role="region" aria-label="Created codes" aria-live="polite">${usageResultsSkeleton()}</div></section><dialog class="two-choice-dialog" data-close-dialog aria-labelledby="close-code-title" aria-describedby="close-code-description"><button class="dialog-close" type="button" data-dialog-cancel aria-label="Close">×</button><h2 id="close-code-title">Close code?</h2><p id="close-code-description" class="two-choice-description">This code can no longer be redeemed.</p><div class="two-choice-actions"><button class="btn btn-ghost" type="button" data-dialog-cancel autofocus>Cancel</button><button class="btn btn-primary" type="button" data-dialog-confirm>Close code</button></div></dialog></main>`;
 }
 
@@ -52,13 +52,10 @@ async function createCode(event, page, form, load) {
   button.disabled = true;
   try {
     const result = await request(api, {action:'create', label:form.elements.label.value, bonus:codeNumber(form.querySelector('#vault-code-bonus').value), maxUses:codeNumber(form.querySelector('#vault-code-maxUses').value), expiresAt:null});
-    const output = page.querySelector('.codes-result');
-    output.hidden = false;
-    output.innerHTML = `<h2>Code created</h2><p>Copy this code now or from its card later.</p><div class="rounded-input"><input readonly aria-label="Created code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
-    output.querySelector('button').onclick = async () => {try {await navigator.clipboard.writeText(result.code); showToast('Copied.', 'success');} catch {showToast('Select the code to copy it.', 'warning');}};
     page.querySelector('.codes-create').hidden = true;
+    try {await navigator.clipboard.writeText(result.code); showToast('Code created and copied.', 'success');}
+    catch {showToast('Code created. Use Copy code in the list to copy it.', 'warning');}
     await load();
-    output.scrollIntoView({block:'nearest'});
   } catch (error) {showToast(error.message, 'error');}
   finally {button.disabled = false;}
 }
@@ -75,7 +72,7 @@ function renderCodes(list, codes, page, load) {
 
 function codeCard(code) {
   const state = status(code), stateClass = state.toLowerCase().replace(' ', '-');
-  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
+  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : state === 'Closed' ? '<button class="collections-delete code-delete" type="button" data-delete aria-label="Delete code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg></button>' : '<span class="code-action-placeholder"></span>'}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
 }
 
 function bindRow(row, load, codes) {
@@ -94,6 +91,12 @@ function bindRow(row, load, codes) {
     if (!code) return showToast('This older code cannot be recovered.', 'warning');
     try {await navigator.clipboard.writeText(code); showToast('Code copied.', 'success');}
     catch {showToast('Could not copy the code.', 'error');}
+  };
+  const deleteButton = row.querySelector('[data-delete]');
+  if (deleteButton) deleteButton.onclick = async () => {
+    deleteButton.disabled = true;
+    try {await request(api, {action:'delete', id:row.dataset.codeId}); await load();}
+    catch (error) {deleteButton.disabled = false; showToast(error.message, 'error');}
   };
   const button = row.querySelector('[data-close]');
   if (button) button.onclick = async () => {

@@ -3,7 +3,6 @@
 .codes-create form { display:grid; gap:12px; }
 .codes-create label { display:block; margin-bottom:8px; }
 .codes-actions { display:flex; justify-content:flex-end; gap:12px; padding:var(--button-effect-space); }
-.codes-result .rounded-input { margin-bottom:12px; }
 .codes-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px; }
 .codes-toolbar .search-bar { flex:1 1 200px; }
 .code-row { border:1px solid var(--dcr-border); border-radius:var(--radius); padding:0 16px; margin-bottom:12px; background:var(--dcr-white); }
@@ -22,3 +21,6 @@
 .code-empty { margin:0; }
 .code-details ul { padding-left:20px; }
 @media (max-width:700px) { .codes-heading { align-items:flex-start; flex-direction:column; } .code-card-main { align-items:flex-start; flex-direction:column; gap:0; } .code-card-toggle { width:100%; grid-template-columns:1fr 1fr; } .code-card-toggle strong { grid-column:1 / -1; } }
+
+.code-card-actions .code-delete { position:static; flex:none; width:36px; height:36px; }
+.code-action-placeholder { width:36px; flex:none; }

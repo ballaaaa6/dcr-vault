@@ -1,3 +1,8 @@
+## 2026-11-30 - Streamline vault code management
+
+- Copy newly created codes automatically and return to the list.
+- Align code actions and allow closed codes to be removed while preserving redeemed capacity.
+
 ## 2026-11-30 - Share photo upload icon
 
 - Replace image upload placeholders with the shared blue picture icon and bring the batch upload icon closer to its heading.
