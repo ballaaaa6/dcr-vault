@@ -61,6 +61,7 @@ async function openDialog(kind, trigger) {
   const status = dialog.querySelector('[role="status"]');
   const message = text => {status.textContent = text; status.hidden = !text;};
   dialog.querySelector('h2').textContent = titles[kind];
+  dialog.dataset.kind = kind;
   dialog.addEventListener('close', () => {
     if (trigger.getClientRects().length) trigger.focus();
     else document.querySelector('.account-trigger')?.focus();
@@ -78,8 +79,11 @@ async function showInvites(body) {
   body.textContent = 'Loading your invitation link…';
   const {path, history} = await request('/api/vault-invites', {});
   const url = new URL(path, location.origin).href;
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = '16px Arial';
+  body.closest('dialog').style.setProperty('--invite-width', `${Math.ceil(measure.measureText(url).width + 226)}px`);
   body.innerHTML = `<p>When a friend joins through your link, you each get room for 50 more cards.</p>
-    <label for="vault-invite-link">Your invitation link</label><div class="search-bar vault-invite-link"><input id="vault-invite-link" readonly value="${esc(url)}">
+    <label for="vault-invite-link">Your invitation link</label><div class="search-bar vault-invite-link"><textarea id="vault-invite-link" readonly rows="1" spellcheck="false">${esc(url)}</textarea>
     <button type="button">Copy link</button></div>
     <p>${history.length} joined · +${50 * history.length} cards</p>
     ${history.length ? `<ul>${history.map(row => `<li>${esc(row.name)} · ${date(row.createdAt)}</li>`).join('')}</ul>` : '<p>Your successful invitations will appear here.</p>'}`;
@@ -95,7 +99,7 @@ const date = value => new Date(value * 1000).toLocaleDateString();
 
 function showRedeem(body, message) {
   body.innerHTML = `<form><label for="vault-redeem-code">Code</label>
-    <div class="search-bar"><input id="vault-redeem-code" name="code" required maxlength="24" autocomplete="off"></div>
+    <div class="search-bar vault-redeem-input"><input id="vault-redeem-code" name="code" required maxlength="24" autocomplete="off"></div>
     <button class="btn btn-primary">Check code</button></form>`;
   const form = body.querySelector('form'), button = form.querySelector('button');
   let preview = '';

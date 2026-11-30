@@ -11,3 +11,8 @@
 
 .vault-capacity-body .vault-invite-link { background: var(--dcr-border); }
 .vault-capacity-body .search-bar input { width: auto; }
+
+.two-choice-dialog.vault-capacity-dialog[data-kind=invite] { width: min(var(--invite-width, 560px), calc(100% - 48px)); }
+.two-choice-dialog.vault-capacity-dialog[data-kind=redeem] { width: min(400px, calc(100% - 48px)); }
+.vault-invite-link textarea { flex: 1; min-width: 0; field-sizing: content; resize: none; overflow: hidden; overflow-wrap: anywhere; border: 0; outline: 0; padding: 14px 20px; background: transparent; color: var(--dcr-black); font: var(--font-size-body)/1.5 Arial, sans-serif; }
+.vault-invite-link { align-items: stretch; border-radius: 30px; }

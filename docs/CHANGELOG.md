@@ -1,3 +1,7 @@
+## Invitation and code field sizing - 2026-11-30
+
+- Size invitation and redemption dialogs to their contents, and wrap invitation links on narrow screens.
+
 ## Profile capacity and dialogs - 2026-11-30
 
 - Extend the continuous profile scene across Vault capacity and match invitation and redeem fields to the shared search style.
