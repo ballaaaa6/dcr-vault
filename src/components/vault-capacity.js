@@ -4,6 +4,7 @@ import {createElement} from 'react';
 import {createRoot} from 'react-dom/client';
 import {catalogSelect} from './catalog-select.js';
 import {showToast} from './toast.js';
+import {initializeVaultCodeName} from './vault-code-name.js';
 
 export async function getVaultCapacity() {
   return request('/api/vault-capacity');
@@ -131,7 +132,7 @@ function mountCodeSelect(form, field, label, values) {
   const mount = form.querySelector(`[data-code-select="${field}"]`);
   mount._root = createRoot(mount);
   mount._root.render(createElement(catalogSelect, {field, label, idPrefix:'vault-code', maxLength:9,
-    initialValue:values[0], showAllOnFocus:true, placeholder:'Select or enter a number',
+    initialValue:values[0], showAllOnFocus:true, menuPlacement:'bottom', placeholder:'Select or enter a number',
     optionsFor:async (_field, query) => values.filter(value => value.toLowerCase().includes(query.toLowerCase())),
     onEdit:() => {}, onBlur:() => {}}));
 }
@@ -151,6 +152,7 @@ async function showCodes(body, message) {
     <button class="btn btn-primary" data-create-code>Create code</button></form>
     <div data-created-code></div><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
   const form = body.querySelector('form'), list = body.querySelector('[data-code-list]');
+  initializeVaultCodeName(form);
   mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
   mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
   form.onsubmit = async event => {

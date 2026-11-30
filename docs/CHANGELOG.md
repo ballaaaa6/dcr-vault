@@ -1,3 +1,7 @@
+## Create code dialog - 2026-11-30
+
+- Keep quantity controls stable, expand dropdowns in the dialog flow, and suggest an editable code name from the quantities and date.
+
 ## Invitation history spacing - 2026-11-30
 
 - Group and soften invitation history while removing excess space at the bottom of the dialog.

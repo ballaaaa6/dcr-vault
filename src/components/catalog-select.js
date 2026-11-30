@@ -46,7 +46,7 @@ function useExternalValues(field, proxy, current, setSelected, setInput, setOpen
   }, []);
 }
 
-export function catalogSelect({field, label, placeholder, maxLength, optionsFor, onEdit, onBlur, restricted = false, initialValue = '', idPrefix = 'm', showAllOnFocus = false}) {
+export function catalogSelect({field, label, placeholder, maxLength, optionsFor, onEdit, onBlur, restricted = false, initialValue = '', idPrefix = 'm', showAllOnFocus = false, menuPlacement = 'auto'}) {
   const proxy = () => document.getElementById(`${idPrefix}-${field}`);
   const [selected, setSelected] = useState(initialValue ? {value: initialValue, label: initialValue} : null);
   const [input, setInput] = useState('');
@@ -72,7 +72,7 @@ export function catalogSelect({field, label, placeholder, maxLength, optionsFor,
   };
   const select = createElement(restricted ? Select : CreatableSelect, {
     inputId: `${idPrefix}-${field}-input`, 'aria-label': label, placeholder, options, value: selected,
-    inputValue: input, menuIsOpen: open, menuPlacement: 'auto', menuShouldScrollIntoView: false, isClearable: false, classNamePrefix: 'catalog-select', components: selectComponents, classNames: selectClassNames,
+    inputValue: input, menuIsOpen: open, menuPlacement, menuShouldScrollIntoView: false, isClearable: false, classNamePrefix: 'catalog-select', components: selectComponents, classNames: selectClassNames,
     onFocus: () => { if (!restricted && selected && !showAllOnFocus) { setInput(current.current); setSelected(null); } },
     onMenuOpen: () => { window.dispatchEvent(new CustomEvent('intake-catalog-close', {detail: field})); setOpen(true); },
     onMenuClose: () => setOpen(false),

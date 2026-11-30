@@ -44,3 +44,8 @@
 .vault-capacity-body .vault-invite-history { display: grid; gap: 4px; margin-top: 14px; font-size: var(--font-size-small); }
 .vault-invite-history p, .vault-invite-history ul { margin: 0; }
 .vault-invite-history ul { padding-left: 18px; }
+
+.vault-capacity-dialog[data-kind=codes] .vault-capacity-body { max-height: calc(100dvh - 130px); }
+.vault-capacity-body [data-code-select] .catalog-select__control { height: 44px; min-height: 44px; }
+.vault-capacity-body [data-code-select] .catalog-select__value-container { min-width: 0; }
+.vault-capacity-body [data-code-select] .catalog-select__menu.dropdown-menu { position: static; width: 100%; min-width: 0; max-width: none; margin-top: 4px; }
