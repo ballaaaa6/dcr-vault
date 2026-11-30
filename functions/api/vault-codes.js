@@ -25,22 +25,35 @@ export async function onRequestGet({request, env}) {
   return json({history: history.results});
 }
 
+function generateCode() {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let suffix = '';
+  while (suffix.length < 7) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(10))) {
+      if (byte < 252 && suffix.length < 7) suffix += alphabet[byte % alphabet.length];
+    }
+  }
+  return `DCR${suffix}`;
+}
+
 async function createCode(db, body) {
   const {bonus, maxUses, expiresAt} = body;
   const label = typeof body.label === 'string' ? body.label.trim() : '';
   if (!label || label.length > 100 || !(bonus === null || Number.isSafeInteger(bonus) && bonus > 0 && bonus <= 1000000) ||
     !(maxUses === null || Number.isSafeInteger(maxUses) && maxUses > 0 && maxUses <= 1000000) ||
     !(expiresAt === null || Number.isSafeInteger(expiresAt) && expiresAt > now())) return error('Check the code settings.');
-  const id = crypto.randomUUID();
-  const code = 'DCR-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-  await db.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at,unlimited_cards,unlimited_uses,code_text) VALUES (?,?,?,?,?,?,?,?,?,?)')
-    .bind(id, await tokenHash(code), label, bonus ?? 1, maxUses ?? 1, expiresAt, now(), Number(bonus === null), Number(maxUses === null), code).run();
-  return json({id, code}, 201);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const id = crypto.randomUUID(), code = generateCode();
+    const result = await db.prepare('INSERT OR IGNORE INTO vault_codes(id,digest,label,bonus,max_uses,expires_at,created_at,unlimited_cards,unlimited_uses,code_text) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind(id, await tokenHash(code), label, bonus ?? 1, maxUses ?? 1, expiresAt, now(), Number(bonus === null), Number(maxUses === null), code).run();
+    if (result.meta?.changes) return json({id, code}, 201);
+  }
+  return error('Could not create a unique code. Try again.', 503);
 }
 
 async function redeem(db, userId, body) {
   const code = codeText(body.code);
-  if (!/^DCR-[A-F0-9]{20}$/.test(code)) return error('This code is unavailable.');
+  if (!/^(?:DCR[A-Z0-9]{7}|DCR-[A-F0-9]{20})$/.test(code)) return error('This code is unavailable.');
   const digest = await tokenHash(code);
   const lookup = `FROM vault_codes c WHERE digest = ? AND ${live}
     AND (c.unlimited_uses = 1 OR (SELECT count(*) FROM vault_code_uses WHERE code_id = c.id) < c.max_uses)

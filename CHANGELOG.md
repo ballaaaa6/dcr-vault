@@ -1,3 +1,8 @@
+## 2026-11-30 - Refine vault codes
+
+- Compact code cards, improve copy feedback and use the app confirmation dialog.
+- Generate ten-character redemption codes and remove the two unused unrecoverable legacy codes.
+
 ## 2026-11-30 - Increase account capacity prominence
 
 - Enlarge the account capacity line and include the cards label in its red count.

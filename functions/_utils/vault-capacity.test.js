@@ -74,12 +74,16 @@ test('codes reject repeat use, support independent unlimited options and preserv
   const create = {action:'create',label:'Reward',bonus:50,maxUses:2,expiresAt:null};
   assert.equal((await action('a', create)).status, 403);
   const {code} = await (await action('owner', create)).json();
+  assert.match(code, /^DCR[A-Z0-9]{7}$/);
+  const legacy = 'DCR-0123456789ABCDEF0123';
+  sql.prepare('INSERT INTO vault_codes(id,digest,label,bonus,max_uses,created_at) VALUES (?,?,?,?,?,?)').run('legacy', await tokenHash(legacy), 'Legacy', 10, 1, now);
+  assert.equal((await action('b', {action:'preview',code:legacy})).status, 200);
   const list = id => listCodes({env:{DB}, request:new Request('https://vault.test/api/vault-codes', {headers:{Cookie:`dcr_session=${id}`}})});
   assert.equal((await list('a')).status, 403);
   assert.equal((await (await list('owner')).json()).codes[0].code, code);
   assert.equal((await action('a', {action:'redeem',code})).status, 200);
   assert.equal((await action('a', {action:'redeem',code})).status, 409);
-  const {id} = sql.prepare('SELECT id FROM vault_codes').get();
+  const {id} = sql.prepare("SELECT id FROM vault_codes WHERE label = 'Reward'").get();
   await action('owner', {action:'disable',id});
   assert.equal((await action('b', {action:'redeem',code})).status, 409);
   assert.equal((await vaultCapacity(DB, 'a')).capacity, 150);

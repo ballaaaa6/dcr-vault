@@ -22,7 +22,7 @@ export function manageCodes() {
     <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div><div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
     <div class="codes-actions"><button class="btn btn-ghost" type="button" data-cancel-create>Cancel</button><button class="btn btn-primary">Create code</button></div></form></section>
     <section class="surface-card codes-result" hidden aria-live="polite"></section>
-    <section class="surface-card"><div class="codes-toolbar">${dropdown({id:'codes-status',label:'Status',options:[['all','All statuses'],['Active','Active'],['Used up','Used up'],['Closed','Closed'],['Expired','Expired']],value:'all'})}${dropdown({id:'codes-sort',label:'Sort',options:[['new','Newest first'],['old','Oldest first'],['name','Name']],value:'new'})}<div class="search-bar"><input type="search" data-search aria-label="Search code names" placeholder="Search code names"></div></div><div data-codes-list role="region" aria-label="Created codes" aria-live="polite">${usageResultsSkeleton()}</div></section></main>`;
+    <section class="surface-card"><div class="codes-toolbar">${dropdown({id:'codes-status',label:'Status',options:[['all','All statuses'],['Active','Active'],['Used up','Used up'],['Closed','Closed'],['Expired','Expired']],value:'all'})}${dropdown({id:'codes-sort',label:'Sort',options:[['new','Newest first'],['old','Oldest first'],['name','Name']],value:'new'})}<div class="search-bar"><input type="search" data-search aria-label="Search code names" placeholder="Search code names"></div></div><div data-codes-list role="region" aria-label="Created codes" aria-live="polite">${usageResultsSkeleton()}</div></section><dialog class="two-choice-dialog" data-close-dialog aria-labelledby="close-code-title" aria-describedby="close-code-description"><button class="dialog-close" type="button" data-dialog-cancel aria-label="Close">×</button><h2 id="close-code-title">Close code?</h2><p id="close-code-description" class="two-choice-description">This code can no longer be redeemed.</p><div class="two-choice-actions"><button class="btn btn-ghost" type="button" data-dialog-cancel autofocus>Cancel</button><button class="btn btn-primary" type="button" data-dialog-confirm>Close code</button></div></dialog></main>`;
 }
 
 export function initializeManageCodes() {
@@ -69,13 +69,13 @@ function renderCodes(list, codes, page, load) {
   const visible = codes.filter(code => code.label.toLowerCase().includes(query) && (filter === 'all' || status(code) === filter));
   if (sort === 'old') visible.reverse();
   if (sort === 'name') visible.sort((a,b) => a.label.localeCompare(b.label));
-  list.innerHTML = visible.map(code => codeCard(code, Boolean(code.code))).join('') || `<p>${codes.length ? 'No matching codes.' : 'No codes created yet.'}</p>`;
+  list.innerHTML = visible.map(code => codeCard(code)).join('') || `<p>${codes.length ? 'No matching codes.' : 'No codes created yet.'}</p>`;
   list.querySelectorAll('.code-row').forEach(row => bindRow(row, load, codes));
 }
 
-function codeCard(code, canCopy) {
+function codeCard(code) {
   const state = status(code), stateClass = state.toLowerCase().replace(' ', '-');
-  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy ${canCopy ? '' : 'disabled'}>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
+  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : ''}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
 }
 
 function bindRow(row, load, codes) {
@@ -86,18 +86,31 @@ function bindRow(row, load, codes) {
     toggle.setAttribute('aria-expanded', String(!details.hidden));
     if (details.hidden) return;
     const history = row.querySelector('[data-history]');
-    try {const result = await request(`${api}?id=${encodeURIComponent(row.dataset.codeId)}`); history.innerHTML = result.history.length ? `<ul>${result.history.map(item => `<li>${esc(item.email || 'Former member')} · ${esc(date(item.usedAt))}</li>`).join('')}</ul>` : '<p>No redemptions yet.</p>';}
+    try {const result = await request(`${api}?id=${encodeURIComponent(row.dataset.codeId)}`); history.innerHTML = result.history.length ? `<ul>${result.history.map(item => `<li>${esc(item.email || 'Former member')} · ${esc(date(item.usedAt))}</li>`).join('')}</ul>` : '<p class="code-empty">No redemptions yet.</p>';}
     catch (error) {history.textContent = error.message;}
   };
   row.querySelector('[data-copy]').onclick = async () => {
-    try {await navigator.clipboard.writeText(codes.find(code => code.id === row.dataset.codeId).code); showToast('Copied.', 'success');}
+    const code = codes.find(item => item.id === row.dataset.codeId)?.code;
+    if (!code) return showToast('This older code cannot be recovered.', 'warning');
+    try {await navigator.clipboard.writeText(code); showToast('Code copied.', 'success');}
     catch {showToast('Could not copy the code.', 'error');}
   };
   const button = row.querySelector('[data-close]');
   if (button) button.onclick = async () => {
-    if (!window.confirm('Close this code to future redemptions?')) return;
+    if (!await confirmClose()) return;
     button.disabled = true;
     try {await request(api, {action:'disable', id:row.dataset.codeId}); await load(); showToast('Code closed.', 'success');}
     catch (error) {button.disabled = false; showToast(error.message, 'error');}
   };
+}
+
+function confirmClose() {
+  const dialog = document.querySelector('[data-close-dialog]');
+  return new Promise(resolve => {
+    dialog.querySelectorAll('[data-dialog-cancel]').forEach(button => button.onclick = () => dialog.close('cancel'));
+    dialog.querySelector('[data-dialog-confirm]').onclick = () => dialog.close('confirm');
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), {once:true});
+    dialog.returnValue = 'cancel';
+    dialog.showModal();
+  });
 }
