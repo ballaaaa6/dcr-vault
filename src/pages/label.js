@@ -34,7 +34,7 @@ export async function label(cards = []) {
       <div class="label-controls"><button class="btn btn-primary" data-label-action="search">Find and add</button><button class="btn btn-ghost" data-label-action="vault">Choose from Vault</button></div>
     </section>
     <section class="surface-card label-list-section"><div class="label-list-heading"><div><h2>Print queue</h2><p class="muted" id="label-count"></p></div>${trashButton({label:'Clear all labels', className:'label-clear', attributes:'data-label-action="clear"'})}</div>
-      <div id="label-list"></div><div class="label-bottom"><p class="label-print-note">Print at actual size, double-sided, flip on long edge. Each sheet contains up to 40 labels.</p><div class="label-controls"><button class="btn btn-ghost" data-label-action="preview">Preview sheets</button><button class="btn btn-primary" data-label-action="download">Download PDF</button></div></div>
+      <div class="label-list-body"><div id="label-list"></div><div class="label-bottom"><p class="label-print-note">Print at actual size, double-sided, flip on long edge. Each sheet contains up to 40 labels.</p><div class="label-controls"><button class="btn btn-ghost" data-label-action="preview">Preview sheets</button><button class="btn btn-primary" data-label-action="download">Download PDF</button></div></div></div>
     </section>
     </div>
     <dialog class="label-dialog" id="label-dialog"><button class="dialog-close" type="button" aria-label="Close" data-label-action="close">×</button><div id="label-dialog-content"></div></dialog>
@@ -42,6 +42,27 @@ export async function label(cards = []) {
 }
 
 export function initializeLabel() { refresh(); }
+
+function updateQueueClip() {
+  const heading = document.querySelector('.label-list-heading');
+  if (!heading) return;
+  const body = heading.nextElementSibling;
+  const overlap = heading.getBoundingClientRect().bottom - body.getBoundingClientRect().top;
+  heading.toggleAttribute('data-stuck', overlap > 0);
+  body.style.setProperty('--label-queue-overlap', `${Math.max(0, overlap)}px`);
+}
+
+window.addEventListener('scroll', updateQueueClip, {passive: true});
+window.addEventListener('resize', updateQueueClip);
+
+document.addEventListener('focusin', event => {
+  const control = event.target;
+  if (!control.matches('.label-list-body button:focus-visible')) return;
+  const heading = control.closest('.label-list-body').previousElementSibling;
+  if (control.getBoundingClientRect().top < heading.getBoundingClientRect().bottom) {
+    control.scrollIntoView({block: 'center', behavior: 'instant'});
+  }
+});
 
 async function addCards(cards) {
   let added = 0;
@@ -74,6 +95,7 @@ function refresh() {
   for (const action of ['preview', 'download']) page().querySelector(`[data-label-action="${action}"]`).disabled = !valid || busy;
   page().querySelector('[data-label-action="clear"]').disabled = !entries.length || busy;
   for (const action of ['search', 'vault']) page().querySelector(`[data-label-action="${action}"]`).disabled = busy;
+  updateQueueClip();
 }
 
 function status(text, type = 'success', pending = false) { showToast(text, type, {key: 'label-operation', pending}); }

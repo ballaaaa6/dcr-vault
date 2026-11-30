@@ -1,3 +1,8 @@
+## 2026-11-30 - Refine the Labels print queue and restore Home glitter
+
+- Clip scrolling queue rows at the sticky heading and blend the queue artwork into the panel in both themes.
+- Restore the Home artwork glitter effect in light and dark mode.
+
 ## 2026-11-30 - Refine navigation and page visuals
 
 - Restore Home artwork, refine the label queue header, and remove the profile subtitle.
