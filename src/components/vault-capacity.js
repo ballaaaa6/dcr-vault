@@ -1,0 +1,186 @@
+import '../styles/vault-capacity.css';
+import {escapeHTML as esc} from '../utils/format.js';
+import {datePicker, initializeDatePicker} from './date-picker.js';
+import {showToast} from './toast.js';
+
+export async function getVaultCapacity() {
+  return request('/api/vault-capacity');
+}
+
+async function request(path, data) {
+  const options = data === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)};
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Could not complete the request.');
+  return result;
+}
+
+export function capacityText(vault) {
+  return vault.capacity === null ? `${vault.used} cards · Unlimited` : `${vault.used} / ${vault.capacity} cards · ${vault.remaining} available`;
+}
+
+export function updateCapacity(vault) {
+  document.querySelectorAll('[data-vault-capacity]').forEach(node => {node.textContent = capacityText(vault);});
+  window.dispatchEvent(new CustomEvent('vault-capacity-change', {detail:vault}));
+}
+
+export function profileCapacity(vault) {
+  return `<section class="surface-card vault-profile-capacity"><h2>Vault capacity</h2><p data-vault-capacity>${esc(capacityText(vault))}</p>
+    <p>Invite a friend and get room for 50 more cards each when they join.</p>
+    <div class="vault-capacity-actions"><button class="btn btn-primary" type="button" data-vault-dialog="invite">Invite Friends</button>
+    <button class="btn btn-ghost" type="button" data-vault-dialog="redeem">Redeem Code</button></div></section>`;
+}
+
+const titles = {invite:'Invite Friends', redeem:'Redeem Code', codes:'Create Codes'};
+const codesApi = '/api/vault-codes';
+
+function makeDialog() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'two-choice-dialog vault-capacity-dialog';
+  dialog.setAttribute('aria-labelledby', 'vault-capacity-title');
+  dialog.innerHTML = `<button type="button" class="dialog-close" aria-label="Close">×</button>
+    <h2 id="vault-capacity-title"></h2><div class="vault-capacity-body button-safe-scroll"></div>
+    <p class="vault-capacity-status" role="status" hidden></p>`;
+  dialog.querySelector('.dialog-close').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  return dialog;
+}
+
+export function initializeVaultCapacity() {
+  document.querySelectorAll('[data-vault-dialog]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelector('.account-trigger[aria-expanded="true"]')?.click();
+      void openDialog(button.dataset.vaultDialog, button);
+    });
+  });
+}
+
+async function openDialog(kind, trigger) {
+  const dialog = makeDialog();
+  const body = dialog.querySelector('.vault-capacity-body');
+  const status = dialog.querySelector('[role="status"]');
+  const message = text => {status.textContent = text; status.hidden = !text;};
+  dialog.querySelector('h2').textContent = titles[kind];
+  dialog.addEventListener('close', () => {
+    if (trigger.getClientRects().length) trigger.focus();
+    else document.querySelector('.account-trigger')?.focus();
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  try {
+    if (kind === 'invite') await showInvites(body);
+    if (kind === 'redeem') showRedeem(body, message);
+    if (kind === 'codes') await showCodes(body, message);
+  } catch (cause) {message(cause.message);}
+}
+
+async function showInvites(body) {
+  body.textContent = 'Loading your invitation link…';
+  const {path, history} = await request('/api/vault-invites', {});
+  const url = new URL(path, location.origin).href;
+  body.innerHTML = `<p>When a friend joins through your link, you each get room for 50 more cards.</p>
+    <label for="vault-invite-link">Your invitation link</label><input id="vault-invite-link" readonly value="${esc(url)}">
+    <button class="btn btn-primary" type="button">Copy link</button>
+    <p>${history.length} joined · +${50 * history.length} cards</p>
+    ${history.length ? `<ul>${history.map(row => `<li>${esc(row.name)} · ${date(row.createdAt)}</li>`).join('')}</ul>` : '<p>Your successful invitations will appear here.</p>'}`;
+  body.querySelector('button').onclick = () => copy(url);
+}
+
+async function copy(text) {
+  try {await navigator.clipboard.writeText(text); showToast('Copied.', 'success');}
+  catch {showToast('Select the text to copy it.', 'warning');}
+}
+const benefit = bonus => bonus === null ? 'Unlimited cards' : `+${bonus} cards`;
+const date = value => new Date(value * 1000).toLocaleDateString();
+
+function showRedeem(body, message) {
+  body.innerHTML = `<form><label for="vault-redeem-code">Code</label>
+    <input id="vault-redeem-code" name="code" required maxlength="24" autocomplete="off">
+    <button class="btn btn-primary">Check code</button></form>`;
+  const form = body.querySelector('form'), button = form.querySelector('button');
+  let preview = '';
+  form.code.oninput = () => {preview = ''; button.textContent = 'Check code'; message('');};
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const code = form.code.value.trim();
+    button.disabled = true;
+    form.code.readOnly = true;
+    try {
+      if (preview === code) {
+        updateCapacity(await request(codesApi, {action:'redeem', code}));
+        button.closest('dialog').close();
+        showToast('Vault capacity updated.', 'success');
+      } else {
+        const {bonus} = await request(codesApi, {action:'preview', code});
+        preview = code;
+        button.textContent = 'Redeem';
+        message(benefit(bonus));
+      }
+    } catch (cause) {message(cause.message);}
+    finally {button.disabled = false; form.code.readOnly = false;}
+  };
+}
+
+async function showCodes(body, message) {
+  body.innerHTML = `<form><label for="vault-code-label">Name</label><input id="vault-code-label" name="label" maxlength="100" required>
+    <label><input type="checkbox" name="unlimited"> Unlimited cards (one redemption)</label>
+    <label for="vault-code-bonus">Extra cards</label><input id="vault-code-bonus" type="number" name="bonus" value="50" min="1" max="1000000" required>
+    <label for="vault-code-uses">Maximum uses</label><input id="vault-code-uses" type="number" name="maxUses" value="1" min="1" max="1000000" required>
+    ${datePicker('', {name:'expires', label:'Expiration date (optional)', id:'vault-code-expiration', allowFuture:true})}
+    <button class="btn btn-primary" data-create-code>Create code</button></form>
+    <div data-created-code></div><h3>Created codes</h3><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
+  const form = body.querySelector('form'), list = body.querySelector('[data-code-list]');
+  initializeDatePicker(form.querySelector('[data-date-picker]').parentElement);
+  form.unlimited.onchange = () => {
+    form.bonus.disabled = form.unlimited.checked;
+    form.maxUses.disabled = form.unlimited.checked;
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('[data-create-code]');
+    button.disabled = true;
+    try {
+      const unlimited = form.unlimited.checked;
+      const expiry = form.elements.expires.value;
+      const expiresAt = expiry ? Math.floor(new Date(expiry + 'T23:59:59').getTime() / 1000) : null;
+      const result = await request(codesApi, {action:'create', label:form.elements.namedItem('label').value,
+        bonus:unlimited ? null : Number(form.bonus.value), maxUses:unlimited ? 1 : Number(form.maxUses.value), expiresAt});
+      const output = body.querySelector('[data-created-code]');
+      output.innerHTML = `<label for="created-vault-code">Copy this code now</label><input readonly id="created-vault-code" value="${esc(result.code)}"><button type="button" class="btn btn-ghost">Copy code</button>`;
+      output.querySelector('button').onclick = () => copy(result.code);
+      await listCodes(list, message);
+    } catch (cause) {message(cause.message);}
+    finally {button.disabled = false;}
+  };
+  await listCodes(list, message);
+}
+
+function codeStatus(code) {
+  if (code.disabled) return 'Closed';
+  if (code.expiresAt && code.expiresAt * 1000 <= Date.now()) return 'Expired';
+  return code.used >= code.maxUses ? 'Used up' : 'Active';
+}
+
+async function listCodes(list, message) {
+  const {codes} = await request(codesApi);
+  list.innerHTML = codes.map(code => `<details data-code-id="${esc(code.id)}"><summary>${esc(code.label)} · ${benefit(code.bonus)} ·
+    ${code.used} / ${code.maxUses} · ${codeStatus(code)}${code.expiresAt ? ' · Expires ' + date(code.expiresAt) : ''}</summary><p data-code-history></p>
+    ${codeStatus(code) === 'Active' ? '<button type="button" class="btn btn-ghost">Close code</button>' : ''}</details>`).join('') || '<p>No codes created yet.</p>';
+  list.querySelectorAll('details').forEach(row => {
+    row.ontoggle = async () => {
+      if (!row.open) return;
+      const history = row.querySelector('[data-code-history]');
+      try {
+        const result = await request(`${codesApi}?id=${encodeURIComponent(row.dataset.codeId)}`);
+        history.textContent = result.history.map(item => `${item.email || 'Former member'} · ${date(item.usedAt)}`).join(' | ') || 'No redemptions yet.';
+      } catch (cause) {message(cause.message);}
+    };
+    const button = row.querySelector('button');
+    if (button) button.onclick = async () => {
+      if (!window.confirm('Close this code to future redemptions?')) return;
+      button.disabled = true;
+      try {await request(codesApi, {action:'disable', id:row.dataset.codeId}); await listCodes(list, message);}
+      catch (cause) {message(cause.message); button.disabled = false;}
+    };
+  });
+}

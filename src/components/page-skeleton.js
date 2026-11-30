@@ -34,7 +34,7 @@ function collectionDetailSkeleton() {
 
 function profileSkeleton() {
   const rows = Array.from({length: 4}, () => `<div class="sk-profile-row">${bar('sk-label')}${bar('sk-medium')}</div>`).join('');
-  return `<main class="app-page profile-page sk-page">${heading()}<div class="profile-form">${panel(`${bar('sk-avatar')}<div>${bar('sk-section-title')}${bar()}${bar('sk-medium')}</div>`, 'profile-identity sk-profile-identity')}${panel(`${bar('sk-section-title')}<div class="sk-profile-details">${rows}</div>`, 'profile-section')}</div></main>`;
+  return `<main class="app-page profile-page sk-page">${heading()}<div class="profile-form">${panel(`${bar('sk-avatar')}<div>${bar('sk-section-title')}${bar()}${bar('sk-medium')}</div>`, 'profile-identity sk-profile-identity')}${panel(`${bar('sk-section-title')}${bar('sk-medium')}${bar('sk-button')}`, 'vault-profile-capacity')}${panel(`${bar('sk-section-title')}<div class="sk-profile-details">${rows}</div>`, 'profile-section')}</div></main>`;
 }
 
 function certificateSkeleton(hasResult) {

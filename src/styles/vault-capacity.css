@@ -1,0 +1,10 @@
+.vault-capacity-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.vault-capacity-dialog { width: min(560px, calc(100vw - 60px)); }
+.vault-capacity-body { max-height: min(65vh, 600px); overflow: auto; padding: 8px var(--button-effect-space, 8px); }
+.vault-capacity-body form { display: grid; gap: 8px; }
+.vault-capacity-body input:not([type=checkbox]) { width: 100%; }
+.vault-capacity-body details { margin-block: 10px; overflow-wrap: anywhere; }
+.vault-capacity-body summary { cursor: pointer; }
+.vault-capacity-status:not([hidden]) { margin: 8px 0 0; }
+
+.vault-profile-capacity { padding: 24px; }

@@ -1,3 +1,4 @@
+import {capacityError, capacityResponse} from '../_utils/vault-capacity.js';
 import {cardResponse, cardValues, normalizeCard} from '../_utils/cards.js';
 import {error, json, readJson, requireDatabase, sameOrigin} from '../_utils/http.js';
 import {currentUser} from '../_utils/sessions.js';
@@ -37,6 +38,7 @@ async function insertCard(db, userId, card) {
   let result;
   try { result = await db.prepare(INSERT_CARD).bind(id, userId, ...cardValues(card), now, now).run(); }
   catch (error) {
+    if (capacityError(error)) return capacityResponse();
     if (String(error.message).includes('UNIQUE')) return errorResponse();
     throw error;
   }

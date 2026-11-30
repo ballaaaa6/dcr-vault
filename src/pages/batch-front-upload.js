@@ -19,9 +19,16 @@ export function initializeFrontUpload(root, state, render) {
     if (!files.length) return;
     if (!state.batch) return;
     const remaining = Math.max(0, state.remainingSlots - (pending ? total - added - failed : 0));
-    if (files.length > remaining) {
-      showToast(remaining ? `This batch has room for ${remaining} more ${remaining === 1 ? 'image' : 'images'}.` : 'This batch has no available image slots.', 'warning');
+    if (!remaining) {
+      showToast(state.vault?.remaining === 0 ? 'Your vault is full. Redeem a code or invite a friend to add more cards.' :
+        'There is no room for another card in this batch.', 'warning');
       return;
+    }
+    if (files.length > remaining) {
+      showToast(`Adding up to ${remaining} cards. ${files.length - remaining} files exceed the available slots.`, 'warning');
+      files = files.slice(0, remaining);
+    } else if (state.vaultSlots <= 5) {
+      showToast(`Your vault is almost full. Room for ${state.vaultSlots} more cards in this batch.`, 'warning');
     }
     if (!pending) {total = 0; added = 0; failed = 0; errors.replaceChildren();}
     total += files.length; pending++; update();
@@ -43,10 +50,17 @@ export function initializeFrontUpload(root, state, render) {
       } finally {pending--; update(); if (root.isConnected && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render(); if (!pending && added) root.querySelector('#batch-workspace')?.scrollIntoView({behavior: 'smooth', block: 'start'});}
     });
   };
-  zone.querySelector('.batch-upload-label').addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); zone.querySelector('input').click();}
+  const label = zone.querySelector('.batch-upload-label');
+  label.addEventListener('click', event => {
+    if (state.remainingSlots) return;
+    event.preventDefault();
+    showToast(state.vault?.remaining === 0 ? 'Your vault is full. Redeem a code or invite a friend to add more cards.' :
+      'There is no room for another card in this batch.', 'warning');
   });
-  zone.addEventListener('dragover', event => {event.preventDefault(); zone.classList.add('is-dragging');});
+  label.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); if (state.remainingSlots) zone.querySelector('input').click(); else label.click();}
+  });
+  zone.addEventListener('dragover', event => {event.preventDefault(); if (state.remainingSlots) zone.classList.add('is-dragging');});
   zone.addEventListener('dragleave', event => {if (!zone.contains(event.relatedTarget)) zone.classList.remove('is-dragging');});
   zone.addEventListener('drop', event => {event.preventDefault(); event.stopPropagation(); zone.classList.remove('is-dragging'); add([...event.dataTransfer.files]);});
   return {add, get busy() {return pending > 0;}};

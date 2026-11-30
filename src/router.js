@@ -94,7 +94,7 @@ export async function render() {
       collectionData = [groups.collections, await addVaultImages(cards), ownerCollection];
       content = collectionsPage();
     }
-    else if (path === '/gemini-usage') content = geminiUsage();
+    else if (path === '/gemini-usage') content = user?.vaultOwner ? geminiUsage() : failurePage(new Error('Access denied.'));
     else if (path === '/billing') content = billing();
     else if (path === '/profile') content = profile(user, await getCards());
     else if (path === '/archive') {
@@ -111,11 +111,11 @@ export async function render() {
   app.innerHTML = header(path, user) + content + footer();
   bindHeader();
   if (failed) return;
-  if (path === '/gemini-usage') initializeGeminiUsage();
+  if (path === '/gemini-usage' && user?.vaultOwner) initializeGeminiUsage();
   if (path === '/profile') initializeProfile(user);
   if (path === '/archive') {
     if (new URLSearchParams(location.search).has('edit')) initializeSearchPage();
-    else initializeBatchIntake();
+    else initializeBatchIntake(user?.vault);
   }
   if (path === '/vault') {
     showVaultReport();

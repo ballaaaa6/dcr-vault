@@ -64,7 +64,7 @@ async function runImport() {
   try {
     const result = await importCards(importPayload(cards));
     rememberImportDecision(window.__importUserId);
-    status.textContent = `Imported ${result.imported}; skipped ${result.skipped}. Your local copy remains in this browser.`;
+    status.textContent = `Imported ${result.imported}; skipped ${result.skipped}. Your local copy remains in this browser.${result.capacitySkipped ? ` Vault capacity reached for ${result.capacitySkipped} cards.` : ''}`;
     location.href = nextRoute(location.search);
   } catch (error) {
     button.disabled = false;

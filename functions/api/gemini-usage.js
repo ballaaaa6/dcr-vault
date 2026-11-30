@@ -3,11 +3,12 @@ import {error, json} from '../_utils/http.js';
 import {configuredApiKeys} from '../_utils/gemini-card-reader.js';
 import {keyIdentifier} from '../_utils/gemini-usage.js';
 
+import {vaultOwner} from '../_utils/vault-capacity.js';
+
 export async function onRequestGet({request, env}) {
   const session = await currentUser(request, env);
   if (session.response) return session.response;
-  const admins = String(env.GEMINI_USAGE_ADMIN_EMAILS || '').split(/[\s,;]+/).filter(Boolean).map(email => email.toLowerCase());
-  if (!admins.includes(session.user.email.toLowerCase())) {
+  if (!vaultOwner(session.user)) {
     return error('Access denied.', 403);
   }
   const params = new URL(request.url).searchParams;

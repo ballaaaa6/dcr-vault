@@ -6,10 +6,24 @@ import {showToast} from '../components/toast.js';
 import {batchReady} from './batch-intake-validation.js';
 import {animateCornerSwitch} from '../components/corner-switch.js';
 
-export async function initializeBatchIntake() {
+import {getVaultCapacity, updateCapacity} from '../components/vault-capacity.js';
+
+export async function initializeBatchIntake(vault) {
   const root = document.querySelector('.batch-intake-page');
   if (!root) return;
   const state = new BatchIntakeState(), selected = new Set(), timers = new Map(), cornersOpen = new Set();
+  state.vault = vault;
+  const capacityChanged = event => {
+    if (!root.isConnected) {window.removeEventListener('vault-capacity-change', capacityChanged); return;}
+    const previous = state.vault;
+    state.vault = event.detail;
+    if (previous?.capacity === state.vault.capacity && previous?.used === state.vault.used) return;
+    if (state.batch && !root.querySelector('.batch-card-body')?.contains(document.activeElement)) render();
+  };
+  window.addEventListener('vault-capacity-change', capacityChanged);
+  const refreshCapacity = async () => {
+    try { if (root.isConnected) updateCapacity(await getVaultCapacity()); } catch { /* Retry on the next update. */ }
+  };
   let openId = '', filter = 'all', polling = false;
   const uploads = initializeFrontUpload(root, state, () => {filter = 'all'; render();});
   const render = () => { renderBatch(state, openId, selected, filter); if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true); };
@@ -119,21 +133,21 @@ export async function initializeBatchIntake() {
         finally {render();}
       }
       else if (action === 'identify' || action === 'identify-all') await identify(state, action === 'identify' ? [id] : eligibleIds(state), render);
-      else if (action === 'save') {await saveBatchCards(state, [id], render); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
+      else if (action === 'save') {await saveBatchCards(state, [id], render); await refreshCapacity(); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
       else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); if (openId === id) openId = ''; render();}}
-      else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items, state.images);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}
+      else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items, state.images);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); await refreshCapacity(); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}
       else if (action === 'remove-selected') {if (await removeBatchCards(state, [...selected])) {selected.clear(); if (!state.item(openId)) openId = ''; render();}}
     } catch (cause) {report(cause);}
   });
 
   const timer = setInterval(async () => {
     if (!root.isConnected) {
-      if (!state.pending.size && !state.active) {clearInterval(timer); window.removeEventListener('beforeunload', warnUnsaved); return;}
+      if (!state.pending.size && !state.active) {clearInterval(timer); window.removeEventListener('beforeunload', warnUnsaved); window.removeEventListener('vault-capacity-change', capacityChanged); return;}
       for (const id of state.pending.keys()) if (!state.item(id)?.conflict && !state.locks.has(id)) state.flush(id).catch(() => {});
       return;
     }
     if (polling || root.querySelector('.batch-card-body')?.contains(document.activeElement) || root.querySelector('dialog[open], .dropdown-control[open], .batch-remove.is-closing')) return;
-    try {polling = true; if (await state.refresh() && !root.querySelector('.batch-remove.is-closing, dialog[open]')) render();} catch { /* Keep the local draft visible and retry on the next poll. */ }
+    try {polling = true; await refreshCapacity(); if (await state.refresh() && !root.querySelector('.batch-remove.is-closing, dialog[open]')) render();} catch { /* Keep the local draft visible and retry on the next poll. */ }
     finally {polling = false;}
   }, 5000);
 }

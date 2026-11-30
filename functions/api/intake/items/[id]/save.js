@@ -1,3 +1,4 @@
+import {capacityResponse} from '../../../../_utils/vault-capacity.js';
 import {error, json} from '../../../../_utils/http.js';
 import {authorizeIntake, readDraftBody} from '../../../../_utils/intake-drafts.js';
 import {createIntakeCard} from '../../../../_utils/intake-save.js';
@@ -44,6 +45,7 @@ export async function onRequestPost({request, env, params}) {
     if (item.version !== body.version) return json({error:'This card changed. Reload and try again.', code:'draft_changed'}, 409);
     if (!item.has_front) return json({error:'Add a front image first.', code:'front_image_required'}, 400);
     const result = await createIntakeCard(env.DB, item, user, now);
+    if (result.error === 'vault_capacity_reached') return capacityResponse();
     if (result.error === 'missing_fields') return json({error:'Complete the required card details and enter a valid Cert number.', code:'missing_fields'}, 400);
     if (result.error === 'cert_conflict') return json({error:'This Cert number is already used. Choose another number.', code:'cert_conflict'}, 409);
     if (result.error) return json({error:'This card changed. Reload and try again.', code:'draft_changed'}, 409);

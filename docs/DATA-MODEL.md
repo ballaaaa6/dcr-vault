@@ -61,3 +61,9 @@ Schema history is in [`migrations/`](../migrations/), including the image metada
 - `favorite_series` and `bio`: optional account-owned profile details, limited to 80 and 240 characters respectively. Apply migration `0011_profile_details.sql` before deploying this profile update.
 
 - `collecting_since` is an optional calendar date; `collection_goal` is optional text up to 240 characters. Apply migration `0012_collector_profile.sql` before deploying.
+
+## Vault capacity
+
+Each saved card occupies one of the account's 100 starting slots. Photos attached to that card do not use extra slots. Over-capacity accounts retain their cards and cannot add new ones until they have space. Draft fronts are limited by available slots in their batch, and saves recheck the account limit.
+
+D1 records successful referrals once per new account, granting each participant 50 slots. Code uses are unique per code and account. An unlimited code has one allowed redemption and may be gifted to any account. Closing a code prevents future redemptions and preserves existing grants.

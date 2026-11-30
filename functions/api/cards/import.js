@@ -2,6 +2,8 @@ import {cardValues, normalizeCard} from '../../_utils/cards.js';
 import {error, json, readJson, sameOrigin} from '../../_utils/http.js';
 import {currentUser} from '../../_utils/sessions.js';
 
+import {capacityError} from '../../_utils/vault-capacity.js';
+
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return json({error: 'Invalid request origin.'}, 403);
   const session = await currentUser(request, env);
@@ -15,14 +17,22 @@ export async function onRequestPost({request, env}) {
 async function importCards(db, userId, entries) {
   let imported = 0;
   let skipped = 0;
+  let capacitySkipped = 0;
   for (const entry of entries) {
     const card = normalizeCard(entry);
     if (!card) { skipped += 1; continue; }
-    const result = await insertLegacyCard(db, userId, card);
+    let result;
+    try { result = await insertLegacyCard(db, userId, card); }
+    catch (cause) {
+      if (!capacityError(cause)) throw cause;
+      capacitySkipped++;
+      skipped++;
+      continue;
+    }
     if (result.meta?.changes) imported += 1;
     else skipped += 1;
   }
-  return {imported, skipped};
+  return {imported, skipped, capacitySkipped};
 }
 
 async function insertLegacyCard(db, userId, card) {

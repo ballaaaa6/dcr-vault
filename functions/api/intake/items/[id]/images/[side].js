@@ -1,3 +1,4 @@
+import {capacityError, capacityResponse} from '../../../../../_utils/vault-capacity.js';
 import {error, json} from '../../../../../_utils/http.js';
 import {readImageBody, supportedImageType} from '../../../../../_utils/images.js';
 import {DRAFT_TTL_SECONDS} from '../../../../../_utils/intake-drafts.js';
@@ -87,7 +88,13 @@ export async function onRequestPut({request, env, params}) {
     .bind(key, scope.user, image.body.length, scope.now + 3600, scope.now).run();
   try { await intakeStorage(env).put(key, image.body, {httpMetadata: {contentType: type}}); }
   catch { return error('Draft image storage is unavailable.', 503); }
-  const results = await env.DB.batch(imageStatements(env.DB, scope, key, type, image.body.length, digest, token, expected));
+  let results;
+  try { results = await env.DB.batch(imageStatements(env.DB, scope, key, type, image.body.length, digest, token, expected)); }
+  catch (cause) {
+    if (!capacityError(cause)) throw cause;
+    try { await intakeStorage(env).delete(key); } catch { /* The cleanup worker will retry. */ }
+    return capacityResponse();
+  }
   if (!results[0].meta?.changes) return json({error: 'This card changed. Reload and try again.', code: 'draft_changed'}, 409);
   const updated = await env.DB.prepare('SELECT * FROM intake_items WHERE id = ? AND user_id = ?').bind(scope.item.id, scope.user).first();
   return json({ok: true, side: scope.side, version: updated.version, imageVersion: updated.image_version, item: intakeItem(updated)});

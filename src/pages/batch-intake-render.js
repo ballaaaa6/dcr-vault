@@ -13,7 +13,7 @@ export function renderBatch(state, openId, selected, filter) {
   document.querySelector('#batch-workspace').hidden = !items.length;
   document.querySelector('[data-front-drop]').classList.toggle('is-empty', !items.length);
   document.querySelector('.batch-upload-steps').hidden = Boolean(items.length);
-  renderUploadGuidance(items.length, state.remainingSlots);
+  renderUploadGuidance(items.length, state.remainingSlots, state.vault, state.vaultSlots);
   const groups = {
     all: items,
     review: unsaved.filter(item => item.saveStatus === 'draft' && !item.validationError && item.readingStatus === 'review'),
@@ -50,16 +50,20 @@ export function renderBatch(state, openId, selected, filter) {
   renderBatchSelection(selected);
 }
 
-function renderUploadGuidance(cardCount, remaining) {
+function renderUploadGuidance(cardCount, remaining, vault, vaultSlots) {
   const zone = document.querySelector('[data-front-drop]');
   zone.querySelector('[data-front-title]').textContent = cardCount ? 'Add more front images' : 'Add front images';
   zone.querySelector('[data-front-description]').textContent = remaining
     ? cardCount ? 'Click or drop more front images to add cards to this batch.' : 'Click to choose files or drag them here. Each front image starts a new card.'
-    : 'Remove a card to make room for another image.';
+    : vault?.remaining === 0 ? 'Your vault is full. Redeem a code or invite a friend to add more cards.'
+      : 'Remove a draft to make room for another card.';
   zone.querySelector('[data-front-capacity]').textContent = cardCount
     ? `${remaining} ${remaining === 1 ? 'image' : 'images'} remaining`
     : `Up to ${remaining} images per batch.`;
+  if (Number.isFinite(vaultSlots)) zone.querySelector('[data-front-capacity]').textContent +=
+    ` · Vault: ${vault.used} / ${vault.capacity} cards`;
   zone.querySelector('input').disabled = !remaining;
+  zone.querySelector('.batch-upload-label').setAttribute('aria-disabled', String(!remaining));
 }
 
 export function renderBatchSelection(selected) {

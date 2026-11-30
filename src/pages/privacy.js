@@ -25,7 +25,7 @@ export function privacyPage() {
             <p>Google Identity Services is used to authenticate your account. DCR Card Vault requests the basic identity scopes for sign-in only. It does not access your Gmail inbox or email messages.</p>
           </section>
           <section id="storage"><h2>Storage and security</h2>
-            <p>Account and card data are stored in Cloudflare D1. Sign-in uses an HttpOnly session cookie; the database stores a hash of the session token. Sessions expire after 30 days.</p>
+            <p>Account and card data are stored in Cloudflare D1. Sign-in uses an HttpOnly session cookie; the database stores a hash of the session token. Sessions expire after 30 days. If you open an invitation link, a separate first-party cookie remembers the latest invitation for up to 30 days. If you create an account, we record the invitation to award extra vault capacity.</p>
             <p>Card photos are stored by our image service and are publicly accessible through certificate lookup.</p>
             <p>When adding cards, draft details are stored in Cloudflare D1 and draft photos are stored privately in Cloudflare R2 so you can return to them. Drafts expire after seven days of inactivity and temporary photos are cleaned up after the draft is removed or expires.</p>
             <p>If you choose to identify a card, its front photo is sent to Google's Gemini service for analysis. Review the result before saving. The card details and photos become publicly accessible through certificate lookup after they are saved.</p>

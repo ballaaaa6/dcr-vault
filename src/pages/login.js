@@ -11,6 +11,7 @@ export function loginPage() {
         <div class="auth-form-wrap">
           <h2 id="login-title">Sign in to DCR Vault</h2>
           <p class="auth-intro">Access and organize your card collection.</p>
+          <p id="invite-note" hidden></p>
           <div id="google-signin" class="google-signin"><span class="skeleton sk-signin" aria-hidden="true"></span></div>
           <p id="login-status" class="auth-status" role="status" aria-live="polite">Loading secure sign-in…</p>
           <p class="auth-account-note">New account? It will be created automatically when you sign in.</p>
@@ -39,6 +40,11 @@ export async function initializeLogin() {
   try {
     const config = await getGoogleConfig();
     if (!config.clientId) throw new Error('Google sign-in is not configured for this site yet.');
+    const invite = document.getElementById('invite-note');
+    if (config.inviter) {
+      invite.textContent = `Invited by ${config.inviter}. Join to get room for 50 more cards.`;
+      invite.hidden = false;
+    }
     await loadGoogleScript();
     window.google.accounts.id.initialize({client_id: config.clientId, nonce: config.nonce, callback: window.__googleCredential});
     const host = document.getElementById('google-signin');

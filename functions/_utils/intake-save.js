@@ -1,3 +1,4 @@
+import {capacityError} from './vault-capacity.js';
 import {INSERT_CARD} from '../api/cards.js';
 import {cardValues, normalizeCard} from './cards.js';
 import {parseObject} from './intake-drafts.js';
@@ -35,6 +36,7 @@ export async function createIntakeCard(db, item, user, now) {
     const result = await db.batch([insert, transition]);
     return result[0].meta?.changes && result[1].meta?.changes ? {cardId:item.id} : {error:'draft_changed'};
   } catch (cause) {
+    if (capacityError(cause)) return {error:'vault_capacity_reached'};
     if (/unique/i.test(String(cause?.message))) return {error:'cert_conflict'};
     throw cause;
   }

@@ -5,6 +5,7 @@ const MAX_BATCH_CARDS = 50;
 export class BatchIntakeState {
   constructor(client = api) {
     this.client = client; this.batch = null; this.batches = []; this.items = []; this.images = [];
+    this.vault = null;
     this.pending = new Map(); this.pendingBase = new Map(); this.locks = new Map(); this.active = 0; this.generation = 0;
   }
 
@@ -35,7 +36,13 @@ export class BatchIntakeState {
       || this.images.some(image => image.itemId === item.id));
   }
 
-  get remainingSlots() { return Math.max(0, MAX_BATCH_CARDS - this.cards.length); }
+  get vaultSlots() {
+    if (this.vault?.remaining == null) return Infinity;
+    const draftCount = this.cards.filter(item => item.saveStatus === 'draft').length;
+    return Math.max(0, this.vault.remaining - draftCount);
+  }
+
+  get remainingSlots() { return Math.max(0, Math.min(this.vaultSlots, MAX_BATCH_CARDS - this.cards.length)); }
   item(id) { return this.items.find(item => item.id === id); }
 
   async removeSavedItems() {
