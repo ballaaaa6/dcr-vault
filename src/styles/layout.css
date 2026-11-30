@@ -46,10 +46,11 @@
   .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
   .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
   .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
-  .site-nav{position:absolute;top:calc(100% - 1px);left:0;right:0;display:none;align-items:stretch;flex-direction:column;gap:4px;margin:0;padding:12px 20px 18px;border:1px solid var(--dcr-red-dark);border-top:0;border-radius:0 0 18px 18px;background:var(--dcr-red);box-shadow:var(--shadow)}
+  .site-nav{position:absolute;top:calc(100% - 1px);left:0;right:0;display:none;align-items:center;justify-content:center;flex-direction:row;flex-wrap:wrap;gap:4px;margin:0;padding:12px 20px 18px;border:1px solid var(--dcr-red-dark);border-top:0;border-radius:0 0 18px 18px;background:var(--dcr-red);box-shadow:var(--shadow)}
   .site-header.menu-open .site-nav{display:flex}
   .site-nav a{padding:12px 14px}
-  .site-nav .account-link{margin:6px 0 0}
+  .site-nav .account-link{margin:0}
+  .site-nav .account-menu{margin:0}
   .site-nav .account-email{max-width:none;padding:8px 14px}
   .site-nav button.account-link{text-align:left}
   .site-footer{padding:16px 20px 22px}

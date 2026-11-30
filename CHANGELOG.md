@@ -1,3 +1,12 @@
+## 2026-11-30 - Arrange mobile navigation horizontally
+
+## Vault capacity
+
+- Count saved cards against a 100-card starting capacity. Batch upload accepts up to the available slots.
+- Add two-sided invitation rewards, capacity redemption codes, and owner-only code management.
+
+- Arrange the expanded navigation in horizontal rows on smaller screens.
+
 ## 2026-11-30 - Keep corner switch visible
 
 - Keep the card corner image switch visible without hovering.
