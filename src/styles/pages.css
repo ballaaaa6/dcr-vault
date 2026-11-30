@@ -44,7 +44,7 @@
 .surface-card{padding:24px;border:1px solid var(--dcr-border);border-radius:22px;background:var(--ui-surface);box-shadow:var(--shadow)}
 .intake-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .intake-card{min-width:0}
-.intake-card{background-image:linear-gradient(color-mix(in srgb,var(--ui-surface) 50%,transparent),color-mix(in srgb,var(--ui-surface) 50%,transparent)),url('/assets/add-card/mountain-pair.png');background-size:100% 100%,200% 100%;background-repeat:no-repeat}
+.intake-card{background-image:linear-gradient(color-mix(in srgb,var(--ui-surface) 50%,transparent),color-mix(in srgb,var(--ui-surface) 50%,transparent)),var(--mountain-pair-art);background-size:100% 100%,200% 100%;background-repeat:no-repeat}
 .intake-card:first-child{background-position:center,left center}
 .intake-card:last-child{background-position:center,right center}
 .intake-card .section-heading h2,.intake-card .section-heading p,.intake-card .upload-label,.intake-card .form-field>label,.intake-card .reading-label>label,.intake-card .identification-notice{background:color-mix(in srgb,var(--ui-surface) 78%,transparent);box-shadow:0 0 10px 5px color-mix(in srgb,var(--dcr-white) 78%,transparent);border-radius:5px}
@@ -94,7 +94,7 @@
 .identification-actions{display:flex;align-items:center;gap:12px;margin-top:var(--button-effect-space)}
 .identification-actions .btn{flex:none}
 .identification-notice{flex:1;min-width:0;margin:0;color:var(--dcr-gray);font-size:var(--font-size-description)}
-.identification-dialog{position:fixed;width:min(820px,calc(100% - 32px));max-width:none;max-height:min(86vh,900px);margin:auto;padding:0;overflow:visible;border:1px solid var(--dcr-border);border-radius:22px;background:linear-gradient(color-mix(in srgb,var(--ui-raised) 80%,transparent),color-mix(in srgb,var(--ui-raised) 80%,transparent)),url('/assets/labels/reading-maple.png') right top/cover no-repeat var(--ui-raised);color:var(--ui-text);box-shadow:var(--shadow-lg)}
+.identification-dialog{position:fixed;width:min(820px,calc(100% - 32px));max-width:none;max-height:min(86vh,900px);margin:auto;padding:0;overflow:visible;border:1px solid var(--dcr-border);border-radius:22px;background:linear-gradient(color-mix(in srgb,var(--ui-raised) 80%,transparent),color-mix(in srgb,var(--ui-raised) 80%,transparent)),var(--reading-maple-art) right top/cover no-repeat var(--ui-raised);color:var(--ui-text);box-shadow:var(--shadow-lg)}
 .identification-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .identification-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
 .identification-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 16px;border-bottom:1px solid var(--dcr-border)}
@@ -263,3 +263,9 @@
 
 .vault-count-highlight{color:var(--ui-accent);font-weight:700}
 .vault-slots{color:var(--dcr-text-secondary);font-weight:600}.vault-slots.is-low{color:var(--toast-warning)}.vault-slots.is-full{color:var(--ui-accent)}
+
+:root{--mountain-pair-art:url('/assets/add-card/mountain-pair.png')}
+:root[data-theme=dark]{--mountain-pair-art:url('/assets/add-card/mountain-pair-dark.webp')}
+
+:root{--reading-maple-art:url('/assets/labels/reading-maple.png')}
+:root[data-theme=dark]{--reading-maple-art:url('/assets/labels/reading-maple-dark.webp')}

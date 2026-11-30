@@ -1,3 +1,8 @@
+## 2026-11-30 - Add Dark Mode background artwork
+
+- Use alternate artwork in Home, Login, Privacy, Add Card, Labels, Showcase, and Profile.
+- Adjust the cherry branch lighting for Dark Mode while retaining its animation.
+
 ## 2026-11-30 - Stabilize the Print queue during scrolling
 
 - Keep the queue cover attached to the sticky heading using CSS.

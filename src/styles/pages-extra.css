@@ -132,13 +132,13 @@
 .label-workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:20px;margin-top:20px}
 .label-add,.label-list-section{min-width:0}
 .label-add,.label-list-heading::before{background-color:var(--ui-raised);background-image:linear-gradient(color-mix(in srgb,var(--ui-raised) 85%,transparent),color-mix(in srgb,var(--ui-raised) 85%,transparent)),var(--label-background);background-position:top center;background-size:100% auto;background-repeat:no-repeat}
-.label-add{--label-background:url('/assets/labels/add-certificates.png');align-self:start}
-.label-list-section{--label-background:url('/assets/labels/sheets.png');position:relative;isolation:isolate;display:flex;flex-direction:column;background:var(--ui-raised);box-shadow:none}
+.label-add{--label-background:var(--add-certificates-art);align-self:start}
+.label-list-section{--label-background:var(--sheets-art);position:relative;isolation:isolate;display:flex;flex-direction:column;background:var(--ui-raised);box-shadow:none}
 .label-list-section::after{content:"";position:absolute;inset:0 0 auto;z-index:-1;width:100%;aspect-ratio:1672 / 941;max-height:100%;border-radius:inherit;pointer-events:none;background:var(--label-background) right top / cover no-repeat;opacity:.15;mask-image:linear-gradient(#000 25%,transparent)}
 .label-list-section:has(.label-empty)::after{bottom:0;aspect-ratio:auto}
 .label-dialog:has(.label-vault-list){
   --label-art-tint:color-mix(in srgb,var(--ui-raised) 85%,transparent);
-  background:linear-gradient(var(--label-art-tint) 20%,var(--ui-raised) 100%),url('/assets/labels/vault-picker.png') right top / cover no-repeat var(--ui-raised);
+  background:linear-gradient(var(--label-art-tint) 20%,var(--ui-raised) 100%),var(--vault-picker-art) right top / cover no-repeat var(--ui-raised);
 }
 .label-add h2,.label-list-heading h2{margin:0 0 12px}
 .label-add .form-field>span{font-weight:400}
@@ -323,3 +323,12 @@
 .sheet-preview-label.is-active .sheet-preview-magnified{visibility:visible;transform:scale(3);filter:drop-shadow(0 2px 2px var(--dcr-gray))}
 .sheet-preview-label:focus-visible{outline:2px solid var(--dcr-red)}
 @media(prefers-reduced-motion:reduce){.sheet-preview-magnified{transition:none}}
+
+:root{--add-certificates-art:url('/assets/labels/add-certificates.png')}
+:root[data-theme=dark]{--add-certificates-art:url('/assets/labels/add-certificates-dark.webp')}
+
+:root{--sheets-art:url('/assets/labels/sheets.png')}
+:root[data-theme=dark]{--sheets-art:url('/assets/labels/sheets-dark.webp')}
+
+:root{--vault-picker-art:url('/assets/labels/vault-picker.png')}
+:root[data-theme=dark]{--vault-picker-art:url('/assets/labels/vault-picker-dark.webp')}

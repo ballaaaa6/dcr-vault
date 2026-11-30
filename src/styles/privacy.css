@@ -4,7 +4,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--ui-page);color:var(--ui-text);font-family:"Source Serif 4",serif;font-size:var(--font-size-body);line-height:1.7}
 a{color:inherit}
 a:focus-visible{outline:3px solid var(--dcr-red);outline-offset:4px}
-.privacy-art{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:url('/assets/auth/sakura-background.png') center/cover no-repeat}
+.privacy-art{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:var(--sakura-background-art) center/cover no-repeat}
 .privacy-art:after{position:absolute;inset:0;content:'';background:linear-gradient(90deg,rgb(var(--ui-art-rgb) / .05),rgb(var(--ui-art-rgb) / .55) 45%,rgb(var(--ui-art-rgb) / .96) 85%)}
 .privacy-branch,.privacy-petals{position:absolute;inset:0}
 .privacy-branch{background:url('/assets/auth/sakura-branch.png') center/cover no-repeat;transform-origin:4% 6%;animation:sakura-sway 9s ease-in-out infinite alternate}
