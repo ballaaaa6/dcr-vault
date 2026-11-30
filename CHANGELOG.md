@@ -1,3 +1,7 @@
+## 2026-11-30 - Clarify quick card controls
+
+- Shorten the condition placeholder and show the Cert number beside the card name.
+
 ## 2026-11-30 - Improve batch card review
 
 - Improve upload scrolling, status filters, and quick condition and Cert controls.

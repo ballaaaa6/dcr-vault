@@ -44,6 +44,7 @@ export async function initializeBatchIntake() {
     if (!field || !id) return;
     const value = event.target.dataset.batchArray ? event.target.value.split(',').map(part => part.trim()).filter(Boolean).slice(0,10) : event.target.value;
     state.stage(id, field, value);
+    if (field === 'certNumber') event.target.closest('[data-batch-item]').querySelector('[data-batch-cert-label]').textContent = value ? ` · Cert ${value}` : '';
     clearTimeout(timers.get(id)); timers.set(id, setTimeout(() => {timers.delete(id); flush(id);}, 600));
   });
 

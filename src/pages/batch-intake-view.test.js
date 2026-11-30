@@ -34,3 +34,12 @@ test('quick condition and Cert controls appear only on identified draft cards', 
   assert.ok(!batchItemMarkup({...item, saveStatus:'saved'}, [], 0, false, false).includes('batch-quick-condition'));
   assert.ok(!batchItemMarkup({...item, readingStatus:'reading'}, [], 0, false, false).includes('batch-quick-condition'));
 });
+
+
+test('card heading shows the Cert only when present', () => {
+  const item = {id:'a',draft:{name:'Ponyta',certNumber:'12345678'},readingStatus:'review',saveStatus:'draft'};
+  const card = batchItemMarkup(item, [], 0, false, false);
+  assert.ok(card.includes('Ponyta<span data-batch-cert-label> · Cert 12345678</span>'));
+  assert.ok(card.includes('>Condition</span>'));
+  assert.ok(batchItemMarkup({...item,draft:{name:'Ponyta'}}, [], 0, false, false).includes('<span data-batch-cert-label></span>'));
+});
