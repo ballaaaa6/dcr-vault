@@ -38,3 +38,9 @@
 .vault-capacity-body [data-code-list] summary { min-height: 23px; line-height: 23px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .vault-capacity-body [data-code-list] details[open] { padding-bottom: var(--button-effect-space); }
 .vault-code-empty { margin: 0; color: var(--dcr-gray); font-size: var(--font-size-description); }
+
+.two-choice-dialog.vault-capacity-dialog[data-kind=invite] { padding-bottom: 24px; }
+.vault-capacity-dialog[data-kind=invite] .vault-capacity-body { padding-bottom: 0; }
+.vault-capacity-body .vault-invite-history { display: grid; gap: 4px; margin-top: 14px; font-size: var(--font-size-small); }
+.vault-invite-history p, .vault-invite-history ul { margin: 0; }
+.vault-invite-history ul { padding-left: 18px; }

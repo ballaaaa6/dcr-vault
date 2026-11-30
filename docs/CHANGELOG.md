@@ -1,3 +1,7 @@
+## Invitation history spacing - 2026-11-30
+
+- Group and soften invitation history while removing excess space at the bottom of the dialog.
+
 ## Form validation and invitation layout - 2026-11-30
 
 - Use shared English validation messages across forms and refine the invitation and redemption dialogs.

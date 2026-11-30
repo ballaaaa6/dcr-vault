@@ -87,8 +87,8 @@ async function showInvites(body) {
   body.innerHTML = `<p class="vault-invite-intro">Invite a friend to join your vault community.<br>Together, you each get <strong>50 more card spaces.</strong></p>
     <div class="search-bar vault-invite-link"><textarea id="vault-invite-link" aria-label="Your invitation link" readonly rows="1" spellcheck="false">${esc(url)}</textarea>
     <button type="button">Copy link</button></div>
-    <p class="vault-invite-history">${history.length} joined · +${50 * history.length} cards</p>
-    ${history.length ? `<ul class="vault-invite-history">${history.map(row => `<li>${esc(row.name)} · ${date(row.createdAt)}</li>`).join('')}</ul>` : '<p class="vault-invite-history">Your successful invitations will appear here.</p>'}`;
+    <div class="vault-invite-history"><p>${history.length} joined · +${50 * history.length} cards</p>
+    ${history.length ? `<ul>${history.map(row => `<li>${esc(row.name)} · ${date(row.createdAt)}</li>`).join('')}</ul>` : '<p>Your successful invitations will appear here.</p>'}</div>`;
   body.querySelector('button').onclick = () => copy(url);
 }
 
