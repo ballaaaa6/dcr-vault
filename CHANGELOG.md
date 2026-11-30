@@ -1,3 +1,7 @@
+## 2026-11-30 - Refresh Vault card artwork
+
+- Use transparent paper-cut artwork for unselected Vault rows in both themes.
+
 ## 2026-11-30 - Fix Add Card dark theme
 
 - Match text backgrounds and catalog controls to the selected theme.
