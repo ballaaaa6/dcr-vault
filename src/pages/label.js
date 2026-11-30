@@ -43,22 +43,6 @@ export async function label(cards = []) {
 
 export function initializeLabel() { refresh(); }
 
-function updateQueueClip() {
-  const heading = document.querySelector('.label-list-heading');
-  if (!heading) return;
-  const body = heading.nextElementSibling;
-  const headingRect = heading.getBoundingClientRect();
-  const overlap = headingRect.bottom - body.getBoundingClientRect().top;
-  const panel = heading.parentElement;
-  const frameOffset = overlap > 0 ? headingRect.top - panel.getBoundingClientRect().top : 0;
-  heading.toggleAttribute('data-stuck', overlap > 0);
-  panel.style.setProperty('--label-frame-offset', `${Math.max(0, frameOffset)}px`);
-  body.style.setProperty('--label-queue-overlap', `${Math.max(0, overlap)}px`);
-}
-
-window.addEventListener('scroll', updateQueueClip, {passive: true});
-window.addEventListener('resize', updateQueueClip);
-
 document.addEventListener('focusin', event => {
   const control = event.target;
   if (!control.matches('.label-list-body button:focus-visible')) return;
@@ -99,7 +83,6 @@ function refresh() {
   for (const action of ['preview', 'download']) page().querySelector(`[data-label-action="${action}"]`).disabled = !valid || busy;
   page().querySelector('[data-label-action="clear"]').disabled = !entries.length || busy;
   for (const action of ['search', 'vault']) page().querySelector(`[data-label-action="${action}"]`).disabled = busy;
-  updateQueueClip();
 }
 
 function status(text, type = 'success', pending = false) { showToast(text, type, {key: 'label-operation', pending}); }

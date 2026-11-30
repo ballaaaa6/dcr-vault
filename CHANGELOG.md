@@ -1,3 +1,7 @@
+## 2026-11-30 - Stabilize the Print queue during scrolling
+
+- Keep the queue cover attached to the sticky heading using CSS.
+
 ## 2026-11-30 - Fix Home and Labels artwork
 
 - Render Home glitter on a transparent layer and align Labels artwork from the top right.
