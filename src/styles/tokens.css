@@ -3,6 +3,13 @@
 :root{--rocket-label-red:#f94137}
 
 :root{
+  --vault-game-hue-red:5;--vault-game-hue-fire:15;--vault-game-hue-orange:28;--vault-game-hue-brown:30;
+  --vault-game-hue-gold:43;--vault-game-hue-yellow:49;--vault-game-hue-grass:125;--vault-game-hue-green:132;
+  --vault-game-hue-teal:170;--vault-game-hue-aqua:181;--vault-game-hue-cyan:190;--vault-game-hue-water:207;
+  --vault-game-hue-blue:215;--vault-game-hue-navy:230;--vault-game-hue-black:235;--vault-game-hue-indigo:247;
+  --vault-game-hue-purple:278;--vault-game-hue-violet:282;--vault-game-hue-magenta:314;--vault-game-hue-pink:333;
+  --vault-game-hue-ivory:45;--vault-game-hue-silver:220;--vault-game-hue-gray:220;--vault-game-hue-fighting:27;
+  --vault-game-hue-earth:32;
   --vault-tint-grass:68 163 66;--vault-tint-fire:230 76 29;--vault-tint-water:31 133 225;
   --vault-tint-lightning:218 166 0;--vault-tint-psychic:154 72 194;--vault-tint-fighting:210 95 34;
   --vault-tint-darkness:74 100 179;--vault-tint-metal:132 139 154;--vault-tint-fairy:224 91 155;
@@ -10,8 +17,24 @@
   --vault-tint-supporter:213 115 46;--vault-tint-stadium:50 160 113;--vault-tint-pokemon-tool:139 94 177;
   --vault-tint-basic-energy:226 150 28;--vault-tint-special-energy:169 100 207;--vault-tint-unknown:150 103 184;
   --vault-tint-opacity:.36;--vault-tint-edge-opacity:.14;
+  --vault-game-saturation:70%;--vault-game-lightness:79%;--vault-game-edge-lightness:87%;
+  --vault-game-saturation-0:70%;--vault-game-lightness-0:78%;--vault-game-edge-lightness-0:86%;
+  --vault-game-saturation-1:76%;--vault-game-lightness-1:77%;--vault-game-edge-lightness-1:85%;
+  --vault-game-saturation-2:65%;--vault-game-lightness-2:81%;--vault-game-edge-lightness-2:89%;
+  --vault-game-saturation-3:80%;--vault-game-lightness-3:76%;--vault-game-edge-lightness-3:84%;
+  --vault-game-saturation-4:62%;--vault-game-lightness-4:80%;--vault-game-edge-lightness-4:88%;
+  --vault-game-saturation-5:73%;--vault-game-lightness-5:75%;--vault-game-edge-lightness-5:83%;
 }
 :root[data-theme="dark"]{--vault-tint-opacity:.42;--vault-tint-edge-opacity:.16}
+:root[data-theme="dark"]{
+  --vault-game-saturation:67%;--vault-game-lightness:47%;--vault-game-edge-lightness:55%;
+  --vault-game-saturation-0:68%;--vault-game-lightness-0:46%;--vault-game-edge-lightness-0:55%;
+  --vault-game-saturation-1:75%;--vault-game-lightness-1:44%;--vault-game-edge-lightness-1:53%;
+  --vault-game-saturation-2:62%;--vault-game-lightness-2:49%;--vault-game-edge-lightness-2:58%;
+  --vault-game-saturation-3:80%;--vault-game-lightness-3:43%;--vault-game-edge-lightness-3:52%;
+  --vault-game-saturation-4:60%;--vault-game-lightness-4:48%;--vault-game-edge-lightness-4:57%;
+  --vault-game-saturation-5:72%;--vault-game-lightness-5:42%;--vault-game-edge-lightness-5:50%;
+}
 
 :root{--dcr-text-secondary:#435064;--dcr-placeholder:#596678;--dcr-placeholder-color:color-mix(in srgb,var(--dcr-placeholder) 50%,var(--dcr-white))}
 

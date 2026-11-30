@@ -1,3 +1,8 @@
+## 2026-12-01 - Color unopened Vault cards by game type
+
+- Use each game's printed color axis or a stable game and card type tint in unselected Vault rows.
+- Keep Pokémon's existing type backgrounds and make generic tints work in both themes.
+
 ## 2026-11-30 - Strengthen Vault artwork gradients
 
 - Extend stronger card artwork colors to both edges in light and dark themes.
