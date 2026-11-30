@@ -1,3 +1,7 @@
+## 2026-11-30 - Add Vault artwork color gradients
+
+- Blend each unselected card row with its artwork color in light and dark themes.
+
 ## 2026-11-30 - Fix dark theme controls
 
 - Match certificate share tooltips and inline editors to the selected theme.

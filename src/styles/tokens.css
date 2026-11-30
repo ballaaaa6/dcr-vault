@@ -2,6 +2,17 @@
 :root{--calendar-background:#fff;--calendar-border:#E5E7EB;--calendar-muted:#6B7280;--calendar-outside:#9ca3af;--calendar-selected:#C8102E}
 :root{--rocket-label-red:#f94137}
 
+:root{
+  --vault-tint-grass:68 163 66;--vault-tint-fire:230 76 29;--vault-tint-water:31 133 225;
+  --vault-tint-lightning:218 166 0;--vault-tint-psychic:154 72 194;--vault-tint-fighting:210 95 34;
+  --vault-tint-darkness:74 100 179;--vault-tint-metal:132 139 154;--vault-tint-fairy:224 91 155;
+  --vault-tint-dragon:140 88 189;--vault-tint-colorless:145 145 155;--vault-tint-item:41 125 215;
+  --vault-tint-supporter:213 115 46;--vault-tint-stadium:50 160 113;--vault-tint-pokemon-tool:139 94 177;
+  --vault-tint-basic-energy:226 150 28;--vault-tint-special-energy:169 100 207;--vault-tint-unknown:150 103 184;
+  --vault-tint-opacity:.13;
+}
+:root[data-theme="dark"]{--vault-tint-opacity:.22}
+
 :root{--dcr-text-secondary:#435064;--dcr-placeholder:#596678;--dcr-placeholder-color:color-mix(in srgb,var(--dcr-placeholder) 50%,var(--dcr-white))}
 
 /* Main red blended equally with white, for hover surfaces. */
