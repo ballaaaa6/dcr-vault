@@ -260,3 +260,5 @@
 .vault-bulk-actions .btn{padding:4px 10px;white-space:nowrap}
 .vault-bulk-actions .vault-bulk-favorite{background:var(--favorite-yellow);color:var(--dcr-red);border-color:var(--favorite-yellow)}
 .vault-select-row{position:relative;min-width:0}.vault-row-select{position:absolute;z-index:1;top:8px;right:8px}.vault-select-row .vault-row{padding-right:38px}
+
+.vault-count-highlight{color:var(--dcr-red);font-weight:700}

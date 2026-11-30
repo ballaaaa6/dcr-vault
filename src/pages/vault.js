@@ -30,6 +30,14 @@ const showcaseIcon = () => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="no
 const sources = ['Facebook', 'Instagram', 'TikTok', 'Shopee', 'Lazada', 'eBay', 'TCGplayer', 'Card shop', 'Card show'];
 const currencies = ['THB', 'USD', 'JPY', 'EUR', 'GBP', 'AUD', 'CAD', 'CNY', 'HKD', 'SGD', 'MYR', 'TWD', 'KRW', 'IDR', 'PHP', 'VND', 'CHF', 'NZD'];
 let activeCards = [];
+let vaultCapacity = null;
+const capacityLine = (capacity, count, note = 'Prices stay private to your account and never appear on labels.') => {
+  if (!capacity) return `<strong class="vault-count-highlight">${count} cards</strong> · ${note}`;
+  const used = capacity.used;
+  const total = capacity?.capacity == null ? `${used} cards` : `${used} / ${capacity.capacity} cards`;
+  const remaining = capacity?.capacity == null ? 'Unlimited capacity' : `${Math.max(0, capacity.capacity - used)} slots left`;
+  return `<strong class="vault-count-highlight">${total} · ${remaining}</strong> · ${note}`;
+};
 let selectedId = '';
 let vaultBusy = false;
 const favoritePending = new Set();
@@ -58,12 +66,13 @@ function editFields(card) {
   return publicFields.map(([key, label, limit]) => key === 'sourceFinish' ? vaultFinishInput(card[key]) : `<div class="form-field${key === 'name' ? ' vault-edit-full' : ''}"><div><label for="vault-field-${key}">${label}</label>${vaultTooltip(key, label)}</div>
     <input id="vault-field-${key}" class="form-control" name="${key}" maxlength="${limit}" value="${escapeHTML(Array.isArray(card[key]) ? card[key].join(', ') : card[key] || '')}" ${key === 'certNumber' ? 'inputmode="numeric" pattern="[0-9]{1,8}" required' : key === 'name' ? 'required' : ''}></div>`).join('');
 }
-export function vault(cards = [], locations = [], collections = []) {
+export function vault(cards = [], locations = [], collections = [], capacity = null) {
   activeCards = cards;
+  vaultCapacity = capacity;
   bulkSelection = new Set();
   setLocations(locations);
   setCollections(collections);
-  if (!cards.length) return `<main class="app-page vault-page"><header class="page-heading vault-heading"><h1>Vault</h1><a class="btn btn-primary vault-showcase" href="/showcase">${showcaseIcon()}<span>My Showcase</span></a></header><div class="vault-toolbar"><div id="location-filter-wrap">${vaultFilter()}</div></div><section class="surface-card empty-state"><p>Your private vault is ready for its first card.</p><a class="btn btn-primary" href="/archive">Add a card</a></section>${locationDialog()}</main>`;
+  if (!cards.length) return `<main class="app-page vault-page"><header class="page-heading vault-heading"><h1>Vault</h1><a class="btn btn-primary vault-showcase" href="/showcase">${showcaseIcon()}<span>My Showcase</span></a><p id="vault-count" class="page-description">${capacityLine(vaultCapacity, cards.length)}</p></header><div class="vault-toolbar"><div id="location-filter-wrap">${vaultFilter()}</div></div><section class="surface-card empty-state"><p>Your private vault is ready for its first card.</p><a class="btn btn-primary" href="/archive">Add a card</a></section>${locationDialog()}</main>`;
   const params = new URLSearchParams(location.search);
   const sortedCards = [...cards].sort((a, b) => compareVaultCards(a, b, 'date-desc'));
   const focus = cards.find(card => card.id === params.get('id')) || sortedCards[0];
@@ -74,7 +83,7 @@ export function vault(cards = [], locations = [], collections = []) {
       <header class="page-heading vault-heading">
         <h1>Vault</h1>
         <a class="btn btn-primary vault-showcase" href="/showcase">${showcaseIcon()}<span>My Showcase</span></a>
-        <p id="vault-count" class="page-description">${cards.length} ${cards.length === 1 ? 'card' : 'cards'} · Prices stay private to your account and never appear on labels.</p>
+        <p id="vault-count" class="page-description">${capacityLine(vaultCapacity, cards.length)}</p>
       </header>
       <form class="vault-toolbar" onsubmit="event.preventDefault(); window.__filterVault()">
         ${vaultSortSelect('vault-sort')}
@@ -307,7 +316,10 @@ window.__filterVault = () => {
   stopImagePrefetch = prefetchNearbyImages(list);
   document.querySelectorAll('.vault-row').forEach(row => row.setAttribute('aria-pressed', String(row.dataset.cardId === selectedId)));
   updateBulkSelection();
-  count.textContent = `${matches.length} ${matches.length === 1 ? 'card' : 'cards'} shown · ${sort.startsWith('price') ? 'Prices are grouped by currency; no conversion is applied.' : 'Prices stay private to your account and never appear on labels.'}`;
+  if (vaultCapacity) vaultCapacity = {...vaultCapacity, used: activeCards.length};
+  const note = sort.startsWith('price') ? 'Prices are grouped by currency; no conversion is applied.' : 'Prices stay private to your account and never appear on labels.';
+  const shown = matches.length === activeCards.length ? '' : ` · ${matches.length} ${matches.length === 1 ? 'card' : 'cards'} shown`;
+  count.innerHTML = capacityLine(vaultCapacity, activeCards.length, note) + shown;
 };
 
 

@@ -1,3 +1,4 @@
+import {getVaultCapacity} from './components/vault-capacity.js';
 import {header, bindHeader, headerSkeleton} from './components/header.js';
 import {getCurrentUser} from './auth.js';
 import {manageCodes, initializeManageCodes} from './pages/manage-codes.js';
@@ -138,8 +139,8 @@ async function privatePage(path) {
   if (path === '/vault') {
     const params = new URLSearchParams(location.search);
     if (params.has('report') && !cards.some(card => card.id === params.get('id'))) throw new Error('This card is no longer in your vault. You can still read the report in notifications.');
-    const [locations, collections, images] = await Promise.all([locationsRequest(), collectionsRequest(), addVaultImages(cards)]);
-    return vault(images, locations.locations, collections.collections);
+    const [locations, collections, images, capacity] = await Promise.all([locationsRequest(), collectionsRequest(), addVaultImages(cards), getVaultCapacity()]);
+    return vault(images, locations.locations, collections.collections, capacity);
   }
   if (path === '/label') return label(cards);
 }

@@ -1,3 +1,7 @@
+## 2026-11-30 - Show vault capacity
+
+- Show account capacity and remaining slots below the Vault heading while keeping filtered counts distinct.
+
 ## 2026-11-30 - Streamline vault code management
 
 - Copy newly created codes automatically and return to the list.
