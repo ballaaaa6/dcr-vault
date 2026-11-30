@@ -1,3 +1,7 @@
+## Form validation and invitation layout - 2026-11-30
+
+- Use shared English validation messages across forms and refine the invitation and redemption dialogs.
+
 ## Invitation and code field sizing - 2026-11-30
 
 - Size invitation and redemption dialogs to their contents, and wrap invitation links on narrow screens.

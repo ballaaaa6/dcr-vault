@@ -14,12 +14,15 @@ import './styles/tooltip.css';
 import {initializeBackToTop} from './components/back-to-top.js';
 import {initializeImageLoading} from './components/image-loading.js';
 import {initializeTextCursor} from './utils/text-cursor.js';
+import {initializeFormValidation} from './utils/form-validation.js';
+import './styles/form-validation.css';
 import './styles/image-loading.css';
 initializeCornerCloseAnimation();
 initializeActionIcons();
 initializeActionTooltips();
 initializeImageLoading();
 initializeTextCursor();
+initializeFormValidation();
 window.addEventListener('vite:preloadError', event => {
   const key = 'dcr-preload-reload';
   try {

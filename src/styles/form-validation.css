@@ -1,0 +1,1 @@
+.form-validation-message { display: table; max-width: 100%; margin-top: 6px; padding: 6px 12px; border-radius: 12px; background: var(--dcr-red-light); color: var(--dcr-red-dark); font-size: var(--font-size-description); line-height: 1.4; overflow-wrap: anywhere; }

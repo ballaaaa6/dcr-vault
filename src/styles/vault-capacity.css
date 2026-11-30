@@ -20,3 +20,10 @@
 .vault-capacity-body [data-code-select] .catalog-select__control { min-height: 44px; border-radius: 999px; }
 .vault-capacity-body [data-code-select] .catalog-select__indicator-separator { display: none; }
 .vault-capacity-body [data-code-select] .catalog-select__menu { z-index: 30; }
+
+.vault-capacity-body .vault-invite-link, .vault-capacity-body .vault-redeem-input { min-height: 42px; }
+.vault-capacity-body .vault-invite-link textarea { padding: 9px 20px; line-height: 1.35; }
+.vault-capacity-body .vault-redeem-input input { padding: 9px 20px; line-height: 1.35; }
+.vault-invite-intro { text-wrap: balance; }
+.vault-invite-intro strong { color: var(--dcr-red); }
+.vault-capacity-body .vault-invite-history { color: var(--dcr-gray); font-size: var(--font-size-description); }
