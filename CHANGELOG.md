@@ -1834,3 +1834,7 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 - Added location card management with the shared vault picker, sorting, and location options menu.
 
 - Add front-image drag and drop with immediate received counts, per-file completion progress, and persistent upload errors.
+## 2026-11-30 - Compact code search
+
+- Reduce the Manage Codes search field width to fit its placeholder.
+
