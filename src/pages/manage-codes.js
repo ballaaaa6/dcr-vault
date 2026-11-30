@@ -1,5 +1,5 @@
 import '../styles/manage-codes.css';
-import '../styles/collections.css';
+import {trashButton, animateTrash} from '../components/trash-button.js';
 import {dropdown} from '../components/dropdown.js';
 import {mountCodeSelect, codeNumber} from '../components/vault-capacity.js';
 import {initializeVaultCodeName} from '../components/vault-code-name.js';
@@ -72,7 +72,7 @@ function renderCodes(list, codes, page, load) {
 
 function codeCard(code) {
   const state = status(code), stateClass = state.toLowerCase().replace(' ', '-');
-  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : state === 'Closed' ? '<button class="collections-delete code-delete" type="button" data-delete aria-label="Delete code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg></button>' : '<span class="code-action-placeholder"></span>'}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
+  return `<article class="code-row ${state === 'Closed' ? 'is-closed' : ''}" data-code-id="${esc(code.id)}"><div class="code-card-main"><button type="button" class="code-card-toggle" aria-expanded="false"><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span class="code-status is-${stateClass}">${state}</span></button><div class="code-card-actions"><button class="btn btn-ghost" type="button" data-copy>Copy code</button>${state === 'Active' ? '<button class="code-close" type="button" data-close aria-label="Close code">×</button>' : state === 'Closed' ? trashButton({label:'Delete code', className:'code-delete', attributes:'data-delete'}) : '<span class="code-action-placeholder"></span>'}</div></div><div class="code-details" hidden><div data-history aria-live="polite">Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}</div></article>`;
 }
 
 function bindRow(row, load, codes) {
@@ -95,7 +95,7 @@ function bindRow(row, load, codes) {
   const deleteButton = row.querySelector('[data-delete]');
   if (deleteButton) deleteButton.onclick = async () => {
     deleteButton.disabled = true;
-    try {await request(api, {action:'delete', id:row.dataset.codeId}); await load();}
+    try {await Promise.all([request(api, {action:'delete', id:row.dataset.codeId}), animateTrash(deleteButton)]); await load();}
     catch (error) {deleteButton.disabled = false; showToast(error.message, 'error');}
   };
   const button = row.querySelector('[data-close]');

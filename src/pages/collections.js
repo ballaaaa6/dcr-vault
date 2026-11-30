@@ -1,3 +1,4 @@
+import {animateTrash} from '../components/trash-button.js';
 import {collectionsRequest} from '../store/collections.js';
 import {escapeHTML as esc} from '../utils/format.js';
 import {heartCheckbox} from '../components/heart-checkbox.js';
@@ -103,7 +104,7 @@ function openDeleteConfirmation(id) {
 async function handleClick(event) {
   const target = event.target.closest('button'); if (!target) return;
   if (target.hasAttribute('data-close')) return target.closest('dialog').close();
-  if (target.dataset.deleteId) return openDeleteConfirmation(target.dataset.deleteId);
+  if (target.dataset.deleteId) { target.disabled = true; await animateTrash(target); target.disabled = false; return openDeleteConfirmation(target.dataset.deleteId); }
   if (target.dataset.groupAction) { selectedId = target.dataset.groupId; navigate(current()); draw(); return handleAction(target.dataset.groupAction); }
   if (target.dataset.open) { selectedId = target.dataset.open; navigate(current()); return draw(); }
   if (target.dataset.action) { target.closest('details')?.removeAttribute('open'); return handleAction(target.dataset.action); }

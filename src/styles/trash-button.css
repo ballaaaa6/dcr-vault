@@ -1,0 +1,11 @@
+.trash-button{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--dcr-red);color:var(--dcr-white);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:scale .2s,background-color .2s,color .2s}
+.trash-button:hover:not(:disabled){scale:.92}
+.trash-button:focus-visible{outline:3px solid var(--dcr-red-dark);outline-offset:3px}
+.trash-button:disabled{cursor:not-allowed}
+.trash-button svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trash-button-lid{height:6px;transform-origin:20% 100%}
+.trash-button-bin{height:20px}
+.trash-button.is-clearing{background:var(--dcr-red-light);color:var(--dcr-red)}
+.trash-button.is-clearing .trash-button-lid{animation:trash-button-lid .6s ease}
+@keyframes trash-button-lid{0%,100%{transform:rotate(0)}35%,65%{transform:rotate(-45deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.trash-button{transition:none}.trash-button.is-clearing .trash-button-lid{animation:none}}

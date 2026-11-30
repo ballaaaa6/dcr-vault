@@ -15,12 +15,12 @@
 .code-status.is-used-up { background:var(--batch-review-bg); color:var(--batch-review-text); }
 .code-status.is-expired { background:var(--dcr-red-light); color:var(--dcr-red-dark); }
 .code-card-actions { display:flex; align-items:center; gap:12px; padding:8px; }
-.code-close { border:0; border-radius:50%; width:36px; height:36px; background:var(--dcr-red); color:var(--dcr-white); font-size:24px; cursor:pointer; }
+.code-close { flex:none; border:0; border-radius:50%; width:48px; height:48px; background:var(--dcr-red); color:var(--dcr-white); font-size:24px; cursor:pointer; }
 .code-close:hover { background:var(--dcr-red-dark); }
 .code-details { padding:0 16px 12px; color:var(--dcr-text-secondary); font-size:var(--font-size-description); }
 .code-empty { margin:0; }
 .code-details ul { padding-left:20px; }
 @media (max-width:700px) { .codes-heading { align-items:flex-start; flex-direction:column; } .code-card-main { align-items:flex-start; flex-direction:column; gap:0; } .code-card-toggle { width:100%; grid-template-columns:1fr 1fr; } .code-card-toggle strong { grid-column:1 / -1; } }
 
-.code-card-actions .code-delete { position:static; flex:none; width:36px; height:36px; }
-.code-action-placeholder { width:36px; flex:none; }
+.code-card-actions .code-delete { flex:none; }
+.code-action-placeholder { width:48px; flex:none; }

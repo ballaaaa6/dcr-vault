@@ -1,3 +1,11 @@
+## 2026-11-30 - Refine vault capacity colors
+
+- Keep remaining slots gray, highlight low capacity in orange, and show a red full state.
+
+## 2026-11-30 - Share animated trash button
+
+- Reuse the Labels trash icon and animation for label queues, showcases, and closed codes.
+
 ## 2026-11-30 - Show vault capacity
 
 - Show account capacity and remaining slots below the Vault heading while keeping filtered counts distinct.

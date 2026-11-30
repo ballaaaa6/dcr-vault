@@ -1,3 +1,4 @@
+import './styles/trash-button.css';
 import './styles/card-history.css';
 import './styles/batch-intake.css';
 import './styles/progress-bar.css';
