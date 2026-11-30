@@ -21,8 +21,11 @@ export function certificateBackground(card = {}) {
     return color ? `onepiece-${color}` : 'generic-sea';
   }
   if (game === 'Yu-Gi-Oh!') {
-    const type = ['fusion', 'synchro', 'xyz', 'spell', 'trap', 'monster'].find(value => detail.includes(value));
-    return type ? `yugioh-${type}` : 'generic-fantasy';
+    if (/\bspell\b/.test(detail)) return 'yugioh-origami-spell';
+    if (/\btrap\b/.test(detail)) return 'yugioh-origami-trap';
+    const attribute = colors.find(value => ['dark', 'light', 'earth', 'water', 'fire', 'wind', 'divine'].includes(value));
+    if (attribute) return `yugioh-origami-${attribute}`;
+    return /\bmonster\b/.test(detail) ? 'yugioh-monster' : 'generic-fantasy';
   }
   if (game === 'Magic: The Gathering') {
     if (colors.length > 1) return 'magic-multicolor';

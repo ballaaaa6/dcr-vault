@@ -1,3 +1,7 @@
+## 2026-11-30 - Add Yu-Gi-Oh! origami certificate backgrounds
+
+- Select paired day and night artwork by monster attribute or Spell and Trap category.
+
 ## 2026-11-30 - Anchor certificate backgrounds to bottom right
 
 - Align certificate background artwork to the lower right while preserving its aspect ratio.
