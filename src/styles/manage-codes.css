@@ -1,0 +1,13 @@
+.codes-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.manage-codes > .surface-card { margin-bottom:20px; }
+.codes-create form { display:grid; gap:12px; }
+.codes-create label { display:block; margin-bottom:8px; }
+.codes-actions { display:flex; justify-content:flex-end; gap:12px; padding:var(--button-effect-space); }
+.codes-result .rounded-input { margin-bottom:12px; }
+.codes-toolbar { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+.codes-toolbar .search-bar { flex:1 1 240px; }
+.code-row { border-top:1px solid var(--dcr-gray); }
+.code-row summary { display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)); gap:12px; align-items:center; padding:18px 0; cursor:pointer; overflow-wrap:anywhere; }
+.code-details { padding:0 0 20px; }
+.code-details ul { padding-left:20px; }
+@media (max-width:700px) { .codes-heading { align-items:flex-start; flex-direction:column; } .code-row summary { grid-template-columns:1fr 1fr; } .code-row summary strong { grid-column:1 / -1; } }

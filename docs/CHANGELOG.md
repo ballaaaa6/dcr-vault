@@ -227,3 +227,6 @@
 
 ## 1.0.0 - 2026-11-18
 - Initial zip: Home, Search, Vault, Label, temporary demo Login, Verify, Red-White theme, real DCR logo, 3D hover effects, print A4 40-up.
+## Manage codes page - 2026-11-30
+
+- Replace the code creation dialog with an owner-only management page for creating, finding, reviewing, and closing vault codes.

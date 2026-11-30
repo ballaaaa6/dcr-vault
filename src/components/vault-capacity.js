@@ -4,7 +4,6 @@ import {createElement} from 'react';
 import {createRoot} from 'react-dom/client';
 import {catalogSelect} from './catalog-select.js';
 import {showToast} from './toast.js';
-import {initializeVaultCodeName} from './vault-code-name.js';
 import {progressBar, updateProgressBar} from './progress-bar.js';
 
 export async function getVaultCapacity() {
@@ -55,7 +54,7 @@ export function profileCapacity(vault) {
     <button class="btn btn-primary" type="button" data-vault-dialog="redeem">Redeem</button></div></div></section>`;
 }
 
-const titles = {invite:'Invite Friends', redeem:'Redeem Code', codes:'Create Codes'};
+const titles = {invite:'Invite Friends', redeem:'Redeem Code'};
 const codesApi = '/api/vault-codes';
 
 function makeDialog() {
@@ -95,7 +94,6 @@ async function openDialog(kind, trigger) {
   try {
     if (kind === 'invite') await showInvites(body);
     if (kind === 'redeem') showRedeem(body, message);
-    if (kind === 'codes') await showCodes(body, message);
   } catch (cause) {message(cause.message);}
 }
 
@@ -149,7 +147,7 @@ function showRedeem(body, message) {
   };
 }
 
-function mountCodeSelect(form, field, label, values) {
+export function mountCodeSelect(form, field, label, values) {
   const mount = form.querySelector(`[data-code-select="${field}"]`);
   mount._root = createRoot(mount);
   mount._root.render(createElement(catalogSelect, {field, label, idPrefix:'vault-code', maxLength:9,
@@ -158,69 +156,10 @@ function mountCodeSelect(form, field, label, values) {
     onEdit:() => {}, onBlur:() => {}}));
 }
 
-function codeNumber(value) {
+export function codeNumber(value) {
   if (value.trim().toLowerCase() === 'unlimited') return null;
   if (!/^[0-9]+$/.test(value.trim())) throw new Error('Enter a number or select Unlimited.');
   const number = Number(value);
   if (!Number.isSafeInteger(number) || number < 1 || number > 1000000) throw new Error('Enter a number between 1 and 1,000,000.');
   return number;
-}
-
-async function showCodes(body, message) {
-  body.innerHTML = `<form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
-    <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div>
-    <div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
-    <button class="btn btn-primary" data-create-code>Create code</button></form>
-    <div data-created-code></div><div data-code-list role="region" aria-label="Created codes">Loading…</div>`;
-  const form = body.querySelector('form'), list = body.querySelector('[data-code-list]');
-  initializeVaultCodeName(form);
-  mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
-  mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const button = form.querySelector('[data-create-code]');
-    button.disabled = true;
-    try {
-      const result = await request(codesApi, {action:'create', label:form.elements.namedItem('label').value,
-        bonus:codeNumber(form.querySelector('#vault-code-bonus').value), maxUses:codeNumber(form.querySelector('#vault-code-maxUses').value), expiresAt:null});
-      const output = body.querySelector('[data-created-code]');
-      output.innerHTML = `<label for="created-vault-code">Copy this code now</label><div class="rounded-input"><input readonly id="created-vault-code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
-      output.querySelector('button').onclick = () => copy(result.code);
-      message('');
-      await listCodes(list, message);
-    } catch (cause) {message(cause.message);}
-    finally {button.disabled = false;}
-  };
-  await listCodes(list, message);
-}
-
-function codeStatus(code) {
-  if (code.disabled) return 'Closed';
-  if (code.expiresAt && code.expiresAt * 1000 <= Date.now()) return 'Expired';
-  return code.maxUses !== null && code.used >= code.maxUses ? 'Used up' : 'Active';
-}
-
-async function listCodes(list, message) {
-  const {codes} = await request(codesApi);
-  list.classList.toggle('has-codes', codes.length > 0);
-  list.innerHTML = codes.map(code => `<details data-code-id="${esc(code.id)}"><summary>${esc(code.label)} · ${benefit(code.bonus)} ·
-    ${code.used} / ${code.maxUses === null ? 'Unlimited' : code.maxUses} · ${codeStatus(code)}${code.expiresAt ? ' · Expires ' + date(code.expiresAt) : ''}</summary><p data-code-history></p>
-    ${codeStatus(code) === 'Active' ? '<button type="button" class="btn btn-ghost">Close code</button>' : ''}</details>`).join('') || '<p class="vault-code-empty">No codes created yet.</p>';
-  list.querySelectorAll('details').forEach(row => {
-    row.ontoggle = async () => {
-      if (!row.open) return;
-      const history = row.querySelector('[data-code-history]');
-      try {
-        const result = await request(`${codesApi}?id=${encodeURIComponent(row.dataset.codeId)}`);
-        history.textContent = result.history.map(item => `${item.email || 'Former member'} · ${date(item.usedAt)}`).join(' | ') || 'No redemptions yet.';
-      } catch (cause) {message(cause.message);}
-    };
-    const button = row.querySelector('button');
-    if (button) button.onclick = async () => {
-      if (!window.confirm('Close this code to future redemptions?')) return;
-      button.disabled = true;
-      try {await request(codesApi, {action:'disable', id:row.dataset.codeId}); await listCodes(list, message);}
-      catch (cause) {message(cause.message); button.disabled = false;}
-    };
-  });
 }

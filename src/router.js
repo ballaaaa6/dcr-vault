@@ -1,5 +1,6 @@
 import {header, bindHeader, headerSkeleton} from './components/header.js';
 import {getCurrentUser} from './auth.js';
+import {manageCodes, initializeManageCodes} from './pages/manage-codes.js';
 import {home} from './pages/home.js';
 import {billing} from './pages/billing.js';
 import {geminiUsage, initializeGeminiUsage} from './pages/gemini-usage.js';
@@ -30,7 +31,7 @@ import {collectionsPage, sharedView} from './pages/collections-view.js';
 import {initializeCollections} from './pages/collections.js';
 
 let renderVersion = 0;
-const privatePaths = new Set(['/archive', '/vault', '/showcase', '/label', '/import', '/profile', '/billing', '/gemini-usage']);
+const privatePaths = new Set(['/archive', '/vault', '/showcase', '/label', '/import', '/profile', '/billing', '/gemini-usage', '/manage-codes']);
 
 function footer() {
   return `<footer class="site-footer no-print"><span>© ${new Date().getFullYear()} DCR Card Vault</span><span>Public certificates. Private vault.</span></footer>`;
@@ -94,6 +95,7 @@ export async function render() {
       collectionData = [groups.collections, await addVaultImages(cards), ownerCollection];
       content = collectionsPage();
     }
+    else if (path === '/manage-codes') content = user?.vaultOwner ? manageCodes() : failurePage(new Error('Access denied.'));
     else if (path === '/gemini-usage') content = user?.vaultOwner ? geminiUsage() : failurePage(new Error('Access denied.'));
     else if (path === '/billing') content = billing();
     else if (path === '/profile') content = profile(user, await getCards());
@@ -111,6 +113,7 @@ export async function render() {
   app.innerHTML = header(path, user) + content + footer();
   bindHeader();
   if (failed) return;
+  if (path === '/manage-codes' && user?.vaultOwner) initializeManageCodes();
   if (path === '/gemini-usage' && user?.vaultOwner) initializeGeminiUsage();
   if (path === '/profile') initializeProfile(user);
   if (path === '/archive') {

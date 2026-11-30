@@ -61,6 +61,10 @@ function usageSkeleton() {
   return `<main class="app-page sk-page">${heading()}${panel(`<div class="form-toolbar"><div class="form-field">${field()}</div><div class="form-field">${field()}</div>${bar('sk-button')}</div>${usageResultsSkeleton()}`)}</main>`;
 }
 
+function codesSkeleton() {
+  return `<main class="app-page sk-page">${heading()}${panel(`<div class="form-toolbar">${bar('sk-input')}${bar('sk-sort')}${bar('sk-sort')}</div>${usageResultsSkeleton()}`)}</main>`;
+}
+
 const pageSkeletons = {
   '/': homeSkeleton,
   '/archive': intakeSkeleton,
@@ -70,6 +74,7 @@ const pageSkeletons = {
   '/profile': profileSkeleton,
   '/billing': billingSkeleton,
   '/gemini-usage': usageSkeleton,
+  '/manage-codes': codesSkeleton,
   '/import': importSkeleton,
   '/privacy': privacySkeleton,
   '/privacy/': privacySkeleton,

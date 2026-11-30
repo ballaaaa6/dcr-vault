@@ -1,0 +1,90 @@
+import '../styles/manage-codes.css';
+import {dropdown} from '../components/dropdown.js';
+import {mountCodeSelect, codeNumber} from '../components/vault-capacity.js';
+import {initializeVaultCodeName} from '../components/vault-code-name.js';
+import {showToast} from '../components/toast.js';
+import {escapeHTML as esc} from '../utils/format.js';
+import {usageResultsSkeleton} from '../components/page-skeleton.js';
+
+const api = '/api/vault-codes';
+const status = code => code.disabled ? 'Closed' : code.expiresAt && code.expiresAt * 1000 <= Date.now() ? 'Expired' : code.maxUses !== null && code.used >= code.maxUses ? 'Used up' : 'Active';
+const date = value => new Date(value * 1000).toLocaleDateString();
+async function request(url, data) {
+  const response = await fetch(url, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Could not complete the request.');
+  return result;
+}
+
+export function manageCodes() {
+  return `<main class="app-page manage-codes"><header class="page-heading codes-heading"><div><h1>Manage Codes</h1><p class="page-description">Create and manage codes for extra vault capacity.</p></div><button class="btn btn-primary" type="button" data-open-create>Create code</button></header>
+    <section class="surface-card codes-create" hidden><h2>Create code</h2><form><label for="vault-code-label">Name</label><div class="rounded-input"><input id="vault-code-label" name="label" maxlength="100" required></div>
+    <div class="vault-code-quantities"><div><label for="vault-code-bonus-input">Extra cards</label><input type="hidden" id="vault-code-bonus" value="50"><div data-code-select="bonus"></div></div><div><label for="vault-code-maxUses-input">Maximum uses</label><input type="hidden" id="vault-code-maxUses" value="10"><div data-code-select="maxUses"></div></div></div>
+    <div class="codes-actions"><button class="btn btn-ghost" type="button" data-cancel-create>Cancel</button><button class="btn btn-primary">Create code</button></div></form></section>
+    <section class="surface-card codes-result" hidden aria-live="polite"></section>
+    <section class="surface-card"><div class="codes-toolbar"><div class="search-bar"><input type="search" data-search aria-label="Search code names" placeholder="Search code names"></div>${dropdown({id:'codes-status',label:'Status',options:[['all','All statuses'],['Active','Active'],['Used up','Used up'],['Closed','Closed'],['Expired','Expired']],value:'all'})}${dropdown({id:'codes-sort',label:'Sort',options:[['new','Newest first'],['old','Oldest first'],['name','Name']],value:'new'})}</div><div data-codes-list role="region" aria-label="Created codes" aria-live="polite">${usageResultsSkeleton()}</div></section></main>`;
+}
+
+export function initializeManageCodes() {
+  const page = document.querySelector('.manage-codes');
+  const create = page.querySelector('.codes-create'), form = create.querySelector('form');
+  const list = page.querySelector('[data-codes-list]');
+  let codes = [];
+  page.querySelector('[data-open-create]').onclick = () => {if (!page.querySelector('.codes-result').hidden && !window.confirm('The previously created code cannot be shown again. Have you copied it?')) return; create.hidden = false; form.elements.label.focus();};
+  page.querySelector('[data-cancel-create]').onclick = () => {create.hidden = true; page.querySelector('[data-open-create]').focus();};
+  initializeVaultCodeName(form);
+  mountCodeSelect(form, 'bonus', 'Extra cards', ['50','100','500','1000','Unlimited']);
+  mountCodeSelect(form, 'maxUses', 'Maximum uses', ['10','50','100','500','1000','Unlimited']);
+  const render = () => renderCodes(list, codes, page, load);
+  async function load() {
+    try {codes = (await request(api)).codes; render();}
+    catch (error) {list.textContent = error.message;}
+  }
+  page.querySelector('[data-search]').addEventListener('input', render);
+  page.querySelectorAll('.codes-toolbar select').forEach(select => select.addEventListener('change', render));
+  form.onsubmit = event => createCode(event, page, form, load);
+  load();
+}
+
+async function createCode(event, page, form, load) {
+  event.preventDefault();
+  const button = form.querySelector('[type="submit"], button:not([type])');
+  button.disabled = true;
+  try {
+    const result = await request(api, {action:'create', label:form.elements.label.value, bonus:codeNumber(form.querySelector('#vault-code-bonus').value), maxUses:codeNumber(form.querySelector('#vault-code-maxUses').value), expiresAt:null});
+    const output = page.querySelector('.codes-result');
+    output.hidden = false;
+    output.innerHTML = `<h2>Code created</h2><p>Copy this code now. It cannot be shown again.</p><div class="rounded-input"><input readonly aria-label="Created code" value="${esc(result.code)}"></div><button type="button" class="btn btn-ghost">Copy code</button>`;
+    output.querySelector('button').onclick = async () => {try {await navigator.clipboard.writeText(result.code); showToast('Copied.', 'success');} catch {showToast('Select the code to copy it.', 'warning');}};
+    page.querySelector('.codes-create').hidden = true;
+    await load();
+    output.scrollIntoView({block:'nearest'});
+  } catch (error) {showToast(error.message, 'error');}
+  finally {button.disabled = false;}
+}
+
+function renderCodes(list, codes, page, load) {
+  const query = page.querySelector('[data-search]').value.trim().toLowerCase();
+  const filter = page.querySelector('#codes-status').value, sort = page.querySelector('#codes-sort').value;
+  const visible = codes.filter(code => code.label.toLowerCase().includes(query) && (filter === 'all' || status(code) === filter));
+  if (sort === 'old') visible.reverse();
+  if (sort === 'name') visible.sort((a,b) => a.label.localeCompare(b.label));
+  list.innerHTML = visible.map(code => `<details class="code-row" data-code-id="${esc(code.id)}"><summary><strong>${esc(code.label)}</strong><span>${code.bonus === null ? 'Unlimited cards' : `+${esc(code.bonus)} cards`}</span><span>${esc(code.used)} / ${code.maxUses === null ? 'Unlimited' : esc(code.maxUses)}</span><span>${status(code)}</span></summary><div class="code-details"><h3>Redemptions</h3><div data-history>Loading…</div>${code.expiresAt ? `<p>Expires ${esc(date(code.expiresAt))}</p>` : ''}${status(code) === 'Active' ? '<button class="btn btn-ghost" type="button">Close code</button>' : ''}</div></details>`).join('') || `<p>${codes.length ? 'No matching codes.' : 'No codes created yet.'}</p>`;
+  list.querySelectorAll('.code-row').forEach(row => bindRow(row, load));
+}
+
+function bindRow(row, load) {
+  row.ontoggle = async () => {
+    if (!row.open) return;
+    const history = row.querySelector('[data-history]');
+    try {const result = await request(`${api}?id=${encodeURIComponent(row.dataset.codeId)}`); history.innerHTML = result.history.length ? `<ul>${result.history.map(item => `<li>${esc(item.email || 'Former member')} · ${esc(date(item.usedAt))}</li>`).join('')}</ul>` : '<p>No redemptions yet.</p>';}
+    catch (error) {history.textContent = error.message;}
+  };
+  const button = row.querySelector('button');
+  if (button) button.onclick = async () => {
+    if (!window.confirm('Close this code to future redemptions?')) return;
+    button.disabled = true;
+    try {await request(api, {action:'disable', id:row.dataset.codeId}); await load(); showToast('Code closed.', 'success');}
+    catch (error) {button.disabled = false; showToast(error.message, 'error');}
+  };
+}
