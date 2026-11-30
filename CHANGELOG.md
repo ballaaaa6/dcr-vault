@@ -1,3 +1,7 @@
+## 2026-11-30 - Label circular actions
+
+- Show the shared action tooltip on the favorite button and document the convention for new red circular controls.
+
 ## 2026-11-30 - Soften batch Cert text
 
 - Match the Cert text beside card names to the supporting card details.

@@ -48,3 +48,5 @@
 29. Use the shared `dialog-close` class for red corner close buttons. It sits across the top-right edge by default, with hover and click animations applied centrally. Keep the dialog overflow visible and leave viewport clearance; put scrolling content in an inner container. Full-screen viewers may retain their specialized controls. Do not duplicate the shared position or animations.
 
 30. Use the shared progressBar and updateProgressBar from src/components/progress-bar.js for determinate progress bars; supply an accessible label and update the value and maximum as work advances.
+
+31. Register new red circular icon-only action controls in the shared selector in src/components/action-tooltips.js and give each an accessible aria-label describing its action. Reuse an existing registered class where appropriate.
