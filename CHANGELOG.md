@@ -1,3 +1,7 @@
+## 2026-11-30 - Clarify invitation rewards
+
+- Highlight the 50-card reward and explain that both people receive it when a friend joins through the link.
+
 ## 2026-11-30 - Code dialog layout
 
 - Show all quantity choices when opened and arrange both fields in one row.

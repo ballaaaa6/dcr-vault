@@ -84,7 +84,7 @@ async function showInvites(body) {
   const measure = document.createElement('canvas').getContext('2d');
   measure.font = '16px Arial';
   body.closest('dialog').style.setProperty('--invite-width', `${Math.ceil(measure.measureText(url).width + 226)}px`);
-  body.innerHTML = `<p class="vault-invite-intro">Invite a friend to join your vault community.<br>Together, you each get <strong>50 more card spaces.</strong></p>
+  body.innerHTML = `<p class="vault-invite-intro"><strong>You both get +50 card spaces</strong><br>When a friend joins through your link.</p>
     <div class="search-bar vault-invite-link"><textarea id="vault-invite-link" aria-label="Your invitation link" readonly rows="1" spellcheck="false">${esc(url)}</textarea>
     <button type="button">Copy link</button></div>
     <div class="vault-invite-history"><p>${history.length} joined · +${50 * history.length} cards</p>
