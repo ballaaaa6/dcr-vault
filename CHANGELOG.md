@@ -1,3 +1,7 @@
+## 2026-11-30 - Anchor certificate backgrounds to bottom right
+
+- Align certificate background artwork to the lower right while preserving its aspect ratio.
+
 ## 2026-11-30 - Expand certificate background artwork
 
 - Add matching day and night artwork for major card games and shared game groups.
