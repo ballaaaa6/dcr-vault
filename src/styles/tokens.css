@@ -9,9 +9,9 @@
   --vault-tint-dragon:140 88 189;--vault-tint-colorless:145 145 155;--vault-tint-item:41 125 215;
   --vault-tint-supporter:213 115 46;--vault-tint-stadium:50 160 113;--vault-tint-pokemon-tool:139 94 177;
   --vault-tint-basic-energy:226 150 28;--vault-tint-special-energy:169 100 207;--vault-tint-unknown:150 103 184;
-  --vault-tint-opacity:.13;
+  --vault-tint-opacity:.36;--vault-tint-edge-opacity:.14;
 }
-:root[data-theme="dark"]{--vault-tint-opacity:.22}
+:root[data-theme="dark"]{--vault-tint-opacity:.42;--vault-tint-edge-opacity:.16}
 
 :root{--dcr-text-secondary:#435064;--dcr-placeholder:#596678;--dcr-placeholder-color:color-mix(in srgb,var(--dcr-placeholder) 50%,var(--dcr-white))}
 

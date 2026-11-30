@@ -1,3 +1,7 @@
+## 2026-11-30 - Strengthen Vault artwork gradients
+
+- Extend stronger card artwork colors to both edges in light and dark themes.
+
 ## 2026-11-30 - Add Vault artwork color gradients
 
 - Blend each unselected card row with its artwork color in light and dark themes.
