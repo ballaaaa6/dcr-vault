@@ -1,3 +1,7 @@
+## 2026-12-01 - Document Block 1 colors in English
+
+- Translate the game research and color plan into English, and document the actual color tokens and resolver behavior.
+
 ## 2026-12-01 - Color unopened Vault cards by game type
 
 - Use each game's printed color axis or a stable game and card type tint in unselected Vault rows.
