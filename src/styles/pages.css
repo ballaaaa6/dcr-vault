@@ -262,3 +262,4 @@
 .vault-select-row{position:relative;min-width:0}.vault-row-select{position:absolute;z-index:1;top:8px;right:8px}.vault-select-row .vault-row{padding-right:38px}
 
 .vault-count-highlight{color:var(--dcr-red);font-weight:700}
+.vault-slots{color:var(--dcr-text-secondary);font-weight:600}.vault-slots.is-low{color:var(--toast-warning)}.vault-slots.is-full{color:var(--dcr-red)}

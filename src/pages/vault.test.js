@@ -20,6 +20,11 @@ test('vault selection updates details without changing the URL and protects unsa
   globalThis.document = {querySelector: selector => selector === '.vault-layout' ? layout : selector === '.vault-selected' ? selected : selector === '.vault-menu[open]' ? menu : selector === '.vault-photo-panel' ? photo : detail, querySelectorAll: () => rows, getElementById: id => id === 'discard-changes-dialog' ? discardDialog : form, addEventListener: (_type, handler) => { clickHandler = handler; }, removeEventListener() {}};
   const {vault, initializeVault} = await import('./vault.js');
   const cards = [{id: 'a', name: 'First', certNumber: '00000001', frontImage: '/first.jpg'}, {id: 'b', name: 'Second', certNumber: '00000002', frontImage: '/second.jpg'}];
+  const renderCapacity = capacity => vault([], [], [], capacity);
+  assert.match(renderCapacity({used: 27, capacity: 100}), /vault-slots">73 slots left/);
+  assert.match(renderCapacity({used: 80, capacity: 100}), /vault-slots is-low">20 slots left/);
+  assert.match(renderCapacity({used: 100, capacity: 100}), /vault-slots is-full">Vault full/);
+  assert.match(renderCapacity({used: 100, capacity: null}), /vault-slots">Unlimited capacity/);
   vault(cards);
   initializeVault();
   clickHandler({target: 'inside'});

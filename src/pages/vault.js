@@ -35,8 +35,10 @@ const capacityLine = (capacity, count, note = 'Prices stay private to your accou
   if (!capacity) return `<strong class="vault-count-highlight">${count} cards</strong> · ${note}`;
   const used = capacity.used;
   const total = capacity?.capacity == null ? `${used} cards` : `${used} / ${capacity.capacity} cards`;
-  const remaining = capacity?.capacity == null ? 'Unlimited capacity' : `${Math.max(0, capacity.capacity - used)} slots left`;
-  return `<strong class="vault-count-highlight">${total} · ${remaining}</strong> · ${note}`;
+  const slots = capacity.capacity === null ? null : Math.max(0, capacity.capacity - used);
+  const state = slots === null ? '' : slots === 0 ? ' is-full' : slots <= capacity.capacity * 0.2 ? ' is-low' : '';
+  const remaining = slots === null ? 'Unlimited capacity' : slots === 0 ? 'Vault full' : `${slots} slots left`;
+  return `<strong class="vault-count-highlight">${total}</strong> · <strong class="vault-slots${state}">${remaining}</strong> · ${note}`;
 };
 let selectedId = '';
 let vaultBusy = false;
