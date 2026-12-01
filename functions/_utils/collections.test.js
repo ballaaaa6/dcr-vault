@@ -9,7 +9,7 @@ import {onRequestGet as getShared} from '../api/shared-collection/[token].js';
 
 test('collections support overlapping membership and protect ownership and locations', async () => {
   const sql = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_sessions_cards','0002_card_images','0003_card_label_metadata','0004_card_source_print_identity', '0005_identification_logs','0006_card_identification_provenance','0008_card_artist','0009_private_vault_details','0010_label_reading_fields','0011_profile_details','0012_collector_profile','0013_card_classification','0014_profile_full_photo','0016_storage_locations','0017_location_order','0018_collections','0020_collection_sharing','0022_collection_share_enabled','0027_card_favorites']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
+  for (const name of ['0001_users_sessions_cards','0002_card_images','0003_card_label_metadata','0004_card_source_print_identity', '0005_identification_logs','0006_card_identification_provenance','0008_card_artist','0009_private_vault_details','0010_label_reading_fields','0011_profile_details','0012_collector_profile','0013_card_classification','0014_profile_full_photo','0016_storage_locations','0017_location_order','0018_collections','0020_collection_sharing','0022_collection_share_enabled','0023_card_reading_fields','0027_card_favorites']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   for (const user of ['a', 'b']) {
     sql.prepare('INSERT INTO users(id,google_sub,email,created_at,updated_at) VALUES (?,?,?,?,?)').run(user,user,user,0,0);
     sql.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)').run(await tokenHash(user),user,Math.floor(Date.now()/1000)+1000,0);
@@ -45,10 +45,12 @@ test('collections support overlapping membership and protect ownership and locat
   const rotatedToken = sql.prepare('SELECT share_token FROM collections WHERE id = ?').get(second.id).share_token;
   assert.match(rotatedToken, /^[A-Za-z0-9]{8}$/);
   assert.equal((await getShared({env: {DB}, params: {token: rotatedToken}})).status, 200);
+  sql.prepare("UPDATE cards SET game = 'Pokemon', category = 'Pokemon', color_elements = ? WHERE id = 'a'").run('["Water"]');
   const shared = await getShared({env: {DB}, params: {token}});
   const publicGroup = (await shared.json()).collection;
   assert.equal(publicGroup.cards.length, 1);
-  assert.deepEqual(Object.keys(publicGroup.cards[0]).sort(), ['certNumber', 'frontImage', 'gradeLabel', 'name', 'setName', 'year'].sort());
+  assert.equal(publicGroup.cards[0].backgroundType, 'water');
+  assert.deepEqual(Object.keys(publicGroup.cards[0]).sort(), ['backgroundType', 'certNumber', 'frontImage', 'gradeLabel', 'name', 'setName', 'year'].sort());
   assert.equal((await call(onRequestPatch, 'a', 'PATCH', {id: first.id, share: false})).status, 200);
   const disabled = await getShared({env: {DB}, params: {token}});
   assert.equal(disabled.status, 404);

@@ -48,12 +48,12 @@ test('certificate lookup reads the number from the new path', () => {
 
 test('certificate background follows the public classification and clears for missing records', () => {
   globalThis.location = {pathname: '/cert/00000001', search: ''};
-  const dragon = verify([{certNumber: '00000001', name: 'Dragon', backgroundType: 'dragon'}]);
-  assert.match(dragon, /cert-background\/dragon\.webp/);
-  assert.match(dragon, /cert-background\/dark\/dragon\.webp/);
-  const unknown = verify([{certNumber: '00000001', name: 'Unknown', backgroundType: '../../bad'}]);
-  assert.match(unknown, /cert-background\/unknown\.webp/);
-  assert.match(unknown, /cert-background\/dark\/unknown\.webp/);
+  const dragon = verify([{certNumber: '00000001', name: 'Dragon', backgroundZone: 12}]);
+  assert.match(dragon, /cert-background\/zones\/12-day\.webp/);
+  assert.match(dragon, /cert-background\/zones\/12-night\.webp/);
+  const unknown = verify([{certNumber: '00000001', name: 'Unknown', backgroundZone: '../../bad'}]);
+  assert.match(unknown, /cert-background\/generic-universal\.webp/);
+  assert.match(unknown, /cert-background\/dark\/generic-universal\.webp/);
   assert.doesNotMatch(verify([]), /cert-background/);
   delete globalThis.location;
 });

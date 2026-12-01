@@ -1,3 +1,7 @@
+## 2026-12-01 - Match showcase cards to Vault artwork
+
+- Show each card’s Vault scene in showcases and use a yellow heart for the Favorites filter beside Select all.
+
 ## 2026-12-01 - Add paper-cut Vault row artwork
 
 - Use five stable paper-cut designs per color zone for full-width Vault rows in both themes.

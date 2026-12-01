@@ -117,3 +117,9 @@
 .collections-list{padding:var(--button-effect-space);margin:calc(-1 * var(--button-effect-space))}
 .collections-delete{position:absolute;top:-12px;right:-6px;z-index:2}
 #collections-delete-title{overflow-wrap:anywhere}
+
+.collection-card[data-vault-art]{background-image:linear-gradient(90deg,rgb(var(--ui-art-rgb) / .96),rgb(var(--ui-art-rgb) / .72)),var(--vault-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}
+#collection-cards-form .label-vault-toolbar{justify-content:flex-start;flex-wrap:wrap}
+#collection-cards-form .label-vault-toolbar .vault-status{margin-left:auto}
+.favorite-picker-filter .label-heart-wave{background:var(--favorite-yellow)}
+.favorite-picker-filter .label-heart svg{stroke:var(--favorite-yellow)}

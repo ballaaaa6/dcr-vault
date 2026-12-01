@@ -4,9 +4,10 @@ import {vaultImage} from '../components/card-item.js';
 import {dropdown} from '../components/dropdown.js';
 import {optionsIcon} from '../components/action-icons.js';
 import {certificatePath} from '../utils/cert.js';
+import {vaultBackground} from '../utils/vault-background.js';
 
 export function cardGrid(cards, reorder = false) {
-  return `<div class="collections-grid">${cards.map(card => `<article class="collection-card surface-card" data-sort-id="${esc(card.id)}">
+  return `<div class="collections-grid">${cards.map(card => `<article class="collection-card surface-card" data-vault-art="${esc(card.backgroundType || vaultBackground(card))}" data-sort-id="${esc(card.id)}">
     <a href="${certificatePath(card.certNumber)}" class="collection-card-photo">${vaultImage(card, 'collection-photo-empty', 'No photo')}</a>
     <h3>${esc(card.name)}</h3><p>${esc(card.setName || '—')} ${esc(card.year || '')}</p><div class="collections-sort-line"><p>${esc(card.gradeLabel || '')}</p>${reorder ? dragHandle(card.name) : ''}</div>
     </article>`).join('')}</div>`;

@@ -1,6 +1,7 @@
 import {normalizeCertNumber} from '../../_utils/cards.js';
 import {error, json, requireDatabase} from '../../_utils/http.js';
-import {vaultBackground} from '../../../src/utils/vault-background.js';
+import {vaultCanonicalColor} from '../../../src/utils/vault-canonical-color.js';
+import {vaultColorZone} from '../../../src/utils/vault-color-zone.js';
 
 export async function onRequestGet({env, params}) {
   const unavailable = requireDatabase(env);
@@ -21,7 +22,7 @@ export async function onRequestGet({env, params}) {
     cardTypeLabel: row.card_type_label, languageLabel: row.language_label,
     sourceLanguage: row.source_language, sourceFinish: row.source_finish,
     category: row.category || '', colorElements: safeColors(row.color_elements), subtypeDetail: row.subtype_detail || '',
-    backgroundType: vaultBackground({game: row.game, category: row.category, colorElements: safeColors(row.color_elements), subtypeDetail: row.subtype_detail, pokemonTypes: row.pokemon_types, trainerType: row.trainer_type, energyKind: row.energy_kind}),
+    backgroundZone: vaultColorZone(vaultCanonicalColor({game: row.game, category: row.category, colorElements: safeColors(row.color_elements), subtypeDetail: row.subtype_detail, cardTypeLabel: row.card_type_label, pokemonTypes: row.pokemon_types, trainerType: row.trainer_type, energyKind: row.energy_kind})),
     frontImage: row.has_front ? image('front') : '', backImage: row.has_back ? image('back') : '',
     cornerImages: Object.fromEntries(String(row.corner_sides || '').split(',').filter(Boolean).map(side => [side, image(side)]))}});
 }
