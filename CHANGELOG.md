@@ -1,3 +1,7 @@
+## 2026-12-01 - Match disabled Vault photo buttons
+
+- Match the disabled photo flip button to the corner button in both themes.
+
 ## 2026-12-01 - Fill Vault row backgrounds
 
 - Extend unselected Vault row colors to the full height of each card.
