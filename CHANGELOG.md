@@ -1,3 +1,7 @@
+## 2026-12-01 - Remove artwork from unselected Vault rows
+
+- Keep the existing background colors while hiding artwork in the unselected list.
+
 ## 2026-12-01 - Keep intake text effects around lettering
 
 - Replace rectangular text backgrounds with text shadows across intake card headings, labels, and notices.
