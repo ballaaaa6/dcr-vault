@@ -1,3 +1,7 @@
+## 2026-12-01 - Fill Vault row backgrounds
+
+- Extend unselected Vault row colors to the full height of each card.
+
 ## 2026-12-01 - Remove artwork from unselected Vault rows
 
 - Keep the existing background colors while hiding artwork in the unselected list.
