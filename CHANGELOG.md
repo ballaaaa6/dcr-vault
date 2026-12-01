@@ -1,3 +1,7 @@
+## 2026-12-01 - Place Vault scenes in selected-card panels
+
+- Use color-zone day and night artwork in the selected card details and photo panels, and restore the row backgrounds.
+
 ## 2026-12-01 - Add color-zone Vault scenes
 
 - Show approved day and night landscape scenes in Vault rows based on each card’s canonical color zone.

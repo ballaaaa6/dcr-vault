@@ -23,6 +23,8 @@ import {escapeHTML} from '../utils/format.js';
 import {normalizeCert} from '../utils/cert.js';
 import {vaultFinishInput, initializeVaultFinish} from '../components/vault-finish.js';
 import {vaultBackground, preloadSelectedBackgrounds} from '../utils/vault-background.js';
+import {vaultCanonicalColor} from '../utils/vault-canonical-color.js';
+import {vaultColorZone} from '../utils/vault-color-zone.js';
 import {prefetchNearbyImages} from '../utils/prefetch-images.js';
 import {confirmDiscard, discardDialog} from '../components/confirm-discard.js';
 // Lucide images icon, ISC license: https://lucide.dev/license
@@ -99,7 +101,7 @@ export function vault(cards = [], locations = [], collections = [], capacity = n
       <div class="vault-bulk-toolbar"><label class="label-select-all">${heartCheckbox('data-vault-select-all')} Select all</label><div class="vault-bulk-actions" hidden><button class="btn vault-bulk-favorite" type="button" data-vault-bulk-favorite>Favorite</button><button class="btn btn-primary" type="button" data-vault-bulk-delete></button><button class="btn btn-ghost" type="button" data-vault-bulk-cancel>Cancel</button></div></div>
       <div class="vault-layout">
         <section class="vault-list" id="vault-list" aria-label="Cards in your vault">${rows}</section>
-        <div class="vault-selected" data-vault-art="${vaultBackground(focus)}">
+        <div class="vault-selected" data-vault-art="${vaultBackground(focus)}" data-vault-zone="${vaultColorZone(vaultCanonicalColor(focus)) || ''}">
         <aside class="surface-card vault-detail" aria-label="Selected card details">${detailMarkup(focus)}</aside>
         <aside class="surface-card vault-photo-panel" aria-label="Selected card photo">${vaultPhoto(focus)}</aside>
         </div>
@@ -215,6 +217,7 @@ function selectCard(id, mode = 'item') {
   if (!card) return;
   selectedId = id;
   document.querySelector('.vault-selected').dataset.vaultArt = vaultBackground(card);
+  document.querySelector('.vault-selected').dataset.vaultZone = vaultColorZone(vaultCanonicalColor(card)) || '';
   document.querySelector('.vault-layout').classList.remove('is-unselected');
   unmountLocationInput();
   unmountCollectionInput();
