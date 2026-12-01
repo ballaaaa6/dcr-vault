@@ -1,3 +1,7 @@
+## 2026-12-01 - Keep intake text effects around lettering
+
+- Replace rectangular text backgrounds with text shadows across intake card headings, labels, and notices.
+
 ## 2026-12-01 - Use plain Pokémon compact row colors
 
 - Replace Pokémon compact row artwork with the existing category color gradient.
