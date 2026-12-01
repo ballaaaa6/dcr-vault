@@ -1,3 +1,7 @@
+## 2026-12-01 - Add quick card re-scan
+
+- Let users re-scan an identified card from its row and clarify the Cert number dice button with a tooltip.
+
 ## 2026-12-01 - Match disabled Vault photo buttons
 
 - Match the disabled photo flip button to the corner button in both themes.
