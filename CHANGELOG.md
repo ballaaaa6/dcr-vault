@@ -1,3 +1,7 @@
+## 2026-12-01 - Add color to compact Vault rows
+
+- Fade non-Pokémon card colors from the right in unselected compact Vault rows, including two-color gradients.
+
 ## 2026-12-01 - Document Block 1 colors in English
 
 - Translate the game research and color plan into English, and document the actual color tokens and resolver behavior.
