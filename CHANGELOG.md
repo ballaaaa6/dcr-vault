@@ -1,3 +1,7 @@
+## 2026-12-01 - Summarize Vault collections
+
+- Show distinct sets and games above the Vault filters alongside the existing card count.
+
 ## 2026-12-01 - Add color-zone certificate artwork
 
 - Show the approved day and night nature scenes according to each card's Vault color zone, with a universal fallback for unclassified cards.

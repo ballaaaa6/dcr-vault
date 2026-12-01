@@ -269,3 +269,7 @@
 
 :root{--reading-maple-art:url('/assets/labels/reading-maple.png')}
 :root[data-theme=dark]{--reading-maple-art:url('/assets/labels/reading-maple-dark.webp')}
+.vault-summary{margin:-8px 0 20px;padding:12px 16px;border:1px solid var(--dcr-border);border-radius:var(--radius);font-size:var(--font-size-description)}
+.vault-summary strong{font-size:var(--font-size-subheading);color:var(--ui-accent)}
+.vault-summary span{margin:0 8px;color:var(--dcr-gray)}
+.vault-summary p{margin:4px 0 0;color:var(--dcr-gray);overflow-wrap:anywhere}

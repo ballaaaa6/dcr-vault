@@ -1,3 +1,4 @@
+import {vaultSummary} from '../components/vault-summary.js';
 import {historyDialog, openHistory} from '../components/card-history.js';
 import {showToast} from '../components/toast.js';
 import {searchIcon} from '../components/search-icon.js';
@@ -89,6 +90,7 @@ export function vault(cards = [], locations = [], collections = [], capacity = n
         <a class="btn btn-primary vault-showcase" href="/showcase">${showcaseIcon()}<span>My Showcase</span></a>
         <p id="vault-count" class="page-description">${capacityLine(vaultCapacity, cards.length)}</p>
       </header>
+      <div id="vault-summary">${vaultSummary(cards)}</div>
       <form class="vault-toolbar" onsubmit="event.preventDefault(); window.__filterVault()">
         ${vaultSortSelect('vault-sort')}
         <div id="location-filter-wrap">${vaultFilter('', '', false, cards.filter(card => card.isFavorite).length)}</div>
@@ -325,6 +327,7 @@ window.__filterVault = () => {
   const note = sort.startsWith('price') ? 'Prices are grouped by currency; no conversion is applied.' : 'Prices stay private to your account and never appear on labels.';
   const shown = matches.length === activeCards.length ? '' : ` · ${matches.length} ${matches.length === 1 ? 'card' : 'cards'} shown`;
   count.innerHTML = capacityLine(vaultCapacity, activeCards.length, note) + shown;
+  document.getElementById('vault-summary').innerHTML = vaultSummary(activeCards);
 };
 
 
