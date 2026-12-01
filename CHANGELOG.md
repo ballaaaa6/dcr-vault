@@ -1,3 +1,7 @@
+## 2026-12-01 - Improve Vault selection visibility
+
+- Add a translucent white circle behind each Vault row selection heart.
+
 ## 2026-12-01 - Summarize Vault collections
 
 - Show distinct sets and games above the Vault filters alongside the existing card count.

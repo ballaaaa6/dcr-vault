@@ -259,7 +259,7 @@
 .vault-bulk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vault-bulk-actions[hidden]{display:none}
 .vault-bulk-actions .btn{padding:4px 10px;white-space:nowrap}
 .vault-bulk-actions .vault-bulk-favorite{background:var(--favorite-yellow);color:var(--ui-accent);border-color:var(--favorite-yellow)}
-.vault-select-row{position:relative;min-width:0}.vault-row-select{position:absolute;z-index:1;top:8px;right:8px}.vault-select-row .vault-row{padding-right:38px}
+.vault-select-row{position:relative;min-width:0}.vault-row-select{position:absolute;z-index:1;top:4px;right:4px;display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--dcr-white) 88%,transparent);box-shadow:var(--shadow)}.vault-select-row .vault-row{padding-right:38px}
 
 .vault-count-highlight{color:var(--ui-accent);font-weight:700}
 .vault-slots{color:var(--dcr-text-secondary);font-weight:600}.vault-slots.is-low{color:var(--toast-warning)}.vault-slots.is-full{color:var(--ui-accent)}
