@@ -1,3 +1,7 @@
+## 2026-12-01 - Restore Vault row selection contrast
+
+- Apply the existing selected and unselected opacity levels to compact color-zone artwork.
+
 ## 2026-12-01 - Add compact Vault row scenes
 
 - Show new day and night landscape artwork for all 24 color zones in compact Vault rows, while retaining the full-width color backgrounds.

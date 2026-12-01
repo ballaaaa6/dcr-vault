@@ -47,4 +47,4 @@
 :root[data-theme="dark"] .vault-row[data-vault-zone="23"]{--vault-row-scene:url(/assets/vault-background/row-zones/23-pink-night.webp)}
 .vault-row[data-vault-zone="24"]{--vault-row-scene:url(/assets/vault-background/row-zones/24-rose-red-day.webp)}
 :root[data-theme="dark"] .vault-row[data-vault-zone="24"]{--vault-row-scene:url(/assets/vault-background/row-zones/24-rose-red-night.webp)}
-.vault-layout:not(.is-unselected) .vault-row[data-vault-zone]:not([data-vault-zone=""]){background-image:linear-gradient(90deg,var(--ui-surface),transparent 80%),var(--vault-row-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}
+.vault-layout:not(.is-unselected) .vault-row[data-vault-zone]:not([data-vault-zone=""]){background-image:linear-gradient(90deg,var(--ui-surface) 0%,rgb(var(--ui-art-rgb) / calc(1 - var(--vault-tint-edge-opacity))) 50%,rgb(var(--ui-art-rgb) / calc(1 - var(--vault-compact-tint-opacity))) 100%),var(--vault-row-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}
