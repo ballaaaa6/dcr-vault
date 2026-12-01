@@ -2,6 +2,7 @@ import {formatFirstEdition} from '../utils/first-edition.js';
 import {startCardScan} from '../components/card-scan.js';
 import {identifyCardImage} from '../store/cards.js';
 import {escapeHTML} from '../utils/format.js';
+import {hasReadingValue} from '../utils/reading-priority.js';
 
 let version = 0;
 let busy = false;
@@ -68,22 +69,16 @@ function detailMarkup() {
   const inferred = (reading.inferredFields || []).join(', ');
   return `<section class="identification-read-summary"><p>Review the values and edit them if needed.</p>${inferred ? `<p>Inferred from model knowledge: ${escapeHTML(inferred)}</p>` : ''}<div class="identification-read-grid">${rows}</div></section>`;
 }
-function applyReading(fields, id) {
+function applyReading(fields, id, returned = fields) {
   const previous = reading;
   reading = {...fields, colorElements: [...(fields.colorElements || [])], inferredFields: [...(fields.inferredFields || [])]};
-  for (const key of ['category', 'colorElements', 'subtypeDetail']) if (provenance[key] === 'user') reading[key] = previous[key];
-  reading.inferredFields = reading.inferredFields.filter(key => provenance[key === 'set' ? 'setName' : key] !== 'user');
-  const selectedGame = document.getElementById('m-game').value;
-  if (provenance.game === 'user' && selectedGame && selectedGame !== fields.game) {
-    reading.category = ''; reading.colorElements = []; reading.subtypeDetail = '';
+  for (const key of ['category', 'colorElements', 'subtypeDetail']) {
+    if (!hasReadingValue(returned[key])) reading[key] = previous[key];
+    else provenance[key] = 'gemini';
   }
   requestId = id || '';
   window.__intakeIdentification = {...fields, sourceLanguage: fields.language};
   window.__intakeCatalogCard = null;
-  if (provenance.setName === 'user') {
-    const input = document.getElementById('m-setName');
-    input.value = formatFirstEdition(input.value, fields.hasFirstEdition);
-  }
   const values = {game: fields.game, language: fields.language, sourceLanguage: fields.language,
     name: fields.name, setName: fields.setName, year: fields.year,
     cardNumber: fields.cardNumber, rarity: fields.rarity, cardTypeLabel: fields.game,
@@ -91,16 +86,15 @@ function applyReading(fields, id) {
   applied = {};
   for (const [key, value] of Object.entries(values)) {
     const input = document.getElementById(`m-${key}`);
-    if ((key === 'sourceLanguage' || key === 'languageLabel') && provenance.language === 'user') continue;
-    if (key === 'cardTypeLabel' && provenance.game === 'user') continue;
-    if (!input || provenance[key] === 'user') continue;
+    const sourceKey = key === 'sourceLanguage' ? 'language' : key === 'cardTypeLabel' ? 'game' : key;
+    if (!input || !hasReadingValue(returned[key === 'languageLabel' ? 'language' : sourceKey])) continue;
     input.value = value || '';
     applied[key] = input.value;
     provenance[key] = input.value ? 'gemini' : 'unknown';
   }
   const fieldStates = Object.fromEntries(['year', 'setName'].map(key => [key,
     provenance[key] === 'user' ? 'user_preserved' : values[key] ? 'applied' : 'empty_reading']));
-  const displayed = Object.fromEntries(['name', 'setName', 'year', 'cardNumber', 'rarity'].map(key =>
+  const displayed = Object.fromEntries(['game', 'name', 'setName', 'year', 'cardNumber', 'rarity'].map(key =>
     [key, document.getElementById(`m-${key}`)?.value || '']));
   logIdentificationStage('browser', {yearSource: provenance.year === 'user' ? 'user' : fields.yearSource,
     setValueSource: provenance.setName === 'user' ? 'user' : fields.setName ? 'gemini' : '',
@@ -142,22 +136,11 @@ async function analyzeFront() {
       const merged = {...result.fields};
       for (const key of [...reviewKeys, 'category', 'subtypeDetail']) if (!merged[key]) merged[key] = before[key];
       if (!merged.colorElements?.length) merged.colorElements = before.colorElements;
-      // Keep a manually entered set name while applying the latest image reading.
-      const setBase = provenance.setName === 'user' ? before.setName : merged.setName;
-      merged.setName = formatFirstEdition(setBase, merged.hasFirstEdition);
+      merged.setName = formatFirstEdition(merged.setName, merged.hasFirstEdition);
       merged.releaseYear = merged.year;
       merged.yearSource = merged.year ? 'release' : '';
-      const userSet = provenance.setName === 'user';
-      for (const key of [...reviewKeys, 'category', 'colorElements', 'subtypeDetail']) {
-        if (key === 'setName' && userSet) continue;
-        if (JSON.stringify(merged[key]) !== JSON.stringify(before[key])) provenance[key] = 'gemini';
-      }
-      // The latest scan decides the suffix even when the base was edited by the user.
-      if (userSet) {
-        document.getElementById('m-setName').value = merged.setName;
-      }
       markChanges(before, merged);
-      applyReading(merged, result.requestId);
+      applyReading(merged, result.requestId, result.fields);
     } else applyReading(result.fields, result.requestId);
     identified = true;
   } catch (error) {

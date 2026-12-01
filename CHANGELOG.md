@@ -1,3 +1,7 @@
+## 2026-12-01 - Prioritize card identification results
+
+- Apply nonempty Gemini readings over earlier manual values and record the applied game in identification logs.
+
 ## 2026-12-01 - Improve Vault selection visibility
 
 - Add a translucent white circle behind each Vault row selection heart.
