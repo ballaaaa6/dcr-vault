@@ -91,8 +91,10 @@ test('dispatches ordered groups before any Gemini request completes', async () =
     assert.equal((await call(identify,'POST',{id:batch.id},JSON.stringify({itemIds:ids}),{'Content-Type':'application/json'})).status,202);
     await dispatchIntake(env, {launch:async job => {executions.push(executeIntake(env,job));},
       wait:ms => new Promise(resolve => setTimeout(resolve,ms < 1000 ? 1 : 5)), random:() => 0});
-    assert.deepEqual(starts,Array.from({length:4},(_,index) => ids.slice(index*5,index*5+5)));
-    assert.equal(completions.length,4);
+    assert.deepEqual(starts.flat(), ids);
+    assert.ok(starts.every(group => group.length >= 2 && group.length <= 4) ||
+      starts.slice(0, -1).every(group => group.length >= 2 && group.length <= 4) && starts.at(-1).length === 1);
+    assert.equal(completions.length, starts.length);
     completions.forEach(finish => finish());
     assert.ok((await Promise.all(executions)).every(result => result === 'done'));
   } finally { completions.forEach(finish => finish()); await Promise.allSettled(executions); globalThis.fetch = original; sql.close(); }

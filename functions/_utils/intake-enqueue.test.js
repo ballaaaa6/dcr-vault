@@ -23,11 +23,15 @@ test('groups pairs only when enabled and within payload budget', () => {
   assert.deepEqual(groupIntakeItems(items, false).map(group => group.length), [1,1,1]);
 });
 
-test('groups at most five cards and respects the combined image budget', () => {
-  const items = Array.from({length: 7}, (_, index) => ({id:String(index), byteSize:1}));
-  assert.deepEqual(groupIntakeItems(items, true).map(group => group.length), [5,2]);
-  items[2].byteSize = BATCH_MAX_IMAGE_BYTES - 1;
-  assert.deepEqual(groupIntakeItems(items, true).map(group => group.length), [2,2,3]);
+test('chooses a new target of two, three or four for each group', () => {
+  const items = Array.from({length: 10}, (_, index) => ({id:String(index), byteSize:1}));
+  const values = [0, 0.4, 0.9, 0];
+  assert.deepEqual(groupIntakeItems(items, true, () => values.shift()).map(group => group.length), [2,3,4,1]);
+});
+
+test('respects the combined image budget even when a group must contain one card', () => {
+  const items = [{byteSize:1},{byteSize:BATCH_MAX_IMAGE_BYTES},{byteSize:1},{byteSize:1}];
+  assert.deepEqual(groupIntakeItems(items, true, () => 0.99).map(group => group.length), [1,1,2]);
 });
 
 test('atomically claims cards, snapshots versions and never queues the same cards twice', async () => {

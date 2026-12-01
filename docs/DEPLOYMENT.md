@@ -33,7 +33,7 @@ Google's ID token is verified by the server before account creation. Do not repl
 - Add `INTAKE_GEMINI_API_KEYS` as a GitHub Actions secret for the worker, with each key representing a separate Gemini quota project. The per-key intake cooldown assumes this one-key-per-project mapping; it does not coordinate other clients using those projects. Never commit keys or emit them in logs.
 - Add a separate least-privilege `CLOUDFLARE_INTAKE_API_TOKEN` with Worker deployment, queue, and Workflow permissions. The existing Pages token need not gain unrelated permissions. Confirm resources and token access before release.
 - The worker consumes the queue, dispatches pending outbox messages, and runs draft cleanup every minute. Draft images are private; active drafts expire after seven days of inactivity. Object deletion is retried, and cleanup tracking survives deletion of database owners or batches.
-- Paired readings are enabled (`INTAKE_PAIR_READINGS = "true"`): up to five front images share a request, with oversized groups and ambiguous responses split into single-image jobs. Verify representative card accuracy and cross-card contamination when monitoring production.
+- Paired readings are enabled (`INTAKE_PAIR_READINGS = "true"`): each request targets a randomly chosen two to four front images; fewer may be sent when images exceed the combined size limit or cards remain, and ambiguous responses are split into single-image jobs. Verify representative card accuracy and cross-card contamination when monitoring production.
 
 ## Gemini card-reading secret
 

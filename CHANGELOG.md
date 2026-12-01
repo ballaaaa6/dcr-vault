@@ -1,3 +1,7 @@
+## 2026-12-01 - Randomize card reading group sizes
+
+- Choose two to four cards per Gemini request, subject to the image size limit and remaining cards.
+
 ## 2026-12-01 - Read up to five cards per Gemini request
 
 - Group up to five card images within the existing payload limit, with single-card fallback for ambiguous results.
