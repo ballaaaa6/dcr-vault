@@ -1,3 +1,7 @@
+## 2026-12-01 - Highlight selected compact Vault rows
+
+- Strengthen the existing game color gradient when a compact Vault row is selected.
+
 ## 2026-12-01 - Add color to compact Vault rows
 
 - Fade non-Pokémon card colors from the right in unselected compact Vault rows, including two-color gradients.

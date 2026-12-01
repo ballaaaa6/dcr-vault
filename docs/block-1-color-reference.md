@@ -81,6 +81,8 @@ Hue alone is not a complete color. The application adds a game-specific offset f
 | `--vault-game-edge-lightness-5` | 83% | 50% |
 | `--vault-tint-opacity` | .36 | .42 |
 | `--vault-tint-edge-opacity` | .14 | .16 |
+| `--vault-selected-tint-opacity` | .64 | .68 |
+| `--vault-selected-tint-middle-opacity` | .28 | .30 |
 
 ## Selection and reuse
 
