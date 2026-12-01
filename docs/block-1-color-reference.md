@@ -81,7 +81,8 @@ Hue alone is not a complete color. The application adds a game-specific offset f
 | `--vault-game-edge-lightness-5` | 83% | 50% |
 | `--vault-tint-opacity` | .36 | .42 |
 | `--vault-tint-edge-opacity` | .14 | .16 |
-| `--vault-selected-tint-opacity` | .64 | .68 |
+| `--vault-compact-tint-opacity` | .50 | .50 |
+| `--vault-selected-tint-opacity` | .80 | .80 |
 | `--vault-selected-tint-middle-opacity` | .28 | .30 |
 
 ## Selection and reuse
@@ -102,7 +103,7 @@ These outputs are taken from the resolver for the exact input shown. The hue tok
 | Disney Lorcana | `colorElements: ['Amber']` | `--vault-game-hue-gold` + 11 = 54° | 54° | 4 |
 | Magic: The Gathering | `colorElements: ['Blue', 'Red']` | `--vault-game-hue-blue` + 8 = 223° | `--vault-game-hue-red` + 8 = 13° | 5 |
 
-The gradient uses the first hue at the left edge and center and the second hue at the right edge. Edge and center opacity are listed above. These are translucent layers, so a single hex value does not describe the final composite color.
+Compact rows fade from transparent on the left through the first hue at the center to the second hue at the right edge. The center and right-edge opacity values depend on selection and theme as listed above. These are translucent layers, so a single hex value does not describe the final composite color.
 
 ## Recognized color and element names
 

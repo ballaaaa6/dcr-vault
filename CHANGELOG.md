@@ -1,3 +1,7 @@
+## 2026-12-01 - Adjust compact Vault color intensity
+
+- Set the right edge of unselected and selected compact game rows to 50% and 80% opacity.
+
 ## 2026-12-01 - Highlight selected compact Vault rows
 
 - Strengthen the existing game color gradient when a compact Vault row is selected.

@@ -17,7 +17,7 @@
   --vault-tint-supporter:213 115 46;--vault-tint-stadium:50 160 113;--vault-tint-pokemon-tool:139 94 177;
   --vault-tint-basic-energy:226 150 28;--vault-tint-special-energy:169 100 207;--vault-tint-unknown:150 103 184;
   --vault-tint-opacity:.36;--vault-tint-edge-opacity:.14;
-  --vault-selected-tint-opacity:.64;--vault-selected-tint-middle-opacity:.28;
+  --vault-compact-tint-opacity:.5;--vault-selected-tint-opacity:.8;--vault-selected-tint-middle-opacity:.28;
   --vault-game-saturation:70%;--vault-game-lightness:79%;--vault-game-edge-lightness:87%;
   --vault-game-saturation-0:70%;--vault-game-lightness-0:78%;--vault-game-edge-lightness-0:86%;
   --vault-game-saturation-1:76%;--vault-game-lightness-1:77%;--vault-game-edge-lightness-1:85%;
@@ -28,7 +28,7 @@
 }
 :root[data-theme="dark"]{--vault-tint-opacity:.42;--vault-tint-edge-opacity:.16}
 :root[data-theme="dark"]{
-  --vault-selected-tint-opacity:.68;--vault-selected-tint-middle-opacity:.3;
+  --vault-selected-tint-middle-opacity:.3;
   --vault-game-saturation:67%;--vault-game-lightness:47%;--vault-game-edge-lightness:55%;
   --vault-game-saturation-0:68%;--vault-game-lightness-0:46%;--vault-game-edge-lightness-0:55%;
   --vault-game-saturation-1:75%;--vault-game-lightness-1:44%;--vault-game-edge-lightness-1:53%;
