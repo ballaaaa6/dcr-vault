@@ -1,3 +1,7 @@
+## 2026-12-01 - Add color-zone certificate artwork
+
+- Show the approved day and night nature scenes according to each card's Vault color zone, with a universal fallback for unclassified cards.
+
 ## 2026-12-01 - Match showcase cards to Vault artwork
 
 - Show each card’s Vault scene in showcases and use a yellow heart for the Favorites filter beside Select all.
