@@ -32,6 +32,12 @@ export function renderBatch(state, openId, selected, filter) {
   picker.innerHTML = state.batches.length > 1 ? dropdown({id:'batch-switch', label:'Open batch', value:state.batch.id,
     options:state.batches.map(batch => [batch.id, `Batch from ${new Date(batch.createdAt * 1000).toLocaleString()}`])}) : '';
   const count = status => items.filter(item => item.readingStatus === status).length;
+  const identifyButton = document.querySelector('[data-batch-action="identify-all"]');
+  const starting = items.some(item => item.identifyPending);
+  const busy = starting || items.some(item => ['queued','reading'].includes(item.readingStatus));
+  const eligible = items.some(item => item.saveStatus === 'draft' && ['idle','failed'].includes(item.readingStatus) && state.images.some(image => image.itemId === item.id && image.side === 'front'));
+  identifyButton.disabled = busy || !eligible;
+  identifyButton.textContent = starting ? 'Starting…' : count('reading') ? 'Analyzing…' : count('queued') ? 'In queue…' : 'Identify cards';
   const saved = items.filter(item => item.saveStatus === 'saved').length;
   const attention = groups.failed.length;
   document.querySelector('#batch-summary').textContent = `${saved} saved · ${groups.review.length} to review · ${attention} need attention`;

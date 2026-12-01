@@ -178,7 +178,9 @@ function eligibleIds(state) {
 
 async function identify(state, ids, render) {
   if (!ids.length) {showToast('Add a front image before identifying a card.', 'warning'); return;}
-  const result = await state.identify(ids); render();
+  const pending = state.identify(ids); render();
+  let result;
+  try {result = await pending;} finally {render();}
   const detail = result.skipped.length ? `; ${result.skipped.length} could not be queued` : '';
   showToast(`${result.queued.length} card${result.queued.length === 1 ? '' : 's'} added to the reading queue${detail}.`, result.skipped.length ? 'warning' : 'success');
 }

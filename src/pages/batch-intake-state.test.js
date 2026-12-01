@@ -24,6 +24,20 @@ test('queues a large selection in bounded requests without losing results', asyn
   assert.ok(state.items.every(item => item.readingStatus === 'queued'));
 });
 
+test('prevents a second identification while the first request is starting', async () => {
+  const {state,client} = fixture();
+  let release, calls = 0;
+  client.identifyIntakeItems = async () => {calls++; await new Promise(resolve => {release = resolve;}); return {queued:['one'], skipped:[]};};
+  const first = state.identify(['one']);
+  assert.equal(state.item('one').identifyPending, true);
+  assert.deepEqual(await state.identify(['one']), {queued:[], skipped:[]});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  release(); await first;
+  assert.equal(calls, 1);
+  assert.equal(state.item('one').identifyPending, false);
+  assert.equal(state.item('one').readingStatus, 'queued');
+});
+
 test('serializes draft edits, image changes and save by item version', async () => {
   const {state,calls} = fixture();
   state.stage('one','name','Pikachu');

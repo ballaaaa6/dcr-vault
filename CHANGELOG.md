@@ -1,3 +1,7 @@
+## 2026-12-01 - Prevent repeated card identification
+
+- Disable identification controls immediately while requests start and while cards are queued or being analyzed; allow retry after completion or failure.
+
 ## 2026-12-01 - Trace batch card identification
 
 - Record batch reading responses, recovery, applied values, edits and available browser snapshots for seven days.

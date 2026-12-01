@@ -179,6 +179,9 @@ export class BatchIntakeState {
   }
 
   async identify(ids) {
+    ids = ids.filter(id => !this.item(id)?.identifyPending);
+    if (!ids.length) return {queued: [], skipped: []};
+    for (const id of ids) {const item = this.item(id); if (item) item.identifyPending = true;}
     this.active++; this.generation++;
     try {
       for (const id of ids) await this.flush(id);
@@ -189,7 +192,7 @@ export class BatchIntakeState {
         for (const id of result.queued) {const item = this.item(id); if (item) item.readingStatus = 'queued';}
       }
       return combined;
-    } finally {this.active--;}
+    } finally {for (const id of ids) {const item = this.item(id); if (item) item.identifyPending = false;} this.active--;}
   }
 
 }

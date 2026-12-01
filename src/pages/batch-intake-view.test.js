@@ -25,6 +25,17 @@ test('closed card keeps its save and remove actions visible', () => {
   assert.ok(!card.includes('batch-card-body'));
 });
 
+test('identification controls show and disable the current operation', () => {
+  const item = {id:'a',draft:{},readingStatus:'review',saveStatus:'draft',identifyPending:true};
+  const images = [{itemId:'a',side:'front',version:1}];
+  const starting = batchItemMarkup(item, images, 0, true, false);
+  assert.match(starting, /data-batch-action="identify" disabled>Starting…/);
+  for (const [status, label] of [['queued','In queue…'],['reading','Analyzing…']]) {
+    assert.ok(batchItemMarkup({...item,identifyPending:false,readingStatus:status}, images, 0, true, false).includes(`data-batch-action="identify" disabled>${label}`));
+  }
+  assert.ok(batchItemMarkup({...item,identifyPending:false}, images, 0, true, false).includes('>Re-scan</button>'));
+});
+
 
 test('quick condition and Cert controls appear only on identified draft cards', () => {
   const item = {id:'quick', draft:{gradeLabel:'NM'}, readingStatus:'review', saveStatus:'draft'};
