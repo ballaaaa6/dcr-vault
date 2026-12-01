@@ -1,3 +1,7 @@
+## 2026-12-01 - Match Pokémon compact row opacity
+
+- Apply the same selected and unselected compact row opacity stops to Pokémon artwork.
+
 ## 2026-12-01 - Adjust compact Vault color intensity
 
 - Set the right edge of unselected and selected compact game rows to 50% and 80% opacity.

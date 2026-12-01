@@ -105,6 +105,8 @@ These outputs are taken from the resolver for the exact input shown. The hue tok
 
 Compact rows fade from transparent on the left through the first hue at the center to the second hue at the right edge. The center and right-edge opacity values depend on selection and theme as listed above. These are translucent layers, so a single hex value does not describe the final composite color.
 
+Pokémon compact rows apply the same center and right-edge opacity values as a mask over the existing artwork. The artwork's own transparency also affects the final appearance.
+
 ## Recognized color and element names
 
 The resolver accepts these normalized names in `colorElements`. It also checks individual English words in a longer value. For ordinary games, the base hue receives the game-specific offset described above. The same names may be recognized in a category or subtype when no colors are recorded.
