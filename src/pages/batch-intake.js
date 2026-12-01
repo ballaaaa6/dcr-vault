@@ -25,8 +25,17 @@ export async function initializeBatchIntake(vault) {
     try { if (root.isConnected) updateCapacity(await getVaultCapacity()); } catch { /* Retry on the next update. */ }
   };
   let openId = '', filter = 'all', polling = false;
+  const loggedDisplays = new Set();
   const uploads = initializeFrontUpload(root, state, () => {filter = 'all'; render();});
-  const render = () => { renderBatch(state, openId, selected, filter); if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true); };
+  const render = () => {
+    renderBatch(state, openId, selected, filter);
+    if (cornersOpen.has(openId)) setCorners(root.querySelector('[data-batch-corner]'), true);
+    const item = state.item(openId), logId = item?.reading?.logId;
+    if (logId && !loggedDisplays.has(logId)) {
+      loggedDisplays.add(logId);
+      requestAnimationFrame(() => recordDisplayedReading(root, item, logId, loggedDisplays));
+    }
+  };
   const report = cause => showToast(cause.message || 'Could not update the card. Try again.', 'error');
   const flush = id => state.flush(id).catch(cause => {report(cause); if (state.item(id)?.conflict) render();});
   try { await state.initialize(); render(); }
@@ -172,4 +181,19 @@ async function identify(state, ids, render) {
   const result = await state.identify(ids); render();
   const detail = result.skipped.length ? `; ${result.skipped.length} could not be queued` : '';
   showToast(`${result.queued.length} card${result.queued.length === 1 ? '' : 's'} added to the reading queue${detail}.`, result.skipped.length ? 'warning' : 'success');
+}
+
+function recordDisplayedReading(root, item, logId, loggedDisplays) {
+  const card = [...root.querySelectorAll('[data-batch-item]')].find(node => node.dataset.batchItem === item.id);
+  if (!card?.querySelector('.batch-card-body')) {loggedDisplays.delete(logId); return;}
+  const values = {};
+  for (const key of ['game', 'language', 'name', 'setName', 'year', 'cardNumber', 'rarity']) {
+    const mount = card.querySelector(`[data-batch-catalog="${key}"]`);
+    const displayed = mount?.querySelector('.catalog-select__single-value');
+    if (!displayed && item.draft[key]) {loggedDisplays.delete(logId); return;}
+    values[key] = displayed?.textContent || '';
+  }
+  fetch('/api/cards/identification-log', {method:'POST', credentials:'same-origin', keepalive:true,
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({requestId:logId, stage:'browser', values})})
+    .then(response => {if (!response.ok) loggedDisplays.delete(logId);}).catch(() => loggedDisplays.delete(logId));
 }

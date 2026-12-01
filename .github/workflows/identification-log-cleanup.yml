@@ -21,4 +21,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 execute dcr-vault --remote --config wrangler.toml --command "DELETE FROM identification_logs WHERE expires_at <= unixepoch()"
+          command: d1 execute dcr-vault --remote --config wrangler.toml --command "DELETE FROM intake_reading_events WHERE expires_at <= unixepoch(); DELETE FROM identification_logs WHERE expires_at <= unixepoch()"

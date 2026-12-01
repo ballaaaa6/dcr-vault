@@ -8,11 +8,12 @@ import {onRequestGet as getBatch} from '../api/intake/batches/[id].js';
 import {onRequestPost as createItem} from '../api/intake/batches/[id]/items.js';
 import {onRequestPatch as patchItem, onRequestDelete as deleteItem} from '../api/intake/items/[id].js';
 import {onRequestPost as completeBatch} from '../api/intake/batches/[id]/complete.js';
+import {onRequestGet as getReadingLogs} from '../api/intake/reading-logs.js';
 import {onRequestPost as cancelReading} from '../api/intake/batches/[id]/cancel-reading.js';
 
 async function setup() {
   const sql = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_sessions_cards','0011_profile_details','0012_collector_profile','0014_profile_full_photo','0031_intake_batches']) {
+  for (const name of ['0001_users_sessions_cards','0011_profile_details','0012_collector_profile','0014_profile_full_photo','0031_intake_batches','0005_identification_logs','0040_intake_reading_events']) {
     sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   }
   for (const user of ['a','b']) {
@@ -110,5 +111,41 @@ test('draft responses no longer attribute user-edited fields to an AI inference'
   const data = (await (await call(getBatch,'a','GET',undefined,{id:batch.id})).json()).items[0];
   assert.deepEqual(data.reading.fields.inferredFields,[]);
   assert.deepEqual(data.reading.applied,['name']);
+  sql.close();
+});
+
+
+test('reading edits are recorded against the owner and omit certificate details', async () => {
+  const {sql, call} = await setup();
+  const batch = (await (await call(createBatch, 'a', 'POST')).json()).batch;
+  const item = (await (await call(createItem, 'a', 'POST', undefined, {id:batch.id})).json()).item;
+  const now = Math.floor(Date.now()/1000), logId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+  sql.prepare('INSERT INTO identification_logs(request_id,user_id,created_at,expires_at,model,outcome) VALUES (?,?,?,?,?,?)')
+    .run(logId,'a',now,now+1000,'model','success');
+  sql.prepare('UPDATE intake_items SET reading_json = ? WHERE id = ?').run(JSON.stringify({logId}), item.id);
+  assert.equal((await call(patchItem, 'a', 'PATCH', {version:0,fields:{game:'Riftbound',certNumber:'123'}}, {id:item.id})).status,200);
+  const event = sql.prepare('SELECT * FROM intake_reading_events WHERE request_id = ?').get(logId);
+  assert.equal(event.user_id,'a'); assert.equal(event.item_id,item.id);
+  assert.deepEqual(JSON.parse(event.event_json), {type:'edit',fields:{game:'Riftbound'}});
+  sql.close();
+});
+
+
+test('batch reading history is owner scoped and expires independently of the draft', async () => {
+  const {sql,call} = await setup();
+  const batch = (await (await call(createBatch, 'a', 'POST')).json()).batch;
+  const item = (await (await call(createItem, 'a', 'POST', undefined, {id:batch.id})).json()).item;
+  const now = Math.floor(Date.now()/1000);
+  for (const [id, expiry] of [['live',now+1000],['old',now-1]]) {
+    sql.prepare('INSERT INTO identification_logs(request_id,user_id,created_at,expires_at,model,outcome,reading_json) VALUES (?,?,?,?,?,?,?)')
+      .run(id,'a',now,expiry,'model','success',JSON.stringify({type:'batch',itemId:item.id,raw:{game:'Riftbound'}}));
+  }
+  const context = user => ({request:new Request(`https://vault.test/api/intake/reading-logs?itemId=${item.id}`, {headers:{Cookie:`dcr_session=${user}`}}),
+    env:{DB:{prepare:query => ({bind:(...values) => ({first:async () => sql.prepare(query).get(...values) || null,all:async () => ({results:sql.prepare(query).all(...values)})})})}}});
+  const own = await (await getReadingLogs(context('a'))).json();
+  assert.equal(own.logs.length,1); assert.equal(own.logs[0].request_id,'live');
+  assert.deepEqual((await (await getReadingLogs(context('b'))).json()).logs, []);
+  await call(deleteItem,'a','DELETE',undefined,{id:item.id});
+  assert.equal((await (await getReadingLogs(context('a'))).json()).logs.length,1);
   sql.close();
 });

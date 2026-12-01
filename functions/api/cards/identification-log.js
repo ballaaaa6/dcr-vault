@@ -9,7 +9,11 @@ export async function onRequestGet({request, env}) {
   const row = await env.DB.prepare(`SELECT request_id, created_at, expires_at, model, duration_ms, outcome, reading_json, browser_json, selection_json, save_json
     FROM identification_logs WHERE request_id = ? AND user_id = ? AND expires_at > ?`)
     .bind(id, session.user.id, Math.floor(Date.now() / 1000)).first();
-  return row ? json({log: row}) : json({error: 'Log not found.'}, 404);
+  if (!row) return json({error: 'Log not found.'}, 404);
+  const events = await env.DB.prepare(`SELECT created_at, event_json FROM intake_reading_events
+    WHERE request_id = ? AND user_id = ? AND expires_at > ? ORDER BY created_at, rowid`)
+    .bind(id, session.user.id, Math.floor(Date.now() / 1000)).all();
+  return json({log: row, events: events.results || []});
 }
 
 export async function onRequestPost({request, env}) {
@@ -29,8 +33,8 @@ export async function onRequestPost({request, env}) {
   const column = {browser: 'browser_json', selection: 'selection_json', save: 'save_json'}[stage];
   if (!['browser', 'selection', 'save'].includes(stage)) return json({error: 'Invalid log stage.'}, 400);
   const browser = {stage, yearSource: short(data.yearSource), setValueSource: short(data.setValueSource), match: short(data.match), selected: short(data.selected), outcome: short(data.outcome),
-    provenance: Object.fromEntries(['game', 'name', 'setName', 'year', 'series', 'cardNumber', 'rarity'].map(key => [key, short(data.provenance?.[key])])), candidates: Array.isArray(data.candidates) ? data.candidates.slice(0, 12).map(short) : [],
-    values: Object.fromEntries(['game', 'name', 'setName', 'year', 'series', 'cardNumber', 'rarity'].map(key => [key, short(data.values?.[key])])),
+    provenance: Object.fromEntries(['game', 'language', 'name', 'setName', 'year', 'series', 'cardNumber', 'rarity'].map(key => [key, short(data.provenance?.[key])])), candidates: Array.isArray(data.candidates) ? data.candidates.slice(0, 12).map(short) : [],
+    values: Object.fromEntries(['game', 'language', 'name', 'setName', 'year', 'series', 'cardNumber', 'rarity'].map(key => [key, short(data.values?.[key])])),
     fieldStates: Object.fromEntries(['year', 'series', 'setName'].map(key => [key, short(data.fieldStates?.[key])])),
     conflicts: Array.isArray(data.conflicts) ? data.conflicts.slice(0, 8).map(short) : []};
   const retry = stage === 'save' && data.outcome === 'saved'

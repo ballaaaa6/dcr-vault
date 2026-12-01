@@ -8,7 +8,7 @@ import {onRequestGet, onRequestPost} from '../api/cards/identification-log.js';
 
 test('logs are owner-scoped, bounded, and deleted at expiry', async () => {
   const sql = new DatabaseSync(':memory:');
-  for (const file of ['0001_users_sessions_cards.sql', '0011_profile_details.sql', '0012_collector_profile.sql', '0014_profile_full_photo.sql', '0005_identification_logs.sql']) {
+  for (const file of ['0001_users_sessions_cards.sql', '0011_profile_details.sql', '0012_collector_profile.sql', '0014_profile_full_photo.sql', '0005_identification_logs.sql', '0040_intake_reading_events.sql']) {
     sql.exec(readFileSync(new URL(`../../migrations/${file}`, import.meta.url), 'utf8'));
   }
   const now = Math.floor(Date.now() / 1000);
@@ -20,6 +20,7 @@ test('logs are owner-scoped, bounded, and deleted at expiry', async () => {
   }
   const DB = {prepare: query => ({bind: (...values) => ({
     first: async () => sql.prepare(query).get(...values) || null,
+    all: async () => ({results: sql.prepare(query).all(...values)}),
     run: async () => ({success: true, meta: {changes: Number(sql.prepare(query).run(...values).changes)}})
   })})};
   const requestId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -36,7 +37,10 @@ test('logs are owner-scoped, bounded, and deleted at expiry', async () => {
   assert.equal((await onRequestPost({request: req('owner', selection), env: {DB}})).status, 200);
   assert.equal((await onRequestPost({request: req('owner', failure), env: {DB}})).status, 200);
   assert.equal((await onRequestPost({request: req('owner', save), env: {DB}})).status, 200);
+  sql.prepare('INSERT INTO intake_reading_events(id,request_id,user_id,item_id,created_at,expires_at,event_json) VALUES (?,?,?,?,?,?,?)')
+    .run('event',requestId,'owner','item',now,now+1000,'{"type":"edit"}');
   const found = await (await onRequestGet({request: req('owner'), env: {DB}})).json();
+  assert.equal(found.events.length, 1);
   assert.equal(JSON.parse(found.log.browser_json).values.game, 'Riftbound: League of Legends');
   assert.equal(JSON.parse(found.log.browser_json).provenance.game, 'gemini');
   assert.equal(JSON.parse(found.log.browser_json).values.name, 'Mew');

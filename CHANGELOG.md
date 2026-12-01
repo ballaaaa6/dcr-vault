@@ -1,3 +1,8 @@
+## 2026-12-01 - Trace batch card identification
+
+- Record batch reading responses, recovery, applied values, edits and available browser snapshots for seven days.
+- Apply nonempty Gemini readings over earlier edits in batch intake.
+
 ## 2026-12-01 - Prioritize card identification results
 
 - Apply nonempty Gemini readings over earlier manual values and record the applied game in identification logs.

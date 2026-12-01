@@ -61,6 +61,7 @@ export async function runIntakeJob(env, job, onRequestStart = () => {}) {
       }
       if (!recovery) await onRequestStart();
     };
+    job.readingStartedAt = Date.now();
     const results = await analyzeBatchWithGemini(env, images, crypto.randomUUID(), rows[0].model, rows[0].contract_version, beforeRequest);
     for (const image of images) {
       const outcome = await applyIntakeResult(env.DB, job, image.id, results.get(image.id), nowSeconds());

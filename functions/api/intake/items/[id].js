@@ -1,3 +1,4 @@
+import {recordIntakeEdit} from '../../../_utils/intake-reading-log.js';
 import {error, json} from '../../../_utils/http.js';
 import {authorizeIntake, cleanDraftPatch, DRAFT_TTL_SECONDS, intakeItem, parseObject, readDraftBody} from '../../../_utils/intake-drafts.js';
 
@@ -33,9 +34,10 @@ export async function onRequestPatch({request, env, params}) {
     const latest = await findItem(env.DB, params.id, user, now);
     return json({error: 'This card changed in another session.', code: 'draft_changed', ...(latest ? {item:intakeItem(latest)} : {})}, 409);
   }
+  await recordIntakeEdit(env.DB, user, item.id, parseObject(item.reading_json).logId, patch, now);
   await env.DB.prepare("UPDATE intake_batches SET updated_at = ?, expires_at = ? WHERE id = ? AND user_id = ? AND status = 'active'")
     .bind(now, now + DRAFT_TTL_SECONDS, item.batch_id, user).run();
-  return json({item: intakeItem({...item, draft_json: JSON.stringify(draft), version: item.version + 1, updated_at: now})});
+  return json({item: intakeItem({...item, draft_json: JSON.stringify(draft), field_versions_json: JSON.stringify(versions), version: item.version + 1, updated_at: now})});
 }
 
 export async function onRequestDelete({request, env, params}) {

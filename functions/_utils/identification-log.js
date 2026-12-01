@@ -15,6 +15,6 @@ export async function recordIdentification(db, userId, entry) {
 }
 
 export async function safeRecordIdentification(db, userId, entry) {
-  try { await recordIdentification(db, userId, entry); }
-  catch (cause) { console.warn('Identification log unavailable.', {requestId: entry.requestId, code: cause?.name || 'Error'}); }
+  try { await recordIdentification(db, userId, entry); return true; }
+  catch (cause) { console.warn('Identification log unavailable.', {requestId: entry.requestId, code: cause?.name || 'Error'}); return false; }
 }

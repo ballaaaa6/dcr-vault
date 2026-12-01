@@ -15,6 +15,8 @@ test('keeps the first partial result if missing-field recovery fails', async () 
     const result = await analyzeBatchWithGemini(env, [images[0]], 'request');
     assert.equal(calls, 2);
     assert.equal(result.get('a').fields.name, 'A');
+    assert.equal(result.get('a').review.initial.name, 'A');
+    assert.equal(result.get('a').review.retryOutcome, 'upstream');
   } finally {globalThis.fetch = original;}
 });
 
@@ -32,6 +34,9 @@ test('version 3 keeps the original prompt and recovers only missing fields for t
     assert.equal(payloads[1].contents[0].parts[1].text, 'Card ID: a');
     assert.equal(results.get('a').fields.name, 'A');
     assert.equal(results.get('a').fields.rarity, 'R');
+    assert.equal(results.get('a').review.initial.rarity, '');
+    assert.equal(results.get('a').review.retry.rarity, 'R');
+    assert.equal(results.get('a').raw.name, 'A');
     assert.equal(results.get('b').fields.name, 'B');
   } finally {globalThis.fetch = original;}
 });

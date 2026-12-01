@@ -10,7 +10,7 @@ import {digestImage} from './intake-images.js';
 const empty = {game:'', language:'', set_name:'', release_year:'', has_first_edition:false, card_number:'', name:'', rarity:'', category:'', color_element:[], subtype_detail:'', inferred_fields:[]};
 async function setup(pair = false) {
   const sql = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_sessions_cards','0015_gemini_usage','0031_intake_batches','0032_intake_dispatch_milliseconds','0033_intake_key_cooldowns']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
+  for (const name of ['0001_users_sessions_cards','0015_gemini_usage','0031_intake_batches','0032_intake_dispatch_milliseconds','0033_intake_key_cooldowns','0005_identification_logs','0040_intake_reading_events']) sql.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   const now = Math.floor(Date.now()/1000);
   sql.exec("INSERT INTO users(id,google_sub,email,created_at,updated_at) VALUES ('a','a','a',0,0)");
   sql.prepare('INSERT INTO intake_batches(id,user_id,created_at,updated_at,expires_at) VALUES (?,?,?,?,?)').run('batch','a',now,now,now+1000);
@@ -33,7 +33,7 @@ async function setup(pair = false) {
   return {sql,db,env,job,now};
 }
 
-test('applies a reading without overwriting a user edit made while Gemini is running', async () => {
+test('applies a reading over a user edit made while Gemini is running', async () => {
   const {sql,env,job} = await setup(), original = globalThis.fetch;
   globalThis.fetch = async () => {
     sql.prepare('UPDATE intake_items SET draft_json = ?, field_versions_json = ?, version = 1 WHERE id = ?').run('{"name":"User name"}','{"name":1}','one');
@@ -42,7 +42,13 @@ test('applies a reading without overwriting a user edit made while Gemini is run
   try {
     assert.equal(await runIntakeJob(env,job),'done');
     const row = sql.prepare('SELECT draft_json, reading_status FROM intake_items WHERE id = ?').get('one');
-    assert.equal(JSON.parse(row.draft_json).name,'User name');
+    assert.equal(JSON.parse(row.draft_json).name,'AI name');
+    const entry = JSON.parse(sql.prepare('SELECT reading_json FROM identification_logs').get().reading_json);
+    assert.equal(entry.raw.name,'AI name'); assert.equal(entry.before.name,'User name');
+    assert.equal(entry.after.name,'AI name'); assert.ok(entry.applied.includes('name'));
+    const version = sql.prepare('SELECT field_versions_json, reading_json FROM intake_items WHERE id = ?').get('one');
+    assert.equal(JSON.parse(version.field_versions_json).name, undefined);
+    assert.ok(JSON.parse(version.reading_json).applied.includes('name'));
     assert.equal(JSON.parse(row.draft_json).setName,'Set');
     assert.equal(row.reading_status,'review');
     assert.equal(sql.prepare('SELECT status FROM intake_jobs WHERE id = ?').get(job.id).status,'done');
