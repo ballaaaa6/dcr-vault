@@ -1,3 +1,7 @@
+## 2026-12-01 - Strengthen selected compact Vault artwork
+
+- Increase artwork visibility on the selected compact row while keeping unselected opacity unchanged.
+
 ## 2026-12-01 - Restore Vault row selection contrast
 
 - Apply the existing selected and unselected opacity levels to compact color-zone artwork.
@@ -77,17 +81,9 @@
 
 - Blend each unselected card row with its artwork color in light and dark themes.
 
-## 2026-11-30 - Fix dark theme controls
-
-- Match certificate share tooltips and inline editors to the selected theme.
-
 ## 2026-11-30 - Refresh Vault card artwork
 
 - Use transparent paper-cut artwork for unselected Vault rows in both themes.
-
-## 2026-11-30 - Fix Add Card dark theme
-
-- Match text backgrounds and catalog controls to the selected theme.
 
 ## 2026-11-30 - Document certificate artwork composition
 
@@ -145,10 +141,6 @@
 ## 2026-11-30 - Hold trash animation during deletion
 
 - Keep the trash lid open while deletion or confirmation is pending, then close it when finished.
-
-## 2026-11-30 - Refine vault capacity colors
-
-- Keep remaining slots gray, highlight low capacity in orange, and show a red full state.
 
 ## 2026-11-30 - Refine vault capacity colors
 
@@ -2049,3 +2041,8 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 ## 2026-11-30 - Compact code search
 
 - Reduce the Manage Codes search field width to fit its placeholder.
+
+- Fix Add Card dark theme text backgrounds and catalog input colors.
+
+- Fix dark theme certificate share tooltips and inline editor colors.
+
