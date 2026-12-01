@@ -1,3 +1,7 @@
+## 2026-12-01 - Use plain Pokémon compact row colors
+
+- Replace Pokémon compact row artwork with the existing category color gradient.
+
 ## 2026-12-01 - Match Pokémon compact row opacity
 
 - Apply the same selected and unselected compact row opacity stops to Pokémon artwork.
