@@ -6,6 +6,12 @@
 
 - Extend unselected Vault row colors to the full height of each card.
 
+## 2026-12-01 - Assign unique Block 1 color codes
+
+- Assign globally unique six-digit HEX colors to all 199 registered games and their mapped classifications.
+- Define a non-overlapping 24-zone RGB classifier, generate matching CSS tokens, connect the canonical resolver to Vault rows, and publish the complete color register.
+- Add completeness, uniqueness, zone, and classification-resolution checks.
+
 ## 2026-12-01 - Remove artwork from unselected Vault rows
 
 - Keep the existing background colors while hiding artwork in the unselected list.
