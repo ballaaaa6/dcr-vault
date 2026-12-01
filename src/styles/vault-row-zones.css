@@ -1,0 +1,50 @@
+/* Compact Vault rows use their own color-zone artwork. */
+.vault-row[data-vault-zone="1"]{--vault-row-scene:url(/assets/vault-background/row-zones/01-black-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="1"]{--vault-row-scene:url(/assets/vault-background/row-zones/01-black-night.webp)}
+.vault-row[data-vault-zone="2"]{--vault-row-scene:url(/assets/vault-background/row-zones/02-gray-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="2"]{--vault-row-scene:url(/assets/vault-background/row-zones/02-gray-night.webp)}
+.vault-row[data-vault-zone="3"]{--vault-row-scene:url(/assets/vault-background/row-zones/03-white-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="3"]{--vault-row-scene:url(/assets/vault-background/row-zones/03-white-night.webp)}
+.vault-row[data-vault-zone="4"]{--vault-row-scene:url(/assets/vault-background/row-zones/04-brown-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="4"]{--vault-row-scene:url(/assets/vault-background/row-zones/04-brown-night.webp)}
+.vault-row[data-vault-zone="5"]{--vault-row-scene:url(/assets/vault-background/row-zones/05-red-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="5"]{--vault-row-scene:url(/assets/vault-background/row-zones/05-red-night.webp)}
+.vault-row[data-vault-zone="6"]{--vault-row-scene:url(/assets/vault-background/row-zones/06-red-orange-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="6"]{--vault-row-scene:url(/assets/vault-background/row-zones/06-red-orange-night.webp)}
+.vault-row[data-vault-zone="7"]{--vault-row-scene:url(/assets/vault-background/row-zones/07-orange-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="7"]{--vault-row-scene:url(/assets/vault-background/row-zones/07-orange-night.webp)}
+.vault-row[data-vault-zone="8"]{--vault-row-scene:url(/assets/vault-background/row-zones/08-orange-gold-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="8"]{--vault-row-scene:url(/assets/vault-background/row-zones/08-orange-gold-night.webp)}
+.vault-row[data-vault-zone="9"]{--vault-row-scene:url(/assets/vault-background/row-zones/09-gold-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="9"]{--vault-row-scene:url(/assets/vault-background/row-zones/09-gold-night.webp)}
+.vault-row[data-vault-zone="10"]{--vault-row-scene:url(/assets/vault-background/row-zones/10-yellow-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="10"]{--vault-row-scene:url(/assets/vault-background/row-zones/10-yellow-night.webp)}
+.vault-row[data-vault-zone="11"]{--vault-row-scene:url(/assets/vault-background/row-zones/11-yellow-green-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="11"]{--vault-row-scene:url(/assets/vault-background/row-zones/11-yellow-green-night.webp)}
+.vault-row[data-vault-zone="12"]{--vault-row-scene:url(/assets/vault-background/row-zones/12-green-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="12"]{--vault-row-scene:url(/assets/vault-background/row-zones/12-green-night.webp)}
+.vault-row[data-vault-zone="13"]{--vault-row-scene:url(/assets/vault-background/row-zones/13-mint-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="13"]{--vault-row-scene:url(/assets/vault-background/row-zones/13-mint-night.webp)}
+.vault-row[data-vault-zone="14"]{--vault-row-scene:url(/assets/vault-background/row-zones/14-teal-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="14"]{--vault-row-scene:url(/assets/vault-background/row-zones/14-teal-night.webp)}
+.vault-row[data-vault-zone="15"]{--vault-row-scene:url(/assets/vault-background/row-zones/15-cyan-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="15"]{--vault-row-scene:url(/assets/vault-background/row-zones/15-cyan-night.webp)}
+.vault-row[data-vault-zone="16"]{--vault-row-scene:url(/assets/vault-background/row-zones/16-water-blue-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="16"]{--vault-row-scene:url(/assets/vault-background/row-zones/16-water-blue-night.webp)}
+.vault-row[data-vault-zone="17"]{--vault-row-scene:url(/assets/vault-background/row-zones/17-blue-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="17"]{--vault-row-scene:url(/assets/vault-background/row-zones/17-blue-night.webp)}
+.vault-row[data-vault-zone="18"]{--vault-row-scene:url(/assets/vault-background/row-zones/18-indigo-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="18"]{--vault-row-scene:url(/assets/vault-background/row-zones/18-indigo-night.webp)}
+.vault-row[data-vault-zone="19"]{--vault-row-scene:url(/assets/vault-background/row-zones/19-blue-violet-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="19"]{--vault-row-scene:url(/assets/vault-background/row-zones/19-blue-violet-night.webp)}
+.vault-row[data-vault-zone="20"]{--vault-row-scene:url(/assets/vault-background/row-zones/20-purple-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="20"]{--vault-row-scene:url(/assets/vault-background/row-zones/20-purple-night.webp)}
+.vault-row[data-vault-zone="21"]{--vault-row-scene:url(/assets/vault-background/row-zones/21-purple-pink-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="21"]{--vault-row-scene:url(/assets/vault-background/row-zones/21-purple-pink-night.webp)}
+.vault-row[data-vault-zone="22"]{--vault-row-scene:url(/assets/vault-background/row-zones/22-magenta-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="22"]{--vault-row-scene:url(/assets/vault-background/row-zones/22-magenta-night.webp)}
+.vault-row[data-vault-zone="23"]{--vault-row-scene:url(/assets/vault-background/row-zones/23-pink-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="23"]{--vault-row-scene:url(/assets/vault-background/row-zones/23-pink-night.webp)}
+.vault-row[data-vault-zone="24"]{--vault-row-scene:url(/assets/vault-background/row-zones/24-rose-red-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="24"]{--vault-row-scene:url(/assets/vault-background/row-zones/24-rose-red-night.webp)}
+.vault-layout:not(.is-unselected) .vault-row[data-vault-zone]:not([data-vault-zone=""]){background-image:linear-gradient(90deg,var(--ui-surface),transparent 80%),var(--vault-row-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}

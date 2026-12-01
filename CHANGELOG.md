@@ -1,3 +1,7 @@
+## 2026-12-01 - Add compact Vault row scenes
+
+- Show new day and night landscape artwork for all 24 color zones in compact Vault rows, while retaining the full-width color backgrounds.
+
 ## 2026-12-01 - Place Vault scenes in selected-card panels
 
 - Use color-zone day and night artwork in the selected card details and photo panels, and restore the row backgrounds.
