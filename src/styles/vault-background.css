@@ -35,3 +35,55 @@
 [data-vault-art="basic-energy"]{--vault-tint:var(--vault-tint-basic-energy);--vault-paper:url(/assets/vault-background/paper-cut/basic-energy.webp);--vault-short:url(/assets/vault-background/short/basic-energy.webp);--vault-selected:url(/assets/vault-background/selected/basic-energy.webp);--vault-long:url(/assets/vault-background/long/basic-energy.webp);--vault-scene:url(/assets/vault-background/scene/basic-energy.webp)}
 [data-vault-art="special-energy"]{--vault-tint:var(--vault-tint-special-energy);--vault-paper:url(/assets/vault-background/paper-cut/special-energy.webp);--vault-short:url(/assets/vault-background/short/special-energy.webp);--vault-selected:url(/assets/vault-background/selected/special-energy.webp);--vault-long:url(/assets/vault-background/long/special-energy.webp);--vault-scene:url(/assets/vault-background/scene/special-energy.webp)}
 [data-vault-art="unknown"]{--vault-tint:var(--vault-tint-unknown);--vault-paper:url(/assets/vault-background/paper-cut/unknown.webp);--vault-short:url(/assets/vault-background/short/unknown.webp);--vault-selected:url(/assets/vault-background/selected/unknown.webp);--vault-long:url(/assets/vault-background/long/unknown.webp);--vault-scene:url(/assets/vault-background/scene/unknown.webp)}
+
+/* Color-zone scenes share their day/night composition. */
+.vault-row[data-vault-zone="1"]{--vault-scene:url(/assets/vault-background/zones/01-black-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="1"]{--vault-scene:url(/assets/vault-background/zones/01-black-night.webp)}
+.vault-row[data-vault-zone="2"]{--vault-scene:url(/assets/vault-background/zones/02-gray-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="2"]{--vault-scene:url(/assets/vault-background/zones/02-gray-night.webp)}
+.vault-row[data-vault-zone="3"]{--vault-scene:url(/assets/vault-background/zones/03-white-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="3"]{--vault-scene:url(/assets/vault-background/zones/03-white-night.webp)}
+.vault-row[data-vault-zone="4"]{--vault-scene:url(/assets/vault-background/zones/04-brown-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="4"]{--vault-scene:url(/assets/vault-background/zones/04-brown-night.webp)}
+.vault-row[data-vault-zone="5"]{--vault-scene:url(/assets/vault-background/zones/05-red-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="5"]{--vault-scene:url(/assets/vault-background/zones/05-red-night.webp)}
+.vault-row[data-vault-zone="6"]{--vault-scene:url(/assets/vault-background/zones/06-red-orange-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="6"]{--vault-scene:url(/assets/vault-background/zones/06-red-orange-night.webp)}
+.vault-row[data-vault-zone="7"]{--vault-scene:url(/assets/vault-background/zones/07-orange-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="7"]{--vault-scene:url(/assets/vault-background/zones/07-orange-night.webp)}
+.vault-row[data-vault-zone="8"]{--vault-scene:url(/assets/vault-background/zones/08-orange-gold-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="8"]{--vault-scene:url(/assets/vault-background/zones/08-orange-gold-night.webp)}
+.vault-row[data-vault-zone="9"]{--vault-scene:url(/assets/vault-background/zones/09-gold-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="9"]{--vault-scene:url(/assets/vault-background/zones/09-gold-night.webp)}
+.vault-row[data-vault-zone="10"]{--vault-scene:url(/assets/vault-background/zones/10-yellow-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="10"]{--vault-scene:url(/assets/vault-background/zones/10-yellow-night.webp)}
+.vault-row[data-vault-zone="11"]{--vault-scene:url(/assets/vault-background/zones/11-yellow-green-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="11"]{--vault-scene:url(/assets/vault-background/zones/11-yellow-green-night.webp)}
+.vault-row[data-vault-zone="12"]{--vault-scene:url(/assets/vault-background/zones/12-green-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="12"]{--vault-scene:url(/assets/vault-background/zones/12-green-night.webp)}
+.vault-row[data-vault-zone="13"]{--vault-scene:url(/assets/vault-background/zones/13-mint-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="13"]{--vault-scene:url(/assets/vault-background/zones/13-mint-night.webp)}
+.vault-row[data-vault-zone="14"]{--vault-scene:url(/assets/vault-background/zones/14-teal-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="14"]{--vault-scene:url(/assets/vault-background/zones/14-teal-night.webp)}
+.vault-row[data-vault-zone="15"]{--vault-scene:url(/assets/vault-background/zones/15-cyan-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="15"]{--vault-scene:url(/assets/vault-background/zones/15-cyan-night.webp)}
+.vault-row[data-vault-zone="16"]{--vault-scene:url(/assets/vault-background/zones/16-water-blue-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="16"]{--vault-scene:url(/assets/vault-background/zones/16-water-blue-night.webp)}
+.vault-row[data-vault-zone="17"]{--vault-scene:url(/assets/vault-background/zones/17-blue-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="17"]{--vault-scene:url(/assets/vault-background/zones/17-blue-night.webp)}
+.vault-row[data-vault-zone="18"]{--vault-scene:url(/assets/vault-background/zones/18-indigo-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="18"]{--vault-scene:url(/assets/vault-background/zones/18-indigo-night.webp)}
+.vault-row[data-vault-zone="19"]{--vault-scene:url(/assets/vault-background/zones/19-blue-violet-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="19"]{--vault-scene:url(/assets/vault-background/zones/19-blue-violet-night.webp)}
+.vault-row[data-vault-zone="20"]{--vault-scene:url(/assets/vault-background/zones/20-purple-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="20"]{--vault-scene:url(/assets/vault-background/zones/20-purple-night.webp)}
+.vault-row[data-vault-zone="21"]{--vault-scene:url(/assets/vault-background/zones/21-purple-pink-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="21"]{--vault-scene:url(/assets/vault-background/zones/21-purple-pink-night.webp)}
+.vault-row[data-vault-zone="22"]{--vault-scene:url(/assets/vault-background/zones/22-magenta-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="22"]{--vault-scene:url(/assets/vault-background/zones/22-magenta-night.webp)}
+.vault-row[data-vault-zone="23"]{--vault-scene:url(/assets/vault-background/zones/23-pink-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="23"]{--vault-scene:url(/assets/vault-background/zones/23-pink-night.webp)}
+.vault-row[data-vault-zone="24"]{--vault-scene:url(/assets/vault-background/zones/24-rose-red-day.webp)}
+:root[data-theme="dark"] .vault-row[data-vault-zone="24"]{--vault-scene:url(/assets/vault-background/zones/24-rose-red-night.webp)}
+
+.vault-layout .vault-row[data-vault-zone]:not([data-vault-zone=""]){background-image:linear-gradient(90deg,var(--ui-surface) 10%,rgb(var(--ui-art-rgb) / .75) 55%,rgb(var(--ui-art-rgb) / .35)),var(--vault-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}

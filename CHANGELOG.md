@@ -1,3 +1,7 @@
+## 2026-12-01 - Add color-zone Vault scenes
+
+- Show approved day and night landscape scenes in Vault rows based on each card’s canonical color zone.
+
 ## 2026-12-01 - Add quick card re-scan
 
 - Let users re-scan an identified card from its row and clarify the Cert number dice button with a tooltip.
