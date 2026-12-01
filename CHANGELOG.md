@@ -1,3 +1,7 @@
+## 2026-12-01 - Add paper-cut Vault row artwork
+
+- Use five stable paper-cut designs per color zone for full-width Vault rows in both themes.
+
 ## 2026-12-01 - Strengthen selected compact Vault artwork
 
 - Increase artwork visibility on the selected compact row while keeping unselected opacity unchanged.
