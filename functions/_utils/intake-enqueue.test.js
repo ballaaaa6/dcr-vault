@@ -23,6 +23,13 @@ test('groups pairs only when enabled and within payload budget', () => {
   assert.deepEqual(groupIntakeItems(items, false).map(group => group.length), [1,1,1]);
 });
 
+test('groups at most five cards and respects the combined image budget', () => {
+  const items = Array.from({length: 7}, (_, index) => ({id:String(index), byteSize:1}));
+  assert.deepEqual(groupIntakeItems(items, true).map(group => group.length), [5,2]);
+  items[2].byteSize = BATCH_MAX_IMAGE_BYTES - 1;
+  assert.deepEqual(groupIntakeItems(items, true).map(group => group.length), [2,2,3]);
+});
+
 test('atomically claims cards, snapshots versions and never queues the same cards twice', async () => {
   const {sql,db} = setup(), items = [{id:'one',byteSize:1},{id:'two',byteSize:1}];
   const job = await enqueueIntakeGroup(db,'a','batch',items,10);

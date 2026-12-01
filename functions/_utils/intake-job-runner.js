@@ -70,7 +70,7 @@ export async function runIntakeJob(env, job, onRequestStart = () => {}) {
     await finishIntakeJob(env.DB, job, nowSeconds());
     return 'done';
   } catch (cause) {
-    if (images.length === 2 && ['ambiguous_batch', 'batch_too_large'].includes(cause?.code)) {
+    if (images.length > 1 && ['ambiguous_batch', 'batch_too_large'].includes(cause?.code)) {
       if (await splitIntakeJob(env.DB, job, rows, nowSeconds())) return 'split';
     }
     await failIntakeJob(env.DB, job, cause, rows[0].attempt_count, nowSeconds());

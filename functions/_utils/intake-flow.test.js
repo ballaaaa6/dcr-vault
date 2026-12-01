@@ -73,7 +73,7 @@ test('a workflow that never signals start releases its card instead of blocking 
   } finally {sql.close();}
 });
 
-test('dispatches eight ordered pairs before any Gemini request completes', async () => {
+test('dispatches ordered groups before any Gemini request completes', async () => {
   const {sql,env,call} = await fixture(), original = globalThis.fetch, ids = [], starts = [], completions = [], executions = [];
   globalThis.fetch = async (_url, init) => {
     const parts = JSON.parse(init.body).contents[0].parts;
@@ -91,8 +91,8 @@ test('dispatches eight ordered pairs before any Gemini request completes', async
     assert.equal((await call(identify,'POST',{id:batch.id},JSON.stringify({itemIds:ids}),{'Content-Type':'application/json'})).status,202);
     await dispatchIntake(env, {launch:async job => {executions.push(executeIntake(env,job));},
       wait:ms => new Promise(resolve => setTimeout(resolve,ms < 1000 ? 1 : 5)), random:() => 0});
-    assert.deepEqual(starts,Array.from({length:8},(_,index) => ids.slice(index*2,index*2+2)));
-    assert.equal(completions.length,8);
+    assert.deepEqual(starts,Array.from({length:4},(_,index) => ids.slice(index*5,index*5+5)));
+    assert.equal(completions.length,4);
     completions.forEach(finish => finish());
     assert.ok((await Promise.all(executions)).every(result => result === 'done'));
   } finally { completions.forEach(finish => finish()); await Promise.allSettled(executions); globalThis.fetch = original; sql.close(); }

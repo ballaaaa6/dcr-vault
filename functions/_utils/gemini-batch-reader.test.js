@@ -81,3 +81,19 @@ test('uses the prompt version recorded with the queued job and rejects unknown v
     assert.equal(calls, 1);
   } finally {globalThis.fetch = original;}
 });
+
+test('sends five labeled images in one request and maps reversed results', async () => {
+  const original = globalThis.fetch, five = Array.from({length:5}, (_, i) => ({...images[0], id:String(i)}));
+  let calls = 0;
+  globalThis.fetch = async (_url, init) => {
+    calls++;
+    const ids = JSON.parse(init.body).contents[0].parts.filter(part => part.text?.startsWith('Card ID: ')).map(part => part.text.slice(9));
+    return Response.json({cards:ids.reverse().map(id => ({...empty, card_id:id, name:`Card ${id}`}))});
+  };
+  try {
+    const result = await analyzeBatchWithGemini(env, five, 'request', 'model', '2');
+    assert.equal(calls, 1);
+    for (const image of five) assert.equal(result.get(image.id).fields.name, `Card ${image.id}`);
+    await assert.rejects(analyzeBatchWithGemini(env, [...five, {...images[0], id:'six'}], 'request'), {code:'invalid_batch'});
+  } finally {globalThis.fetch = original;}
+});

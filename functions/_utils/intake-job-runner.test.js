@@ -68,6 +68,25 @@ test('ambiguous pair becomes two separately scheduled jobs', async () => {
   } finally {globalThis.fetch = original; sql.close();}
 });
 
+test('ambiguous five-card response creates five single-card jobs', async () => {
+  const {sql,env,job,now} = await setup(true), original = globalThis.fetch;
+  const digest = await digestImage(new Uint8Array([1,2,3]));
+  for (let index = 2; index < 5; index++) {
+    const id = `card${index}`;
+    sql.prepare(`INSERT INTO intake_items(id,batch_id,user_id,position,created_at,updated_at,image_version,queue_token,reading_status)
+      VALUES (?, 'batch', 'a', ?, ?, ?, 1, ?, 'reading')`).run(id,index,now,now,job.id);
+    sql.prepare(`INSERT INTO intake_images(item_id,user_id,side,object_key,content_type,byte_size,sha256,version,created_at)
+      VALUES (?, 'a', 'front', ?, 'image/jpeg', 3, ?, 1, ?)`).run(id,id,digest,now);
+    sql.prepare(`INSERT INTO intake_job_items(job_id,item_id,user_id,image_version,field_versions_json) VALUES (?, ?, 'a', 1, '{}')`).run(job.id,id);
+  }
+  globalThis.fetch = async () => Response.json({cards:[]});
+  try {
+    assert.equal(await runIntakeJob(env,job), 'split');
+    assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM intake_jobs WHERE status = 'queued'").get().n, 5);
+    assert.equal(sql.prepare("SELECT COUNT(DISTINCT queue_token) AS n FROM intake_items WHERE reading_status = 'queued'").get().n, 5);
+  } finally {globalThis.fetch = original; sql.close();}
+});
+
 test('discards a result when the front image changes during reading', async () => {
   const {sql,env,job} = await setup(), original = globalThis.fetch;
   globalThis.fetch = async () => {

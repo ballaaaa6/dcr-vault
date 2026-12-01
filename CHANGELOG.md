@@ -1,3 +1,7 @@
+## 2026-12-01 - Read up to five cards per Gemini request
+
+- Group up to five card images within the existing payload limit, with single-card fallback for ambiguous results.
+
 ## 2026-12-01 - Prevent repeated card identification
 
 - Disable identification controls immediately while requests start and while cards are queued or being analyzed; allow retry after completion or failure.

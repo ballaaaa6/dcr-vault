@@ -1,7 +1,7 @@
 
-// A malformed pair becomes separate jobs, each still requiring a scheduler lease.
+// A malformed group becomes separate jobs, each still requiring a scheduler lease.
 export async function splitIntakeJob(db, job, rows, now) {
-  if (rows.length !== 2) return false;
+  if (rows.length < 2) return false;
   const statements = [];
   for (const row of rows) {
     const child = crypto.randomUUID();

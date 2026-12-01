@@ -24,7 +24,7 @@ export async function onRequestPost({request, env, params}) {
   for (const group of groups) {
     const job = await enqueueIntakeGroup(env.DB, user, batch.id, group, now);
     if (job) queued.push(...group.map(item => item.id));
-    else if (group.length === 2) {
+    else if (group.length > 1) {
       for (const item of group) {
         if (await enqueueIntakeGroup(env.DB, user, batch.id, [item], now)) queued.push(item.id);
         else skipped.push(item.id);

@@ -1,4 +1,4 @@
-import {BATCH_READING_VERSION} from './batch-reading-contract.js';
+import {BATCH_READING_VERSION, BATCH_MAX_CARDS} from './batch-reading-contract.js';
 import {BATCH_MAX_IMAGE_BYTES} from './gemini-batch-reader.js';
 import {MODEL} from './gemini-card-reader.js';
 
@@ -6,7 +6,7 @@ export function groupIntakeItems(items, pairEnabled) {
   const groups = [];
   for (const item of items) {
     const last = groups.at(-1);
-    if (pairEnabled && last?.length === 1 && last[0].byteSize + item.byteSize <= BATCH_MAX_IMAGE_BYTES) last.push(item);
+    if (pairEnabled && last && last.length < BATCH_MAX_CARDS && last.reduce((sum, entry) => sum + entry.byteSize, 0) + item.byteSize <= BATCH_MAX_IMAGE_BYTES) last.push(item);
     else groups.push([item]);
   }
   return groups;

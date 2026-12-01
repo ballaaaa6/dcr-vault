@@ -1,10 +1,10 @@
-import {BATCH_READING_PROMPTS, BATCH_READING_SCHEMA, BATCH_READING_VERSION, mapBatchReadings} from './batch-reading-contract.js';
+import {BATCH_READING_PROMPTS, BATCH_READING_SCHEMA, BATCH_READING_VERSION, BATCH_MAX_CARDS, mapBatchReadings} from './batch-reading-contract.js';
 import {configuredApiKeys, MODEL, outputText, postGemini, readingError} from './gemini-card-reader.js';
 import {recordAttempt} from './gemini-usage.js';
 import {selectIntakeKey} from './intake-key-selection.js';
 import {normalizeCardReading} from './card-reader-normalization.js';
 
-// Leave room for base64 expansion and the prompt; larger pairs must be split.
+// Leave room for base64 expansion and the prompt; larger groups must be split.
 export const BATCH_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -17,7 +17,7 @@ function encodeBytes(bytes) {
 }
 
 function validateImages(images) {
-  if (!Array.isArray(images) || images.length < 1 || images.length > 2) throw readingError('invalid_batch', 400);
+  if (!Array.isArray(images) || images.length < 1 || images.length > BATCH_MAX_CARDS) throw readingError('invalid_batch', 400);
   const ids = new Set(); let size = 0;
   for (const image of images) {
     if (!image || typeof image.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(image.id) || ids.has(image.id) ||
