@@ -15,6 +15,7 @@
 .vault-row[aria-pressed=true]{border-color:var(--dcr-red)}
 .vault-row[aria-pressed=true] .row-arrow{color:var(--dcr-white)}
 .vault-row[aria-pressed=true] .badge{background:var(--ui-surface);color:var(--dcr-red)}
+.vault-row .badge,.vault-row[aria-pressed=true] .badge{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:125px;height:43px;padding:0 20px;background:transparent url('/assets/vault-condition-wave.webp') center / contain no-repeat;color:var(--dcr-black);border-radius:0;font-size:var(--font-size-small);white-space:nowrap}
 .vault-selected[data-vault-art]>.vault-detail,.vault-selected[data-vault-art]>.vault-photo-panel{background-image:linear-gradient(90deg,rgb(var(--ui-art-rgb) / .96),rgb(var(--ui-art-rgb) / .72)),var(--vault-scene);background-position:center,right center;background-size:cover;background-repeat:no-repeat}
 .vault-selected[data-vault-art] .vault-detail-photo{background:transparent}
 [data-vault-art="grass"]{--vault-tint:var(--vault-tint-grass);--vault-paper:url(/assets/vault-background/paper-cut/grass.webp);--vault-short:url(/assets/vault-background/short/grass.webp);--vault-selected:url(/assets/vault-background/selected/grass.webp);--vault-long:url(/assets/vault-background/long/grass.webp);--vault-scene:url(/assets/vault-background/scene/grass.webp)}

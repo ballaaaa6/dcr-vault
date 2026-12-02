@@ -1,3 +1,7 @@
+## 2026-12-02 - Add wave condition badges
+
+- Give Vault condition badges a consistent pop-up paper wave design.
+
 ## 2026-12-02 - Explain disabled Add card buttons
 
 - Show missing details in the card summary and matching hover guidance on disabled Add card buttons.
@@ -2098,4 +2102,8 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 - Fix Add Card dark theme text backgrounds and catalog input colors.
 
 - Fix dark theme certificate share tooltips and inline editor colors.
+
+## 2026-12-02 - Add wave condition badges
+
+- Give Vault condition badges a consistent pop-up paper wave design.
 
