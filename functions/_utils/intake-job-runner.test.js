@@ -124,6 +124,37 @@ test('quota delays the job instead of immediately retrying', async () => {
   } finally {globalThis.fetch = original; sql.close();}
 });
 
+test('switches keys after quota and completes the same job', async () => {
+  const {sql,env,job} = await setup(), original = globalThis.fetch, keys = [];
+  env.GEMINI_API_KEY = ''; env.GEMINI_API_KEYS = 'first-key\nsecond-key';
+  globalThis.fetch = async (_url, init) => {
+    keys.push(init.headers['x-goog-api-key']);
+    if (keys.length === 1) return Response.json({error:{status:'RESOURCE_EXHAUSTED'}},{status:429});
+    return Response.json({cards:[{...empty,card_id:'one',game:'Pokemon',language:'English',name:'Card',set_name:'Set',release_year:'2020',card_number:'1',rarity:'R'}]});
+  };
+  let signals = 0;
+  try {
+    assert.equal(await runIntakeJob(env,job,async () => {signals++;}),'done');
+    assert.deepEqual(keys,['first-key','second-key']); assert.equal(signals,1);
+    assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM intake_key_cooldowns').get().n,1);
+    assert.equal(sql.prepare('SELECT status FROM intake_jobs WHERE id = ?').get(job.id).status,'done');
+    assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM gemini_attempts').get().n,2);
+  } finally {globalThis.fetch = original; sql.close();}
+});
+
+test('tries each available key once before waiting for quota', async () => {
+  const {sql,env,job,now} = await setup(), original = globalThis.fetch, keys = [];
+  env.GEMINI_API_KEY = ''; env.GEMINI_API_KEYS = 'first-key\nsecond-key';
+  globalThis.fetch = async (_url, init) => {keys.push(init.headers['x-goog-api-key']); return Response.json({error:{status:'RESOURCE_EXHAUSTED'}},{status:429});};
+  try {
+    assert.equal(await runIntakeJob(env,job),'failed');
+    assert.deepEqual(keys,['first-key','second-key']);
+    assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM intake_key_cooldowns').get().n,2);
+    const row = sql.prepare('SELECT status,next_attempt_at FROM intake_jobs WHERE id = ?').get(job.id);
+    assert.equal(row.status,'waiting'); assert.ok(row.next_attempt_at >= now + 300);
+  } finally {globalThis.fetch = original; sql.close();}
+});
+
 test('does not send corrupted image bytes to the provider', async () => {
   const {sql,env,job} = await setup(), original = globalThis.fetch; let calls = 0;
   env.INTAKE_IMAGES.get = async () => ({arrayBuffer:async () => new Uint8Array([3,2,1]).buffer});

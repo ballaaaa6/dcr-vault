@@ -1,7 +1,7 @@
 import {BATCH_READING_PROMPTS, BATCH_READING_SCHEMA, BATCH_READING_VERSION, BATCH_MAX_CARDS, mapBatchReadings} from './batch-reading-contract.js';
 import {configuredApiKeys, MODEL, outputText, postGemini, readingError} from './gemini-card-reader.js';
 import {recordAttempt} from './gemini-usage.js';
-import {selectIntakeKey} from './intake-key-selection.js';
+import {selectIntakeKey, coolDownIntakeKey} from './intake-key-selection.js';
 import {normalizeCardReading} from './card-reader-normalization.js';
 
 // Leave room for base64 expansion and the prompt; larger groups must be split.
@@ -41,20 +41,30 @@ function parseBatch(output) {
   try { return JSON.parse(outputText(output).trim()); } catch { return null; }
 }
 
-// Exactly one provider attempt. Scheduling, retry budgets and fallback belong to the caller.
+async function requestWithAvailableKeys(env, keys, payload, requestId, model, beforeRequest, recovery) {
+  const attempted = new Set();
+  while (attempted.size < keys.length) {
+    const {slot, keyId} = await selectIntakeKey(env, keys, undefined, attempted);
+    attempted.add(slot);
+    const track = (outcome, status, usage) => recordAttempt(env.DB, {requestId, slot, keyId, outcome, status, usage, model});
+    if (beforeRequest) await beforeRequest(recovery);
+    try { return await postGemini(keys[slot], payload, track, model); }
+    catch (cause) {
+      if (cause?.code !== 'quota') throw cause;
+      await coolDownIntakeKey(env.DB, keyId);
+    }
+  }
+  throw readingError('quota', 429);
+}
+
 export async function analyzeBatchWithGemini(env, images, requestId, model = MODEL, contractVersion = BATCH_READING_VERSION, beforeRequest, overridePrompt) {
   validateImages(images);
   const prompt = overridePrompt || BATCH_READING_PROMPTS[contractVersion];
   if (!prompt) throw readingError('unsupported_contract', 400);
   const keys = configuredApiKeys(env);
   if (!keys.length) throw readingError('not_configured', 503);
-  const {slot, keyId} = await selectIntakeKey(env, keys);
-  const track = (outcome, status, usage) => recordAttempt(env.DB, {requestId, slot, keyId, outcome, status, usage, model});
   const payload = batchPayload(images, prompt);
-  if (beforeRequest) await beforeRequest(Boolean(overridePrompt));
-  let output;
-  try { output = await postGemini(keys[slot], payload, track, model); }
-  catch (cause) { if (cause?.code === 'quota') cause.keyId = keyId; throw cause; }
+  const output = await requestWithAvailableKeys(env, keys, payload, requestId, model, beforeRequest, Boolean(overridePrompt));
   const results = mapBatchReadings(images.map(image => image.id), parseBatch(output));
   if (!results) throw readingError('ambiguous_batch', 422);
   if (contractVersion === '3' && !overridePrompt) await recoverMissing(env, images, results, model, beforeRequest, prompt);

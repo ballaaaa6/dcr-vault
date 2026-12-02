@@ -53,13 +53,14 @@ export async function runIntakeJob(env, job, onRequestStart = () => {}) {
     images = loaded.images; const {invalid} = loaded;
     for (const entry of invalid) await failImage(env.DB, job, entry, nowSeconds());
     if (!images.length) { await finishIntakeJob(env.DB, job, nowSeconds()); return 'empty'; }
+    let signalled = false;
     const beforeRequest = async (recovery = false) => {
       await admitIntakeRequest(env.DB, job);
       const current = await getJobInputs(env, job, nowSeconds());
       if (current.length !== images.length || images.some(image => !current.some(row => row.id === image.id))) {
         throw Object.assign(new Error('Reading was cancelled or changed'), {code:'reading_changed'});
       }
-      if (!recovery) await onRequestStart();
+      if (!recovery && !signalled) { await onRequestStart(); signalled = true; }
     };
     job.readingStartedAt = Date.now();
     const results = await analyzeBatchWithGemini(env, images, crypto.randomUUID(), rows[0].model, rows[0].contract_version, beforeRequest);

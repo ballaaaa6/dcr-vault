@@ -1,3 +1,7 @@
+## Intake quota failover - 2026-12-02
+
+- Switch to another available Gemini key immediately when a card reading encounters quota, while cooling down the affected key and retaining the queue wait when all keys are unavailable.
+
 ## Create code clear button - 2026-11-30
 
 - Keep quantity clear buttons centered in their inputs when their dropdown menus expand.
