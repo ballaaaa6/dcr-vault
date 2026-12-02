@@ -16,7 +16,7 @@ export function batchSaveHint(item, items, images) {
   if (item.identifyPending || ['queued', 'reading'].includes(item.readingStatus)) return 'Waiting for identification to finish.';
   if (!images.some(image => image.itemId === item.id && image.side === 'front')) return 'Add a front image.';
   const missing = missingBatchFields(item);
-  if (missing.length) return `Complete: ${missing.join(', ')}`;
+  if (missing.length) return `Missing: ${missing.join(', ')}`;
   const cert = normalizeCert(item.draft.certNumber);
   if (items.some(other => other.id !== item.id && other.saveStatus !== 'saved' && normalizeCert(other.draft.certNumber) === cert)) return 'Cert number is duplicated in this batch.';
   return '';

@@ -37,3 +37,6 @@
 .batch-title [data-batch-cert-label]{color:var(--dcr-text-secondary);font-size:var(--font-size-description);font-weight:400}
 
 .batch-intake-page .batch-card .btn[data-batch-action="save"]:disabled{background:var(--dcr-border);border-color:var(--dcr-border);color:var(--dcr-gray);box-shadow:none;transform:none;cursor:not-allowed}
+
+.batch-save-host{display:inline-flex;position:relative;flex:none}.batch-save-host .batch-save-tooltip{left:auto;right:0;transform:translateY(4px)}.batch-save-host .batch-save-tooltip::after{left:auto;right:36px;transform:none}.batch-save-host .batch-save-tooltip[hidden]{display:none}
+@media(any-hover:hover) and (any-pointer:fine){.batch-save-host:hover .batch-save-tooltip{transform:translateY(0)}}

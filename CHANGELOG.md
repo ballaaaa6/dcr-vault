@@ -1,3 +1,7 @@
+## 2026-12-02 - Explain disabled Add card buttons
+
+- Show missing details in the card summary and matching hover guidance on disabled Add card buttons.
+
 ## 2026-12-02 - Clarify disabled Add card buttons
 
 - Show disabled batch Add card buttons in gray in both card views.

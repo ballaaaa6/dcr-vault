@@ -106,6 +106,8 @@ export function updateBatchSaveControls(state) {
     if (!item || item.saveStatus === 'saved') return;
     const hint = item.validationError || batchSaveHint(item, state.items, state.images);
     card.querySelectorAll('[data-batch-action="save"]').forEach(button => {button.disabled = !batchReady(item, state.items, state.images);});
+    const tooltipHint = batchReady(item, state.items, state.images) ? '' : hint;
+    card.querySelectorAll('[data-batch-tooltip]').forEach(tooltip => {tooltip.textContent = tooltipHint; tooltip.hidden = !tooltipHint;});
     const message = card.querySelector('[data-batch-save-hint]');
     message.textContent = hint; message.hidden = !hint;
   });

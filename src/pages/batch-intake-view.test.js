@@ -60,8 +60,9 @@ test('both save controls reflect readiness and explain missing details', () => {
   const item = {id:'a',saveStatus:'draft',readingStatus:'review',draft:{game:'Pokémon',language:'English',year:'2020',setName:'Set',cardNumber:'1',name:'A',rarity:'Rare',gradeLabel:'NM',certNumber:'12'}};
   const images = [{itemId:'a',side:'front'}];
   const incomplete = batchItemMarkup({...item,draft:{...item.draft,gradeLabel:''}}, images, 0, true, false);
-  assert.equal((incomplete.match(/data-batch-action="save" disabled/g) || []).length, 2);
-  assert.match(incomplete, /Complete: Condition \/ Grade/);
+  assert.equal((incomplete.match(/data-batch-action="save"[^>]* disabled/g) || []).length, 2);
+  assert.match(incomplete, /Missing: Condition \/ Grade/);
+  assert.equal((incomplete.match(/role="tooltip" data-batch-tooltip >Missing: Condition \/ Grade/g) || []).length, 2);
   const ready = batchItemMarkup(item, images, 0, true, false);
-  assert.equal((ready.match(/data-batch-action="save" disabled/g) || []).length, 0);
+  assert.equal((ready.match(/data-batch-action="save"[^>]* disabled/g) || []).length, 0);
 });
