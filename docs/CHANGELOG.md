@@ -1,3 +1,7 @@
+## Pack image preparation - 2026-12-02
+
+- Prepare drawn card images before allowing the pack to be opened.
+
 ## Alphenex source animation - 2026-12-02
 
 - Use the original Alphenex peel, ribbon, rainbow, confetti, card trajectory, and pack spring routines with Vault artwork and cards.

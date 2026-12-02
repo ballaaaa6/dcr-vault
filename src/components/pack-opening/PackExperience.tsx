@@ -18,6 +18,13 @@ export interface PackExperienceProps {
 
 type Phase = "browsing" | "selecting" | "selected" | "tearing" | "rip-delay" | "rays" | "revealed" | "error";
 
+function preloadCardImage(src?: string): Promise<boolean> {
+  if (!src) return Promise.resolve(false);
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(() => true, () => false);
+}
+
 function Arrow() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
 }
@@ -39,6 +46,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const count = designs.length;
   const midpoint = Math.floor(count / 2);
   const [drawnCards, setDrawnCards] = useState<typeof cards>([]);
+  const [cardsReady, setCardsReady] = useState(false);
   const card = drawnCards[0];
   const [phase, setPhase] = useState<Phase>("browsing");
   const [active, setActive] = useState(0);
@@ -81,6 +89,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     tearGesture.current = null;
     drawing.current = false;
     setImage(null);
+    setCardsReady(false);
     setTear(0);
     tearTargetProgress.current = 0;
     setHeldStrip(null);
@@ -135,8 +144,8 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     }, 750);
   }, [phase]);
   useEffect(() => {
-    if (phase === "selected") tearTarget.current?.focus({ preventScroll: true });
-  }, [phase]);
+    if (phase === "selected" && cardsReady) tearTarget.current?.focus({ preventScroll: true });
+  }, [phase, cardsReady]);
   useEffect(() => {
     if (!fallback || !["selected", "tearing"].includes(phase)) return;
     const measure = () => {
@@ -182,6 +191,23 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     return visibleTimeout(() => setPhase(current => current === "rays" ? "revealed" : current), 2200);
   }, [phase]);
 
+  useEffect(() => {
+    if (selected === null) return;
+    let cancelled = false;
+    const shuffled = [...cards];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+    }
+    const drawn = shuffled.slice(0, 5);
+    Promise.all(drawn.map(card => preloadCardImage(card.frontImage))).then(loaded => {
+      if (cancelled) return;
+      setDrawnCards(drawn.map((card, index) => loaded[index] ? card : {...card, frontImage: undefined}));
+      setCardsReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [selected, cards]);
+
   function select(index: number) {
     if (phaseRef.current !== "browsing" || !ready) return;
     setActive(index);
@@ -193,14 +219,8 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     else controls.current?.step(direction);
   }
   function completeTear() {
-    if (drawing.current || !["selected", "tearing"].includes(phaseRef.current)) return;
+    if (drawing.current || !cardsReady || !["selected", "tearing"].includes(phaseRef.current)) return;
     drawing.current = true;
-    const shuffled = [...cards];
-    for (let index = shuffled.length - 1; index > 0; index--) {
-      const swap = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
-    }
-    setDrawnCards(shuffled.slice(0, 5));
     setBurstBounds(bounds);
     setTear(1);
     setPackExiting(true);
@@ -240,7 +260,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     };
   }, [ribbon]);
   function startTear(event: PointerEvent<HTMLButtonElement>) {
-    if (!["selected", "tearing"].includes(phaseRef.current) || !event.isPrimary || event.button !== 0) return;
+    if (!cardsReady || !["selected", "tearing"].includes(phaseRef.current) || !event.isPrimary || event.button !== 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const dotX = rect.left + rect.width * tear;
     if (Math.abs(event.clientX - dotX) > Math.max(30, rect.width * 0.15)) return;
@@ -307,7 +327,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
       </div> : null}
       {!ready ? <p className="tcg-loading" role="status">Preparing packs…</p> : null}
       {immersive && ["selected", "tearing"].includes(phase) ? <>
-        <button ref={tearTarget} className="tcg-tear" style={{...seamStyle, "--tear-progress": tear} as CSSProperties} aria-label="Tear open this pack" aria-describedby={tearHintId}
+        <button ref={tearTarget} className="tcg-tear" style={{...seamStyle, "--tear-progress": tear} as CSSProperties} aria-label="Tear open this pack" aria-describedby={tearHintId} disabled={!cardsReady}
           onPointerDown={startTear} onPointerMove={moveTear} onPointerUp={endTear} onPointerCancel={endTear} onLostPointerCapture={endTear}
           onClick={event => { if (event.detail === 0) completeTear(); }}>
           <span className="tcg-tear-label">Start here</span>
@@ -316,7 +336,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
           <span className="tcg-tear-dot" style={{ left: `${tear * 100}%` }} aria-hidden="true"><Arrow /></span>
           {phase === "selected" ? <span className="tcg-gesture" aria-hidden="true"><Arrow /></span> : null}
         </button>
-        <p id={tearHintId} className="tcg-opening-hint">Drag from the dot to the right to rip open<span className="tcg-keyboard-hint"> · or press Enter</span></p>
+        <p id={tearHintId} className="tcg-opening-hint" role="status">{cardsReady ? <>Drag from the dot to the right to rip open<span className="tcg-keyboard-hint"> · or press Enter</span></> : "Preparing cards…"}</p>
       </> : null}
       {!immersive ? <>
         <p className="tcg-browse-hint" aria-hidden="true">Drag to explore. Choose a pack.</p>
