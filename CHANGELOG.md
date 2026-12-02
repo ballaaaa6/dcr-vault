@@ -1,3 +1,7 @@
+## 2026-12-02 - Restore condition badges
+
+- Restore the original red condition badges in the Vault.
+
 ## 2026-12-02 - Add wave condition badges
 
 - Give Vault condition badges a consistent pop-up paper wave design.
@@ -2106,4 +2110,8 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 ## 2026-12-02 - Add wave condition badges
 
 - Give Vault condition badges a consistent pop-up paper wave design.
+
+## 2026-12-02 - Restore condition badges
+
+- Restore the original red condition badges in the Vault.
 
