@@ -1,3 +1,7 @@
+## Premium vault pack experience - 2026-12-03
+
+- Bring the approved seven-pack selection, raised glowing hover, dark stage, and gold reveal into the Vault while retaining the existing perforated tear and real card results.
+
 ## Pack image preparation - 2026-12-02
 
 - Prepare drawn card images before allowing the pack to be opened.

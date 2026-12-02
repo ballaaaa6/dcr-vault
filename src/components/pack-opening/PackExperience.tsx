@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import PackScene, { type PackBounds, type PackSceneHandle } from "./pack-scene";
 import { PackResults } from "./PackResults";
-import { RainbowBurst } from "./RainbowBurst";
 import { PeelingStrip } from "./PeelingStrip";
 import { FoilRibbon } from "./FoilRibbon";
 import { visibleTimeout } from "./effects/visible-timeout";
@@ -36,11 +35,11 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
       name: `Pack ${index + 1}`,
       front: packFront,
     }));
-    for (let index = choices.length - 1; index > 0; index--) {
-      const swap = Math.floor(Math.random() * (index + 1));
-      [choices[index], choices[swap]] = [choices[swap], choices[index]];
-    }
-    return choices.slice(0, 5);
+    const order = ["Groudon", "Rayquaza", "Blastoise", "Charizard", "Venusaur", "Lugia", "Kyogre"];
+    return choices.sort((a, b) => {
+      const aIndex = order.indexOf(a.name), bIndex = order.indexOf(b.name);
+      return (aIndex < 0 ? order.length : aIndex) - (bIndex < 0 ? order.length : bIndex);
+    });
   }, [packs, packFront, packRound]);
   const fronts = useMemo(() => designs.map(design => design.front), [designs]);
   const count = designs.length;
@@ -49,7 +48,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const [cardsReady, setCardsReady] = useState(false);
   const card = drawnCards[0];
   const [phase, setPhase] = useState<Phase>("browsing");
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(midpoint);
   const [selected, setSelected] = useState<number | null>(null);
   const [tear, setTear] = useState(0);
   const [heldStrip, setHeldStrip] = useState<{x: number; y: number} | null>(null);
@@ -99,11 +98,11 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     setBurstBounds(null);
     setBounds(null);
     setSelected(null);
-    setActive(0);
+    setActive(midpoint);
     setSceneVersion(value => value + 1);
     restoreFocus.current = true;
     setPhase("browsing");
-  }, []);
+  }, [midpoint]);
 
   const openAnother = useCallback(() => {
     setPackRound(value => value + 1);
@@ -214,10 +213,6 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     setSelected(index);
     setPhase("selecting");
   }
-  function step(direction: number) {
-    if (fallback) setActive(index => (index + direction + count) % count);
-    else controls.current?.step(direction);
-  }
   function completeTear() {
     if (drawing.current || !cardsReady || !["selected", "tearing"].includes(phaseRef.current)) return;
     drawing.current = true;
@@ -293,13 +288,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   }
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") { event.preventDefault(); if (immersive) reset(); else onClose(); }
-    if (!immersive && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); select(active); }
-    if (!immersive && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-      event.preventDefault();
-      const direction = event.key === "ArrowRight" ? 1 : -1;
-      if (event.shiftKey && !fallback) controls.current?.spin(direction);
-      else step(direction);
-    }
+    if (!immersive && event.target === root.current && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); select(active); }
     if (event.key !== "Tab") return;
     const buttons = Array.from(root.current?.querySelectorAll<HTMLElement>("button:not([disabled]), [tabindex='0']") ?? []).filter(element => element.getClientRects().length);
     const first = buttons[0], last = buttons.at(-1);
@@ -313,8 +302,15 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     data-pack-exiting={packExiting || undefined} data-peeling={tear > 0 || undefined} data-fallback={fallback || undefined} data-ready={ready || undefined} data-active-pack={active + 1}
     tabIndex={immersive ? -1 : 0} aria-roledescription={immersive ? undefined : "carousel"} aria-describedby={!immersive ? helpId : undefined}
     role="dialog" aria-modal="true" aria-label={immersive ? "Open a mystery pack" : "Vault mystery packs"} onKeyDown={keyDown}>
+    <div className="tcg-ambient" aria-hidden="true"><i /><i /><span /></div>
+    {!immersive ? <div className="tcg-selection" aria-label="Choose a pack">
+      {designs.map((design, index) => <button type="button" key={design.name + index} className="tcg-choice" aria-label={`Select ${design.name} pack`} disabled={!ready}
+        style={{"--position": index - midpoint, "--distance": Math.abs(index - midpoint)} as CSSProperties} onFocus={() => setActive(index)} onClick={() => select(index)}>
+        <img src={design.front} alt="" draggable={false} />
+      </button>)}
+    </div> : null}
     {!fallback ? <PackScene fronts={fronts} back={packBack} selected={selected} tear={tear} tearTarget={tearTargetProgress.current} heldStrip={heldStrip} hideStrip={Boolean(ribbon) || tear > 0} opening={packExiting} reduced={reducedMotion}
-      paused={showingReveal && !packExiting} resetVersion={sceneVersion} controls={controls} onSelect={select} onActive={setActive} onBounds={setBounds}
+      paused={showingReveal && !packExiting} resetVersion={sceneVersion} controls={controls} onSelect={select} onActive={onPrepared} onBounds={setBounds}
       onPrepared={onPrepared} onReady={onReady} onOpened={onOpened} onUnavailable={onUnavailable} /> : null}
     {!showingReveal || packExiting ? <>
       {fallback ? <div className="tcg-flat-packs" style={{ "--tear": tear } as CSSProperties}>
@@ -340,12 +336,12 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
       </> : null}
       {!immersive ? <>
         <p className="tcg-browse-hint" aria-hidden="true">Drag to explore. Choose a pack.</p>
-        <span id={helpId} className="sr-only">Drag the front pack to turn it. Drag outside it or use the arrow keys to browse. Shift and an arrow key turns the front pack. Click a pack or press Enter or Space to select it.</span>
+        <span id={helpId} className="sr-only">Use Tab to choose a pack, then press Enter or Space to select it.</span>
         <span className="sr-only" aria-live="polite">{designs[active]?.name}. Pack {active + 1} of {count}.</span>
       </> : null}
     </> : null}
     {showingReveal ? <div className="tcg-reveal">
-      {phase !== "rip-delay" ? <RainbowBurst origin={burstBounds ? {x: burstBounds.left + burstBounds.width / 2, y: burstBounds.seamY} : undefined} /> : null}
+      {phase !== "rip-delay" ? <div className="tcg-gold-burst" aria-hidden="true"><span /><i /></div> : null}
       {phase === "rays" ? <span className="sr-only" role="status">Revealing cards…</span> : null}
       {phase === "rays" || (phase === "revealed" && image) ? <>
         <PackResults cards={drawnCards} origin={burstBounds ? {x: burstBounds.left + burstBounds.width / 2, y: burstBounds.seamY + burstBounds.height * .526} : undefined} onView={onView} onReset={openAnother} />
