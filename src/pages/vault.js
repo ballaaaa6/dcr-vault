@@ -100,7 +100,7 @@ export function vault(cards = [], locations = [], collections = [], capacity = n
           <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button>
         </div>
       </form>
-      <div class="vault-bulk-toolbar"><label class="label-select-all">${heartCheckbox('data-vault-select-all')} Select all</label><div class="vault-bulk-actions" hidden><button class="btn vault-bulk-favorite" type="button" data-vault-bulk-favorite>Favorite</button><button class="btn btn-primary" type="button" data-vault-bulk-delete></button><button class="btn btn-ghost" type="button" data-vault-bulk-cancel>Cancel</button></div></div>
+      <div class="vault-bulk-toolbar"><label class="label-select-all">${heartCheckbox('data-vault-select-all')} Select all</label><div class="vault-bulk-actions" hidden><button class="btn vault-bulk-favorite" type="button" data-vault-bulk-favorite>Favorite</button><button class="btn btn-primary" type="button" data-vault-bulk-delete></button><button class="btn btn-ghost" type="button" data-vault-bulk-cancel>Cancel</button></div><button class="btn vault-open-pack" type="button" data-open-pack>Open a Pack</button></div>
       <div class="vault-layout">
         <section class="vault-list" id="vault-list" aria-label="Cards in your vault">${rows}</section>
         <div class="vault-selected" data-vault-art="${vaultBackground(focus)}" data-vault-zone="${vaultColorZone(vaultCanonicalColor(focus)) || ''}">
@@ -260,6 +260,7 @@ function updateFilledField(field) {
 }
 
 export function initializeVault() {
+  document.querySelector('[data-open-pack]')?.addEventListener('click', openVaultPack);
   observeVaultSize();
   initializeVaultFilter(async () => {
     if (vaultBusy) return false;
@@ -302,7 +303,33 @@ export function initializeVault() {
   });
 }
 
-window.__filterVault = () => {
+async function openVaultPack() {
+  if (vaultBusy) return;
+  const form = document.getElementById('vault-edit');
+  if (form?.dataset.dirty === 'true' && !await confirmDiscard()) return;
+  if (form?.dataset.dirty === 'true') selectCard(selectedId);
+  const visibleIds = new Set([...document.querySelectorAll('#vault-list .vault-row')].map(row => row.dataset.cardId));
+  const cards = activeCards.filter(card => visibleIds.has(card.id));
+  if (!cards.length) return;
+  const button = document.querySelector('[data-open-pack]');
+  button.disabled = true;
+  try {
+    const {openPackExperience} = await import('../components/pack-opening/open-pack.js');
+    await openPackExperience(cards, id => {
+      selectCard(id);
+      scrollToVaultDetail();
+    });
+  } catch {
+    showToast('The pack could not be opened. Please try again.', 'error');
+  } finally {
+    if (button.isConnected) {
+      button.disabled = !document.querySelector('#vault-list .vault-row');
+      if (!button.disabled && document.activeElement === document.body) button.focus();
+    }
+  }
+}
+
+function matchingVaultCards() {
   const input = document.getElementById('vault-q');
   const query = input.value.trim().toLowerCase();
   const cert = normalizeCert(query);
@@ -312,7 +339,14 @@ window.__filterVault = () => {
     const searchable = [card.name, card.setName, card.certNumber, card.cardNumber].join(' ').toLowerCase();
     return (document.querySelector('[data-vault-filter="favorites"]')?.getAttribute('aria-checked') !== 'true' || card.isFavorite) && (!document.getElementById('vault-location-filter')?.value || card.storageLocationId === document.getElementById('vault-location-filter').value) && (!document.getElementById('vault-collection-filter')?.value || getCollections().find(group => group.id === document.getElementById('vault-collection-filter').value)?.cardIds.includes(card.id)) && (!query || (cert ? normalizeCert(card.certNumber) === cert : searchable.includes(query)));
   });
-  matches.sort((a, b) => compareVaultCards(a, b, sort));
+  return matches.sort((a, b) => compareVaultCards(a, b, sort));
+}
+
+window.__filterVault = () => {
+  const matches = matchingVaultCards();
+  const packButton = document.querySelector('[data-open-pack]');
+  if (packButton) packButton.disabled = !matches.length;
+  const sort = document.getElementById('vault-sort').value;
   const list = document.getElementById('vault-list');
   const count = document.getElementById('vault-count');
   document.querySelector('.vault-layout').classList.toggle('is-empty', !matches.length);

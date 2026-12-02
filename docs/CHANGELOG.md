@@ -1,3 +1,7 @@
+## Vault pack opening - 2026-12-02
+
+- Add a Vault pack-opening experience that draws from the current filtered cards and chooses five pack designs from seven for each opening.
+
 ## Project file language - 2026-12-02
 
 - Require English for authored project files, including documentation and previews, while preserving original user data and source material.
