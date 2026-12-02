@@ -1,3 +1,7 @@
+## 2026-12-02 - Clarify disabled Add card buttons
+
+- Show disabled batch Add card buttons in gray in both card views.
+
 ## 2026-12-02 - Prevent incomplete card saves
 
 - Prevent adding incomplete batch cards or cards still being identified, and show what needs attention.

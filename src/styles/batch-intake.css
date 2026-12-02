@@ -35,3 +35,5 @@
 #batch-workspace{scroll-margin-top:90px}
 
 .batch-title [data-batch-cert-label]{color:var(--dcr-text-secondary);font-size:var(--font-size-description);font-weight:400}
+
+.batch-intake-page .batch-card .btn[data-batch-action="save"]:disabled{background:var(--dcr-border);border-color:var(--dcr-border);color:var(--dcr-gray);box-shadow:none;transform:none;cursor:not-allowed}
