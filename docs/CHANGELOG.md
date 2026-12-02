@@ -1,3 +1,7 @@
+## Alphenex source animation - 2026-12-02
+
+- Use the original Alphenex peel, ribbon, rainbow, confetti, card trajectory, and pack spring routines with Vault artwork and cards.
+
 ## Vault pack reveal animation - 2026-12-02
 
 - Adapt the Alphenex peel, falling foil, rainbow, confetti, and card flight to the Vault pack opening, including touch and keyboard interaction.

@@ -41,9 +41,9 @@
 .pack-results { position:relative; z-index:3; width:min(1200px, 100%); display:grid; gap:24px; padding:24px; }
 .pack-results-row { display:flex; justify-content:center; align-items:center; gap:clamp(8px, 1.4vw, 20px); overflow:visible; padding:24px 8px; }
 .pack-result { flex:0 0 min(17vw, 190px); min-width:110px; text-align:center; }
-.pack-result-select { position:relative; display:block; width:100%; aspect-ratio:5/7; padding:0; overflow:hidden; border:3px solid transparent; border-radius:12px; background:#d8dee6; color:#242d38; box-shadow:0 12px 26px #1c24304a; transition:transform .2s ease, box-shadow .2s ease; }
-.pack-result-select::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 20%,#ffe9ff66 42%,#c0faff88 50%,transparent 70%); opacity:0; transform:translateX(-80%); pointer-events:none; transition:opacity .2s,transform .5s; mix-blend-mode:screen; }
-.pack-result-select:hover { transform:perspective(1400px) translateY(-8px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)) scale(1.065); box-shadow:0 20px 30px #1c24304a; }
+.pack-result-select { position:relative; display:block; width:100%; aspect-ratio:5/7; padding:0; overflow:hidden; border:3px solid transparent; border-radius:12px; background:#d8dee6; color:#242d38; box-shadow:0 12px 26px #1c24304a; transform:perspective(1400px) translateY(calc(var(--lift, 0) * -8px)) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)) scale(calc(1 + var(--lift, 0) * .065)); transition:box-shadow .2s ease; }
+.pack-result-select::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 20%,#ffe9ff66 42%,#c0faff88 50%,transparent 70%); opacity:0; background-size:260% 260%; background-position:var(--glare-x, 40%) var(--glare-y, 40%); transform:translateX(-80%); pointer-events:none; transition:opacity .2s,transform .5s; mix-blend-mode:screen; }
+.pack-result-select:hover { box-shadow:0 20px 30px #1c24304a; }
 .pack-result-select:hover::after,.pack-result-select:focus-visible::after { opacity:1; transform:translateX(30%); }
 .pack-result-select[aria-pressed="true"] { border-color:#c8102e; }
 .pack-result-select img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -110,3 +110,5 @@
 .pack-confetti { position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
 
 .tcg[data-fallback][data-peeling] .tcg-flat-strip { visibility: hidden; }
+
+.tcg[data-immersive] { --pack-background: radial-gradient(ellipse 90% 80% at 50% 45%, #f1f0eb 0%, #e7e6e0 75%, #e1e0da 100%); }
