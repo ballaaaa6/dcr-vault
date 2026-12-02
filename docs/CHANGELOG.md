@@ -1,3 +1,7 @@
+## Project file language - 2026-12-02
+
+- Require English for authored project files, including documentation and previews, while preserving original user data and source material.
+
 ## Intake quota failover - 2026-12-02
 
 - Switch to another available Gemini key immediately when a card reading encounters quota, while cooling down the affected key and retaining the queue wait when all keys are unavailable.

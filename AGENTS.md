@@ -1,5 +1,9 @@
 # Workspace rules
 
+## File language
+
+- Write all newly authored or modified project file content in English, including documentation, guides, previews, artwork text, comments, and generated files. Use English file and folder names. Preserve original-language user data and source material when necessary; do not translate or alter them without a request.
+
 ## Project layout
 
 - Keep project work, temporary files, previews, and any worktrees inside this project root. Do not create sibling project folders outside it unless the user explicitly requests an external location. Use existing appropriate subfolders and clean up temporary work when finished.
