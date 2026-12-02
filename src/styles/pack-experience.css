@@ -37,12 +37,13 @@
 @media (pointer: coarse) { .tcg-keyboard-hint { display: none; } }
 .tcg-reveal { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--pack-background); }
 .pack-rainbow-burst { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.pack-foil-ribbon { position:absolute; inset:0; width:100%; height:100%; z-index:6; pointer-events:none; }
 .pack-results { position:relative; z-index:3; width:min(1200px, 100%); display:grid; gap:24px; padding:24px; }
 .pack-results-row { display:flex; justify-content:center; align-items:center; gap:clamp(8px, 1.4vw, 20px); overflow:visible; padding:24px 8px; }
-.pack-result { flex:0 0 min(17vw, 190px); min-width:110px; text-align:center; animation:pack-result-arrive 1.2s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--card-index) * 110ms); }
+.pack-result { flex:0 0 min(17vw, 190px); min-width:110px; text-align:center; }
 .pack-result-select { position:relative; display:block; width:100%; aspect-ratio:5/7; padding:0; overflow:hidden; border:3px solid transparent; border-radius:12px; background:#d8dee6; color:#242d38; box-shadow:0 12px 26px #1c24304a; transition:transform .2s ease, box-shadow .2s ease; }
 .pack-result-select::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 20%,#ffe9ff66 42%,#c0faff88 50%,transparent 70%); opacity:0; transform:translateX(-80%); pointer-events:none; transition:opacity .2s,transform .5s; mix-blend-mode:screen; }
-.pack-result-select:hover { transform:translateY(-8px) rotate(-2deg); box-shadow:0 20px 30px #1c24304a; }
+.pack-result-select:hover { transform:perspective(1400px) translateY(-8px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)) scale(1.065); box-shadow:0 20px 30px #1c24304a; }
 .pack-result-select:hover::after,.pack-result-select:focus-visible::after { opacity:1; transform:translateX(30%); }
 .pack-result-select[aria-pressed="true"] { border-color:#c8102e; }
 .pack-result-select img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -51,7 +52,7 @@
 .pack-result-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
 .pack-result-actions button { padding:10px 16px; border:1px solid #8e98a5; border-radius:10px; background:#fff; color:#28313e; }
 @keyframes pack-result-arrive { 0% { opacity:0; transform:translate(calc((2 - var(--card-index)) * 110%), 48vh) scale(.3) rotate(-24deg); } 35% { opacity:1; transform:translate(calc((2 - var(--card-index)) * 55%), -20vh) scale(.85) rotate(12deg); } 65% { opacity:1; transform:translate(calc((2 - var(--card-index)) * -12%), -7vh) scale(1.08) rotate(-5deg); } 100% { opacity:1; transform:none; } }
-@media(max-width:760px) { .pack-results-row { justify-content:flex-start; overflow-x:auto; padding-block:22vh; margin-block:-22vh; scroll-snap-type:x mandatory; } .pack-result { flex-basis:55%; scroll-snap-align:center; } }
+@media(max-width:760px) { .pack-results { padding:12px; } .pack-results-row { gap:4px; padding:20px 0; } .pack-result { flex:1 1 0; min-width:0; } .pack-result-select { border-width:2px; border-radius:5px; } .pack-result-name { font-size:10px; } }
 @media(prefers-reduced-motion:reduce) { .pack-result { animation:none; } }
 .tcg[data-pack-exiting] .tcg-reveal { z-index: 0; }
 .tcg[data-pack-exiting] .tcg-scene, .tcg[data-pack-exiting] .tcg-flat-packs { z-index: 1; pointer-events: none; }
@@ -101,3 +102,11 @@
 @keyframes vault-rays { from { opacity: 0; transform: scale(.25) rotate(-20deg); } 30% { opacity: .9; } to { opacity: .25; transform: scale(1) rotate(15deg); } }
 @keyframes vault-flash { 0% { opacity: 0; } 20% { opacity: .85; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tcg-card, .tcg-reveal:has(.tcg-card)::before, .tcg-reveal:has(.tcg-card)::after { animation-duration: .01ms; } }
+
+.pack-result-actions[hidden] { display: none; }
+
+.pack-peeling-strip { position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+
+.pack-confetti { position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
+
+.tcg[data-fallback][data-peeling] .tcg-flat-strip { visibility: hidden; }

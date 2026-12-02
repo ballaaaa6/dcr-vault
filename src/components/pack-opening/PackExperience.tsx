@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import PackScene, { type PackBounds, type PackSceneHandle } from "./pack-scene";
 import { PackResults } from "./PackResults";
 import { RainbowBurst } from "./RainbowBurst";
-import { Spotlight } from "./effects/Spotlight";
+import { PeelingStrip } from "./PeelingStrip";
+import { FoilRibbon } from "./FoilRibbon";
 import { visibleTimeout } from "./effects/visible-timeout";
 import "../../styles/pack-experience.css";
 
@@ -44,6 +45,9 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const [selected, setSelected] = useState<number | null>(null);
   const [tear, setTear] = useState(0);
   const [heldStrip, setHeldStrip] = useState<{x: number; y: number} | null>(null);
+  const [ribbon, setRibbon] = useState<{x: number; y: number; width: number; image: string} | null>(null);
+  const [ribbonAnchor, setRibbonAnchor] = useState<{x: number; y: number} | null>(null);
+  const [burstBounds, setBurstBounds] = useState<PackBounds | null>(null);
   const [packExiting, setPackExiting] = useState(false);
   const [bounds, setBounds] = useState<PackBounds | null>(null);
   const [fallback, setFallback] = useState(false);
@@ -51,9 +55,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const [ready, setReady] = useState(false);
   const [sceneVersion, setSceneVersion] = useState(0);
   const [image, setImage] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [raysIntroDone, setRaysIntroDone] = useState(false);
-  const [revealReady, setRevealReady] = useState(false);
+  const [, setAttempt] = useState(0);
   const root = useRef<HTMLElement>(null);
   const controls = useRef<PackSceneHandle>(null);
   const tearTarget = useRef<HTMLButtonElement>(null);
@@ -61,6 +63,8 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const drawing = useRef(false);
   const restoreFocus = useRef(false);
   const tearGesture = useRef<{ id: number; start: number; width: number; progress: number; furthest: number } | null>(null);
+  const tearTargetProgress = useRef(0);
+  const pointerPosition = useRef<{x: number; y: number} | null>(null);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const helpId = useId();
@@ -72,17 +76,18 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const onReady = useCallback(() => setReady(true), []);
   const onPrepared = useCallback(() => {}, []);
   const onOpened = useCallback(() => setPackExiting(false), []);
-  const onIntroComplete = useCallback(() => setRaysIntroDone(true), []);
 
   const reset = useCallback(() => {
     tearGesture.current = null;
     drawing.current = false;
     setImage(null);
-    setRaysIntroDone(false);
-    setRevealReady(false);
     setTear(0);
+    tearTargetProgress.current = 0;
     setHeldStrip(null);
+    setRibbon(null);
+    setRibbonAnchor(null);
     setPackExiting(false);
+    setBurstBounds(null);
     setBounds(null);
     setSelected(null);
     setActive(0);
@@ -133,26 +138,49 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     if (phase === "selected") tearTarget.current?.focus({ preventScroll: true });
   }, [phase]);
   useEffect(() => {
+    if (!fallback || !["selected", "tearing"].includes(phase)) return;
+    const measure = () => {
+      const rect = tearTarget.current?.getBoundingClientRect(), container = root.current?.getBoundingClientRect();
+      if (!rect || !container) return;
+      const seamY = rect.top - container.top + 27;
+      setBounds({left: rect.left - container.left, top: seamY - rect.width * 54 / 356, width: rect.width, height: rect.width * 498 / 356, seamY});
+    };
+    measure(); window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [fallback, phase]);
+  useEffect(() => {
+    if (phase !== "tearing") return;
+    let frame = 0;
+    let previous = performance.now();
+    const animate = (now: number) => {
+      const dt = Math.min((now - previous) / 1000, 0.05);
+      previous = now;
+      setTear(current => {
+        const distance = tearTargetProgress.current - current;
+        if (distance <= 0) return current;
+        const advance = Math.min(distance * (1 - Math.exp(-6.5 * dt)), Math.max(90 / 356, distance * 2.2) * dt * 4.2);
+        return Math.min(tearTargetProgress.current, current + advance);
+      });
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [phase]);
+  useEffect(() => {
     if (packExiting && fallback) return visibleTimeout(onOpened, 450);
   }, [packExiting, fallback, onOpened]);
   useEffect(() => {
     if (phase !== "rip-delay") return;
-    return visibleTimeout(() => setPhase(current => current === "rip-delay" ? "rays" : current), 200);
+    return visibleTimeout(() => setPhase(current => current === "rip-delay" ? "rays" : current), 60);
   }, [phase]);
-  useEffect(() => {
-    if (loading && raysIntroDone) return visibleTimeout(() => setRevealReady(true), 200);
-  }, [loading, raysIntroDone]);
   useEffect(() => {
     if (!loading || !card) return;
     setImage("ready");
   }, [loading, card]);
   useEffect(() => {
-    if (phase !== "rays" || !revealReady || !image) return;
-    const reveal = () => { if (!document.hidden) setPhase("revealed"); };
-    reveal();
-    document.addEventListener("visibilitychange", reveal);
-    return () => document.removeEventListener("visibilitychange", reveal);
-  }, [phase, revealReady, image]);
+    if (phase !== "rays") return;
+    return visibleTimeout(() => setPhase(current => current === "rays" ? "revealed" : current), 2200);
+  }, [phase]);
 
   function select(index: number) {
     if (phaseRef.current !== "browsing" || !ready) return;
@@ -173,11 +201,44 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
       [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
     }
     setDrawnCards(shuffled.slice(0, 5));
-    tearGesture.current = null;
+    setBurstBounds(bounds);
     setTear(1);
     setPackExiting(true);
     setPhase("rip-delay");
   }
+  useEffect(() => {
+    if (phase !== "tearing" || tear < 0.779 || drawing.current) return;
+    const position = pointerPosition.current;
+    const rect = tearTarget.current?.getBoundingClientRect();
+    const rootRect = root.current?.getBoundingClientRect();
+    if (position && rect && rootRect && selected !== null) {
+      const anchor = {x: position.x - rootRect.left, y: position.y - rootRect.top};
+      setRibbonAnchor(tearGesture.current ? anchor : null);
+      setRibbon({...anchor, width: rect.width, image: designs[selected].front});
+    }
+    completeTear();
+  }, [tear, phase]);
+  useEffect(() => {
+    if (!ribbon || !tearGesture.current) return;
+    const move = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== tearGesture.current?.id || !root.current) return;
+      const rect = root.current.getBoundingClientRect();
+      setRibbonAnchor({x: event.clientX - rect.left, y: event.clientY - rect.top});
+    };
+    const release = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== tearGesture.current?.id) return;
+      tearGesture.current = null;
+      setRibbonAnchor(null);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [ribbon]);
   function startTear(event: PointerEvent<HTMLButtonElement>) {
     if (!["selected", "tearing"].includes(phaseRef.current) || !event.isPrimary || event.button !== 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -185,31 +246,30 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
     if (Math.abs(event.clientX - dotX) > Math.max(30, rect.width * 0.15)) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    pointerPosition.current = {x: event.clientX, y: event.clientY};
     tearGesture.current = { id: event.pointerId, start: event.clientX, width: rect.width, progress: tear, furthest: tear };
     setPhase("tearing");
   }
   function moveTear(event: PointerEvent<HTMLButtonElement>) {
     const gesture = tearGesture.current;
     if (!gesture || gesture.id !== event.pointerId) return;
-    const progress = Math.max(gesture.progress, Math.min(1, gesture.progress + (event.clientX - gesture.start) / (gesture.width * 0.76)));
+    pointerPosition.current = {x: event.clientX, y: event.clientY};
+    const progress = Math.max(gesture.progress, Math.min(1, gesture.progress + (event.clientX - gesture.start) / gesture.width));
     gesture.furthest = Math.max(gesture.furthest, progress);
-    setTear(current => Math.max(current, progress));
-    if (gesture.furthest >= 1) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      setHeldStrip({x: (event.clientX - rect.right) / rect.width, y: (event.clientY - rect.top - rect.height / 2) / rect.width});
-    }
+    tearTargetProgress.current = Math.max(tearTargetProgress.current, progress);
   }
   function endTear(event: PointerEvent<HTMLButtonElement>) {
+    if (drawing.current) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (!tearGesture.current || tearGesture.current.id !== event.pointerId) return;
-    const completed = tearGesture.current.furthest >= 1;
+    const completed = tearTargetProgress.current >= 0.78;
     tearGesture.current = null;
     setHeldStrip(null);
-    if (completed) {
-      completeTear();
-      return;
+    setRibbonAnchor(null);
+    if (!completed) {
+      setTear(tearTargetProgress.current);
+      setPhase("selected");
     }
-    setPhase("selected");
   }
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") { event.preventDefault(); if (immersive) reset(); else onClose(); }
@@ -230,10 +290,10 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   const seamStyle: CSSProperties | undefined = bounds && !fallback ? { left: bounds.left, top: bounds.seamY - 27, width: bounds.width } : undefined;
 
   return <section ref={root} className="tcg" data-phase={phase} data-immersive={immersive || undefined}
-    data-pack-exiting={packExiting || undefined} data-fallback={fallback || undefined} data-ready={ready || undefined} data-active-pack={active + 1}
+    data-pack-exiting={packExiting || undefined} data-peeling={tear > 0 || undefined} data-fallback={fallback || undefined} data-ready={ready || undefined} data-active-pack={active + 1}
     tabIndex={immersive ? -1 : 0} aria-roledescription={immersive ? undefined : "carousel"} aria-describedby={!immersive ? helpId : undefined}
     role="dialog" aria-modal="true" aria-label={immersive ? "Open a mystery pack" : "Vault mystery packs"} onKeyDown={keyDown}>
-    {!fallback ? <PackScene fronts={fronts} back={packBack} selected={selected} tear={tear} heldStrip={heldStrip} opening={packExiting} reduced={reducedMotion}
+    {!fallback ? <PackScene fronts={fronts} back={packBack} selected={selected} tear={tear} heldStrip={heldStrip} hideStrip={Boolean(ribbon) || tear > 0} opening={packExiting} reduced={reducedMotion}
       paused={showingReveal && !packExiting} resetVersion={sceneVersion} controls={controls} onSelect={select} onActive={setActive} onBounds={setBounds}
       onPrepared={onPrepared} onReady={onReady} onOpened={onOpened} onUnavailable={onUnavailable} /> : null}
     {!showingReveal || packExiting ? <>
@@ -265,17 +325,18 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
       </> : null}
     </> : null}
     {showingReveal ? <div className="tcg-reveal">
-      <RainbowBurst />
-      {["rays", "revealed"].includes(phase) ? <Spotlight key={attempt} onIntroComplete={onIntroComplete} /> : null}
-      {phase === "rays" ? <span className={revealReady ? "tcg-waiting" : "sr-only"} role="status">Revealing card…</span> : null}
-      {phase === "revealed" && image ? <>
-        <PackResults cards={drawnCards} onView={onView} onReset={openAnother} />
+      <RainbowBurst origin={burstBounds ? {x: burstBounds.left + burstBounds.width / 2, y: burstBounds.seamY} : undefined} />
+      {phase === "rays" ? <span className="sr-only" role="status">Revealing cards…</span> : null}
+      {loading || (phase === "revealed" && image) ? <>
+        <PackResults cards={drawnCards} origin={burstBounds ? {x: burstBounds.left + burstBounds.width / 2, y: burstBounds.seamY + burstBounds.height * .526} : undefined} onView={onView} onReset={openAnother} />
       </> : null}
       {phase === "error" ? <div className="tcg-error" role="alert">
         <h2>The card couldn’t load.</h2><p>Try the reveal again.</p>
-        <button className="tcg-retry" onClick={() => { setAttempt(value => value + 1); setRaysIntroDone(false); setRevealReady(false); setPhase("rip-delay"); }}>Try again</button>
+        <button className="tcg-retry" onClick={() => { setAttempt(value => value + 1); setPhase("rip-delay"); }}>Try again</button>
       </div> : null}
     </div> : null}
+    {bounds && selected !== null && tear > 0 && !ribbon && !showingReveal ? <PeelingStrip image={designs[selected].front} bounds={bounds} progress={tear} /> : null}
+    {ribbon ? <FoilRibbon {...ribbon} anchor={ribbonAnchor} /> : null}
     <button ref={closeTarget} className="tcg-close" onClick={immersive ? reset : onClose} aria-label={immersive ? "Back to packs" : "Close"}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
     </button>

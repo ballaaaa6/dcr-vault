@@ -1,3 +1,7 @@
+## Vault pack reveal animation - 2026-12-02
+
+- Adapt the Alphenex peel, falling foil, rainbow, confetti, and card flight to the Vault pack opening, including touch and keyboard interaction.
+
 ## Vault pack opening - 2026-12-02
 
 - Add a Vault pack-opening experience that draws from the current filtered cards and chooses five pack designs from seven for each opening.

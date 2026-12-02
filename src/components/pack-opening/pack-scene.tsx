@@ -12,6 +12,7 @@ interface PackSceneProps {
   selected: number | null;
   tear: number;
   heldStrip: {x: number; y: number} | null;
+  hideStrip: boolean;
   opening: boolean;
   reduced: boolean;
   paused: boolean;
@@ -165,16 +166,6 @@ export default function PackScene(props: PackSceneProps) {
       return shadow;
     });
 
-    const flakeGeometry = new THREE.BufferGeometry();
-    const flakePositions = new Float32Array(24 * 3);
-    flakeGeometry.setAttribute("position", new THREE.BufferAttribute(flakePositions, 3));
-    const flakeMaterial = new THREE.PointsMaterial({ color: "#ffffff", size: 0.035, transparent: true, depthWrite: false });
-    const flakes = new THREE.Points(flakeGeometry, flakeMaterial);
-    flakes.visible = false;
-    scene.add(flakes);
-    geometries.add(flakeGeometry);
-    materials.add(flakeMaterial);
-
     let cancelPreparationFrame = () => {};
     // Yield between setup stages. A hidden document waits for visibility instead
     // of generating lighting, uploading textures or drawing a warm-up frame.
@@ -286,9 +277,9 @@ export default function PackScene(props: PackSceneProps) {
       const radiusZ = radiusX * 1.35 / 3.45;
       const layoutWidth = 2 * radiusX + W;
       const browseDistance = Math.max(radiusZ + H / (2 * tangent * browseHeight), radiusZ + layoutWidth / (2 * tangent * aspect * 0.95));
-      const selectedHeight = Math.min(0.84, 0.78 * aspect * H / W);
+      const selectedHeight = mobile ? Math.min(0.62, 0.78 * aspect * H / W) : Math.min(0.46, aspect * 498 / 1920);
       const selectedDistance = 0.8 + H * 1.12 / (2 * tangent * selectedHeight);
-      const selectedY = -(0.34 + selectedHeight / 2 - 0.5) * 2 * (selectedDistance - 0.8) * tangent;
+      const selectedY = 0;
       camera.position.set(0, lerp(0.55, 1.7, selection), lerp(browseDistance, selectedDistance, selection));
       camera.lookAt(0, lerp(-0.65, 0, selection), 0);
       camera.updateMatrixWorld();
@@ -337,9 +328,11 @@ export default function PackScene(props: PackSceneProps) {
         const destinationX = selected ? 0 : Math.sign(x || 1) * 12;
         const destinationY = selected ? selectedY : 0;
         const destinationZ = selected ? 0.8 : z - 3;
+        const burstTime = Math.max(0, openingTime / 1.5 - 0.02);
+        const fallDistance = (1800 * burstTime + 3500 * burstTime * burstTime) * H * 1.12 / 498;
         pack.group.position.set(
           THREE.MathUtils.lerp(x, destinationX, selection),
-          THREE.MathUtils.lerp(float, destinationY, selection) - (selected ? Math.pow(detachment, 3) * 0.7 : 0),
+          THREE.MathUtils.lerp(float, destinationY, selection) - (selected && p.opening ? fallDistance : 0),
           THREE.MathUtils.lerp(z, destinationZ, selection),
         );
         // Pick the shortest route to a front-facing pack when selected.
@@ -347,7 +340,7 @@ export default function PackScene(props: PackSceneProps) {
         pack.group.rotation.set(
           (motion.pitch + motion.hoverY + rock * 0.35) * (1 - selection),
           (normalized + motion.yaw + motion.hoverX) * (1 - selection),
-          rock * (1 - selection),
+          rock * (1 - selection) + (selected && p.opening ? THREE.MathUtils.degToRad(burstTime * 14) : 0),
         );
         const scale = THREE.MathUtils.lerp(packScale, selected ? 1.12 : 0.7, selection);
         pack.group.scale.setScalar(scale);
@@ -369,8 +362,8 @@ export default function PackScene(props: PackSceneProps) {
         shadows[index].position.z = pack.group.position.z;
         shadows[index].material.opacity = (1 - selection) * PACK_SETTINGS.shadow * (0.9 - float * 1.2);
         shadows[index].scale.setScalar(1 + float * 0.7);
-        const exit = THREE.MathUtils.smoothstep(detachment, 0, 1);
-        if (selected) canvas.style.opacity = String(1 - exit);
+        pack.strip.visible = !(selected && p.hideStrip);
+        if (selected) canvas.style.opacity = "1";
         pack.strip.position.set(selected ? (p.heldStrip ? p.heldStrip.x * W : p.opening ? releasedStrip.x * W + detachment * 0.3 : 0) : 0,
           selected ? (p.heldStrip ? -p.heldStrip.y * W : p.opening ? -releasedStrip.y * W - detachment * detachment * 1.2 : 0) : 0,
           selected ? detachment * 0.4 : 0);
@@ -395,19 +388,6 @@ export default function PackScene(props: PackSceneProps) {
       lastTear = p.tear;
       lastSelected = p.selected;
       lastOpening = mouthOpening;
-      flakes.visible = p.opening && !reduced && p.selected !== null;
-      if (flakes.visible) {
-        const pack = packs[p.selected!];
-        const origin = pack.group.localToWorld(new THREE.Vector3(0, CUT, 0.2));
-        for (let index = 0; index < 24; index++) {
-          const spread = Math.sin(index * 13.7);
-          flakePositions[index * 3] = origin.x + (index / 23 - 0.5) * W + spread * detachment * 0.55;
-          flakePositions[index * 3 + 1] = origin.y + Math.abs(Math.cos(index * 7.3)) * detachment * 0.8 - detachment * detachment * 0.7;
-          flakePositions[index * 3 + 2] = origin.z + Math.cos(index * 4.1) * detachment * 0.35;
-        }
-        flakeGeometry.getAttribute("position").needsUpdate = true;
-        flakeMaterial.opacity = (1 - detachment) * PACK_SETTINGS.sparks;
-      }
       renderer.render(scene, camera);
       canvas.style.visibility = "";
       markShadersReady();
