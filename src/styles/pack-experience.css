@@ -74,7 +74,7 @@
 .tcg[data-immersive] .tcg-flat-pack { display: none; }
 .tcg[data-immersive] .tcg-flat-pack[data-active] { display: block; width: min(70vw, calc(72dvh * .5314)); top: 50%; transform: translateY(-50%); cursor: default; }
 .tcg[data-immersive] .tcg-flat-strip { display: block; position: absolute; left: 0; right: 0; top: 0; height: 14%; background-size: 100% auto; transform: translate(calc(var(--tear) * 10px), calc(var(--tear) * -20px)) rotate(calc(var(--tear) * -4deg)); transform-origin: 100% 100%; border-top: 8px solid #b4bac1; }
-.tcg[data-fallback] .tcg-tear { width: min(70vw, calc(72dvh * .5314)); left: 50%; top: calc(50% - min(70vw, calc(72dvh * .5314)) / .5314 * .36 - 27px); transform: translateX(-50%); }
+.tcg[data-fallback] .tcg-tear { width: min(70vw, calc(72dvh * .5314)); left: 50%; top: calc(50% - min(70vw, calc(72dvh * .5314)) / .5314 * (0.5 - var(--pack-art-seam)) - 27px); transform: translateX(-50%); }
 .tcg[data-pack-exiting][data-fallback] .tcg-flat-strip { animation: tcg-strip-out .45s both; }
 .tcg[data-pack-exiting][data-fallback] .tcg-flat-pack { animation: tcg-fallback-exit .45s both; }
 .tcg .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -110,6 +110,7 @@
 .pack-confetti { position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
 
 .tcg[data-fallback][data-peeling] .tcg-flat-strip { visibility: hidden; }
+.tcg[data-fallback][data-peeling] .tcg-flat-pack[data-active] img { clip-path: inset(calc(var(--pack-art-seam) * 100%) 0 0); }
 
 .tcg[data-immersive] { --pack-background: radial-gradient(ellipse 90% 80% at 50% 45%, #f1f0eb 0%, #e7e6e0 75%, #e1e0da 100%); }
 

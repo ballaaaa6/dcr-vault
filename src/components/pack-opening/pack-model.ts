@@ -2,9 +2,11 @@ import * as THREE from "three";
 
 export const PACK_WIDTH = 1.86;
 export const PACK_HEIGHT = 3.5;
-export const PACK_CUT = 1.27;
 const SEAL = 0.13;
 const SHOULDER = PACK_HEIGHT / 2 - SEAL;
+// The lower edge of the printed top crimp, expressed in the artwork's UV space.
+export const PACK_ART_SEAM = 0.065;
+export const PACK_CUT = SHOULDER * (1 - 2 * PACK_ART_SEAM);
 const STACK_END = 1.12;
 const STACK_HALF_DEPTH = 0.096;
 const SIDE_HALF_DEPTH = 0.057;

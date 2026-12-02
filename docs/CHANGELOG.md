@@ -1,3 +1,8 @@
+## Pack tear alignment - 2026-12-03
+
+- Align the tear with the top foil seal and keep the selected pack stationary while its original foil geometry peels.
+- Match the fallback peel to its displayed pack proportions and seam position.
+
 ## Premium vault pack experience - 2026-12-03
 
 - Bring the approved seven-pack selection, raised glowing hover, dark stage, and gold reveal into the Vault while retaining the existing perforated tear and real card results.

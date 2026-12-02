@@ -16,8 +16,8 @@ export function PeelingStrip({image, bounds, progress, target}: {image:string; b
       context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,w,h);
       const {bounds:box,progress:value,target:targetValue}=latest.current;
       if(picture.complete && picture.naturalWidth && value>0){
-        peel ||= createAlphenexPeel(picture);
-        const scale=box.width/356;context.translate(box.left,box.seamY-54*scale);context.scale(scale,scale);peel.draw(context,value,dt,targetValue);
+        peel ||= createAlphenexPeel(picture, box.height / box.width * 356, (box.seamY - box.top) / box.width * 356);
+        const scale=box.width/356;context.translate(box.left,box.top);context.scale(scale,scale);peel.draw(context,value,dt,targetValue);
       }
       frame=requestAnimationFrame(render);
     };

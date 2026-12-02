@@ -3,6 +3,7 @@ import PackScene, { type PackBounds, type PackSceneHandle } from "./pack-scene";
 import { PackResults } from "./PackResults";
 import { PeelingStrip } from "./PeelingStrip";
 import { FoilRibbon } from "./FoilRibbon";
+import { PACK_ART_SEAM } from "./pack-model";
 import { visibleTimeout } from "./effects/visible-timeout";
 import "../../styles/pack-experience.css";
 
@@ -148,10 +149,10 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   useEffect(() => {
     if (!fallback || !["selected", "tearing"].includes(phase)) return;
     const measure = () => {
-      const rect = tearTarget.current?.getBoundingClientRect(), container = root.current?.getBoundingClientRect();
+      const rect = root.current?.querySelector<HTMLElement>(".tcg-flat-pack[data-active]")?.getBoundingClientRect(), container = root.current?.getBoundingClientRect();
       if (!rect || !container) return;
-      const seamY = rect.top - container.top + 27;
-      setBounds({left: rect.left - container.left, top: seamY - rect.width * 54 / 356, width: rect.width, height: rect.width * 498 / 356, seamY});
+      const top = rect.top - container.top, seamY = top + rect.height * PACK_ART_SEAM;
+      setBounds({left: rect.left - container.left, top, width: rect.width, height: rect.height, seamY});
     };
     measure(); window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
@@ -298,7 +299,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
   }
   const seamStyle: CSSProperties | undefined = bounds && !fallback ? { left: bounds.left, top: bounds.seamY - 27, width: bounds.width } : undefined;
 
-  return <section ref={root} className="tcg" data-phase={phase} data-immersive={immersive || undefined}
+  return <section ref={root} className="tcg" style={{"--pack-art-seam": PACK_ART_SEAM} as CSSProperties} data-phase={phase} data-immersive={immersive || undefined}
     data-pack-exiting={packExiting || undefined} data-peeling={tear > 0 || undefined} data-fallback={fallback || undefined} data-ready={ready || undefined} data-active-pack={active + 1}
     tabIndex={immersive ? -1 : 0} aria-roledescription={immersive ? undefined : "carousel"} aria-describedby={!immersive ? helpId : undefined}
     role="dialog" aria-modal="true" aria-label={immersive ? "Open a mystery pack" : "Vault mystery packs"} onKeyDown={keyDown}>
@@ -309,7 +310,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
         <img src={design.front} alt="" draggable={false} />
       </button>)}
     </div> : null}
-    {!fallback ? <PackScene fronts={fronts} back={packBack} selected={selected} tear={tear} tearTarget={tearTargetProgress.current} heldStrip={heldStrip} hideStrip={Boolean(ribbon) || tear > 0} opening={packExiting} reduced={reducedMotion}
+    {!fallback ? <PackScene fronts={fronts} back={packBack} selected={selected} tear={tear} heldStrip={heldStrip} hideStrip={Boolean(ribbon)} opening={packExiting} settled={phase !== "selecting"} reduced={reducedMotion}
       paused={showingReveal && !packExiting} resetVersion={sceneVersion} controls={controls} onSelect={select} onActive={onPrepared} onBounds={setBounds}
       onPrepared={onPrepared} onReady={onReady} onOpened={onOpened} onUnavailable={onUnavailable} /> : null}
     {!showingReveal || packExiting ? <>
@@ -351,7 +352,7 @@ export function PackExperience({ packFront = "/pack-front.svg", packs, packBack,
         <button className="tcg-retry" onClick={() => { setAttempt(value => value + 1); setPhase("rip-delay"); }}>Try again</button>
       </div> : null}
     </div> : null}
-    {bounds && selected !== null && tear > 0 && !ribbon && !showingReveal ? <PeelingStrip image={designs[selected].front} bounds={bounds} progress={tear} target={tearTargetProgress.current} /> : null}
+    {fallback && bounds && selected !== null && !ribbon && !showingReveal ? <PeelingStrip image={designs[selected].front} bounds={bounds} progress={tear} target={tearTargetProgress.current} /> : null}
     {ribbon ? <FoilRibbon {...ribbon} anchor={ribbonAnchor} /> : null}
     <button ref={closeTarget} className="tcg-close" onClick={immersive ? reset : onClose} aria-label={immersive ? "Back to packs" : "Close"}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>

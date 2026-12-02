@@ -1,7 +1,7 @@
 // Strip peel and wisps from Alphenex Holo Card Pack.
 // Source: https://alphenex.com/lab/holo-card-pack
-export function createAlphenexPeel(image) {
-  const PW=356,PH=498,TEAR_Y=54,PQ=1;
+export function createAlphenexPeel(image, PH=498, TEAR_Y=54) {
+  const PW=356,PQ=1;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const rr=(a,b)=>a+(b-a)*Math.random();
   const tear={x:0,done:false};

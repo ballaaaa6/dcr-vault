@@ -1,7 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { AlphenexSpring } from "./alphenex-spring";
 import { acquireCanvas, releaseCanvas } from "./effects/canvas-pool";
 import { createPack, createPackGeometry, deformPack, resetPack, PACK_WIDTH as W, PACK_HEIGHT as H, PACK_CUT as CUT, type PackModel, type PackGeometry } from "./pack-model";
 
@@ -12,10 +11,10 @@ interface PackSceneProps {
   back: string;
   selected: number | null;
   tear: number;
-  tearTarget: number;
   heldStrip: {x: number; y: number} | null;
   hideStrip: boolean;
   opening: boolean;
+  settled: boolean;
   reduced: boolean;
   paused: boolean;
   resetVersion: number;
@@ -117,8 +116,6 @@ export default function PackScene(props: PackSceneProps) {
     let frame = 0, previous = 0, clock = 0;
     let angle = 0, targetAngle = 0, velocity = 0, selection = 0, detachment = 0;
     let openingTime = 0, opened = false;
-    let pointerX = -500, pointerY = -500;
-    const packRx = new AlphenexSpring(0, 90, 12), packRy = new AlphenexSpring(0, 90, 12), packRz = new AlphenexSpring(0, 90, 12);
     let releasedStrip = {x: 0, y: 0};
     let active = 0, width = 1, height = 1, logicalHeight = 1, visible = true, loaded = false;
     let announced = false, prepared = false, shadersReady = false;
@@ -269,7 +266,7 @@ export default function PackScene(props: PackSceneProps) {
       const selecting = p.selected !== null;
       if (selecting && lastSelected !== p.selected) { restoreSpins(); hover = null; }
       const smooth = 1 - Math.exp(-dt * 7);
-      selection = reduced ? Number(selecting) : THREE.MathUtils.lerp(selection, Number(selecting), smooth);
+      selection = reduced || (selecting && p.settled) ? Number(selecting) : THREE.MathUtils.lerp(selection, Number(selecting), smooth);
       if (p.opening) openingTime += dt;
       else { openingTime = 0; opened = false; }
       detachment = p.opening ? (reduced ? 1 : clamp(openingTime / 0.45, 0, 1)) : 0;
@@ -298,13 +295,6 @@ export default function PackScene(props: PackSceneProps) {
       angle = reduced ? targetAngle : THREE.MathUtils.lerp(angle, targetAngle, 1 - Math.exp(-dt * 11));
       const nextActive = ((Math.round(-angle / stepAngle) % count) + count) % count;
       if (nextActive !== active) { active = nextActive; p.onActive(active); }
-      const stageScale = Math.min(width / 1920, logicalHeight / 1080);
-      const lx = clamp((pointerX - width / 2) / (400 * stageScale), -1, 1);
-      const ly = clamp((pointerY - logicalHeight / 2) / (400 * stageScale), -1, 1);
-      packRy.t = -5 + Math.sin(clock * .9) * 6 + (pointerX < 0 ? 0 : lx * 10);
-      packRx.t = Math.sin(clock * .7 + 1) * 3 - (pointerX < 0 ? 0 : ly * 7);
-      packRz.t = Math.sin(clock * .55) * 1.2 + (p.tear > 0 && !p.opening ? Math.sin(clock * 55) * .6 * clamp((p.tearTarget - p.tear) * 356, 0, 60) / 60 : 0);
-      packRx.step(dt); packRy.step(dt); packRz.step(dt);
       const mouthOpening = THREE.MathUtils.smoothstep(detachment, 0, 0.45);
       const updateTear = lastTear !== p.tear || lastSelected !== p.selected || lastOpening !== mouthOpening;
       for (let index = 0; index < packs.length; index++) {
@@ -343,15 +333,15 @@ export default function PackScene(props: PackSceneProps) {
         const fallDistance = (1800 * burstTime + 3500 * burstTime * burstTime) * H * 1.12 / 498;
         pack.group.position.set(
           THREE.MathUtils.lerp(x, destinationX, selection),
-          THREE.MathUtils.lerp(float, destinationY + (selected && !reduced ? Math.sin(clock * 1.6) * 5 * H / 498 : 0), selection) - (selected && p.opening ? fallDistance : 0),
+          THREE.MathUtils.lerp(float, destinationY, selection) - (selected && p.opening ? fallDistance : 0),
           THREE.MathUtils.lerp(z, destinationZ, selection),
         );
         // Pick the shortest route to a front-facing pack when selected.
         const normalized = Math.atan2(Math.sin(a), Math.cos(a)) - Math.sin(a) * 0.4;
         pack.group.rotation.set(
-          (motion.pitch + motion.hoverY + rock * 0.35) * (1 - selection) + (selected && !reduced ? THREE.MathUtils.degToRad(packRx.v) * selection : 0),
-          (normalized + motion.yaw + motion.hoverX) * (1 - selection) + (selected && !reduced ? THREE.MathUtils.degToRad(packRy.v) * selection : 0),
-          rock * (1 - selection) + (selected && !reduced ? THREE.MathUtils.degToRad(packRz.v) * selection : 0) + (selected && p.opening ? THREE.MathUtils.degToRad(burstTime * 14) : 0),
+          (motion.pitch + motion.hoverY + rock * 0.35) * (1 - selection),
+          (normalized + motion.yaw + motion.hoverX) * (1 - selection),
+          rock * (1 - selection) + (selected && p.opening ? THREE.MathUtils.degToRad(burstTime * 14) : 0),
         );
         const scale = THREE.MathUtils.lerp(packScale, selected ? 1.12 : 0.7, selection);
         pack.group.scale.setScalar(scale);
@@ -383,14 +373,15 @@ export default function PackScene(props: PackSceneProps) {
         if (selected) {
           pack.group.updateMatrixWorld(true);
           const topLeft = pack.group.localToWorld(new THREE.Vector3(-W / 2, H / 2, 0.12)).project(camera);
-          const seam = pack.group.localToWorld(new THREE.Vector3(0, CUT, 0.12)).project(camera);
+          const seamLeft = pack.group.localToWorld(new THREE.Vector3(-W / 2, CUT, 0.12)).project(camera);
+          const seamRight = pack.group.localToWorld(new THREE.Vector3(W / 2, CUT, 0.12)).project(camera);
           const bottomRight = pack.group.localToWorld(new THREE.Vector3(W / 2, -H / 2, 0.12)).project(camera);
           const bounds = {
-            left: (topLeft.x + 1) * width / 2,
+            left: (seamLeft.x + 1) * width / 2,
             top: (1 - topLeft.y) * height / 2,
-            width: (bottomRight.x - topLeft.x) * width / 2,
+            width: (seamRight.x - seamLeft.x) * width / 2,
             height: (topLeft.y - bottomRight.y) * height / 2,
-            seamY: (1 - seam.y) * height / 2,
+            seamY: (1 - (seamLeft.y + seamRight.y) / 2) * height / 2,
           };
           const signature = Object.values(bounds).map(Math.round).join();
           if (signature !== lastBounds) { lastBounds = signature; p.onBounds(bounds); }
@@ -522,10 +513,6 @@ export default function PackScene(props: PackSceneProps) {
     };
     const visibility = () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); };
     const lost = (event: Event) => { event.preventDefault(); latest.current.onUnavailable(); };
-    const trackPointer = (event: globalThis.PointerEvent) => {
-      const rect = container.getBoundingClientRect(); pointerX = event.clientX - rect.left; pointerY = event.clientY - rect.top;
-    };
-    window.addEventListener("pointermove", trackPointer);
     canvas.addEventListener("pointerdown", pointerDown);
     canvas.addEventListener("pointermove", pointerMove);
     canvas.addEventListener("pointerup", pointerUp);
@@ -577,7 +564,6 @@ export default function PackScene(props: PackSceneProps) {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersection.disconnect();
-      window.removeEventListener("pointermove", trackPointer);
       canvas.removeEventListener("pointerdown", pointerDown);
       canvas.removeEventListener("pointermove", pointerMove);
       canvas.removeEventListener("pointerup", pointerUp);
