@@ -1,3 +1,4 @@
+import {batchReady, batchSaveHint} from './batch-intake-validation.js';
 import {batchItemMarkup} from './batch-intake-view.js';
 import {mountBatchCatalogs, unmountBatchCatalogs} from './batch-intake-catalog.js';
 import {dropdown} from '../components/dropdown.js';
@@ -22,7 +23,7 @@ export function renderBatch(state, openId, selected, filter) {
   };
   const visible = groups[filter];
   unmountBatchCatalogs();
-  root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, items.indexOf(item), item.id === openId, selected.has(item.id))).join('');
+  root.innerHTML = visible.map(item => batchItemMarkup(item, state.images, items.indexOf(item), item.id === openId, selected.has(item.id), state.items)).join('');
   mountBatchCatalogs(root);
   document.querySelector('#batch-empty').hidden = Boolean(visible.length);
   document.querySelector('#batch-count').textContent = `(${items.length})`;
@@ -96,5 +97,16 @@ export function confirmBatch(title, description, action = 'Continue') {
     const click = event => {const choice = event.target.closest('[data-batch-confirm]'); if (choice) dialog.close(choice.dataset.batchConfirm);};
     const close = () => {dialog.removeEventListener('click', click); resolve(dialog.returnValue === 'accept');};
     dialog.returnValue = 'cancel'; dialog.addEventListener('click', click); dialog.addEventListener('close', close, {once:true}); dialog.showModal();
+  });
+}
+
+export function updateBatchSaveControls(state) {
+  document.querySelectorAll('[data-batch-item]').forEach(card => {
+    const item = state.item(card.dataset.batchItem);
+    if (!item || item.saveStatus === 'saved') return;
+    const hint = item.validationError || batchSaveHint(item, state.items, state.images);
+    card.querySelectorAll('[data-batch-action="save"]').forEach(button => {button.disabled = !batchReady(item, state.items, state.images);});
+    const message = card.querySelector('[data-batch-save-hint]');
+    message.textContent = hint; message.hidden = !hint;
   });
 }

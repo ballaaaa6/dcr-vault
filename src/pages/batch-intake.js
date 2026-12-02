@@ -1,6 +1,6 @@
 import {initializeFrontUpload} from './batch-front-upload.js';
 import {BatchIntakeState} from './batch-intake-state.js';
-import {renderBatch, renderBatchSelection, confirmBatch} from './batch-intake-render.js';
+import {renderBatch, renderBatchSelection, confirmBatch, updateBatchSaveControls} from './batch-intake-render.js';
 import {generateBatchCert, removeBatchCards, saveBatchCards, validBatchImage} from './batch-intake-actions.js';
 import {showToast} from '../components/toast.js';
 import {batchReady} from './batch-intake-validation.js';
@@ -67,6 +67,7 @@ export async function initializeBatchIntake(vault) {
     if (!field || !id) return;
     const value = event.target.dataset.batchArray ? event.target.value.split(',').map(part => part.trim()).filter(Boolean).slice(0,10) : event.target.value;
     state.stage(id, field, value);
+    updateBatchSaveControls(state);
     if (field === 'certNumber') event.target.closest('[data-batch-item]').querySelector('[data-batch-cert-label]').textContent = value ? ` · Cert ${value}` : '';
     clearTimeout(timers.get(id)); timers.set(id, setTimeout(() => {timers.delete(id); flush(id);}, 600));
   });

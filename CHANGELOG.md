@@ -1,3 +1,7 @@
+## 2026-12-02 - Prevent incomplete card saves
+
+- Prevent adding incomplete batch cards or cards still being identified, and show what needs attention.
+
 ## 2026-12-01 - Randomize card reading group sizes
 
 - Choose two to four cards per Gemini request, subject to the image size limit and remaining cards.

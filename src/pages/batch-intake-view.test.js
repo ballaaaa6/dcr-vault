@@ -54,3 +54,14 @@ test('card heading shows the Cert only when present', () => {
   assert.ok(card.includes('>Condition</span>'));
   assert.ok(batchItemMarkup({...item,draft:{name:'Ponyta'}}, [], 0, false, false).includes('<span data-batch-cert-label></span>'));
 });
+
+
+test('both save controls reflect readiness and explain missing details', () => {
+  const item = {id:'a',saveStatus:'draft',readingStatus:'review',draft:{game:'Pokémon',language:'English',year:'2020',setName:'Set',cardNumber:'1',name:'A',rarity:'Rare',gradeLabel:'NM',certNumber:'12'}};
+  const images = [{itemId:'a',side:'front'}];
+  const incomplete = batchItemMarkup({...item,draft:{...item.draft,gradeLabel:''}}, images, 0, true, false);
+  assert.equal((incomplete.match(/data-batch-action="save" disabled/g) || []).length, 2);
+  assert.match(incomplete, /Complete: Condition \/ Grade/);
+  const ready = batchItemMarkup(item, images, 0, true, false);
+  assert.equal((ready.match(/data-batch-action="save" disabled/g) || []).length, 0);
+});
