@@ -1,3 +1,7 @@
+## Pack selection background - 2026-12-03
+
+- Replace the pack selection stage with the illustrated snowy garden background.
+
 ## Pack tear alignment - 2026-12-03
 
 - Align the tear with the top foil seal and keep the selected pack stationary while its original foil geometry peels.

@@ -140,3 +140,7 @@
   .tcg-choice:is(:hover,:focus-visible) { transform:translateX(calc(var(--position) * 13vw)) translateY(-48px) scale(1.08); }
 }
 @media(prefers-reduced-motion:reduce) { .tcg-choice { transition:none; } .tcg-gold-burst { display:none; } }
+
+/* Illustrated garden behind the pack selection and opening scene. */
+.tcg, .tcg[data-immersive] { background: var(--pack-background) url("/assets/pack-opening/garden-background.webp") center / cover no-repeat; }
+.tcg-ambient { display: none; }
