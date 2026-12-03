@@ -1,3 +1,7 @@
+## Pack background fix - 2026-12-03
+
+- Fix the pack-opening garden background so the Vault page does not show through.
+
 ## Pack selection background - 2026-12-03
 
 - Replace the pack selection stage with the illustrated snowy garden background.
