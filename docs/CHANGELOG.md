@@ -1,3 +1,7 @@
+## Pack opening night artwork - 2026-12-03
+
+- Replace the tinted garden with the approved moonless night illustration in dark mode.
+
 ## Pack opening night scene - 2026-12-03
 
 - Add a night treatment to the pack-opening garden in dark mode while preserving the original artwork's composition.

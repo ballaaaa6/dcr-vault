@@ -145,5 +145,5 @@
 .tcg, .tcg[data-immersive] { background: url("/assets/pack-opening/garden-background.webp") center / cover no-repeat, var(--pack-background); }
 .tcg-ambient { display: none; }
 
-/* Color-grade the original artwork without moving its details. */
-:root[data-theme=dark] .tcg { background-image: linear-gradient(var(--pack-night-tint), var(--pack-night-tint)), url('/assets/pack-opening/garden-background.webp'), var(--pack-background); background-size: cover, cover, auto; background-position: center; background-repeat: no-repeat; background-blend-mode: multiply, normal, normal; }
+/* Use the illustrated night scene in dark mode. */
+:root[data-theme=dark] .tcg { background-image: url('/assets/pack-opening/garden-background-night.webp'), var(--pack-background); }
