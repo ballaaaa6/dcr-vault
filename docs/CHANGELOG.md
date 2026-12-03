@@ -1,3 +1,7 @@
+## Pack opening night scene - 2026-12-03
+
+- Add a night treatment to the pack-opening garden in dark mode while preserving the original artwork's composition.
+
 ## Pack background fix - 2026-12-03
 
 - Fix the pack-opening garden background so the Vault page does not show through.

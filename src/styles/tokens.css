@@ -270,3 +270,5 @@
 }
 
 :root{--switch-day:#3d7eae;--switch-night:#1d1f2c;--switch-sun:#ecca2f;--switch-moon:#c4c9d1;--switch-crater:#929aa5;--switch-cloud:#d0e8f4;--switch-shadow:rgba(0,0,0,.3)}
+
+:root{--pack-night-tint:#536c9b}
