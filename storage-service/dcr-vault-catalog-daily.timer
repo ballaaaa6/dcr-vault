@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily TCG Catalog Auto-Update (03:30 Asia/Bangkok / 20:30 UTC)
+
+[Timer]
+OnCalendar=*-*-* 20:30:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+Unit=dcr-vault-catalog-update@daily.service
+
+[Install]
+WantedBy=timers.target

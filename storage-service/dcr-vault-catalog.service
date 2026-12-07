@@ -1,0 +1,29 @@
+[Unit]
+Description=DCR Card Vault Catalog API Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dcr-catalog
+Group=dcr-catalog
+WorkingDirectory=/opt/dcr-vault-catalog
+Environment=PYTHONUNBUFFERED=1
+Environment=TCG_DATA_DIR=/srv/dcr-vault-catalog
+Environment=API_PORT=8791
+EnvironmentFile=/etc/dcr-vault-catalog.env
+ExecStart=/opt/dcr-vault-catalog/.venv/bin/uvicorn api_server:app --host 127.0.0.1 --port 8791 --workers 2
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/srv/dcr-vault-catalog
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -1,3 +1,10 @@
+## Connect Oracle card catalog and Wishlist - 2026-12-08
+
+- Add the Oracle catalog FastAPI proxy (`/api/catalog/*`) with Cloudflare Edge caching and token authentication.
+- Add D1 `wishlist_cards` migration (`0041_wishlist_cards.sql`) and `/api/wishlist` API for signed-in users.
+- Connect Card Search and Wishlist pages to live Oracle catalog filters (using `[x]-y` EN-first set labels), grid/list results, pagination, and wishlist toggles.
+- Add `dcr-vault-catalog` systemd service, daily/weekly auto-update timers, and Nginx `/catalog/v1/` proxy config under `storage-service/`.
+
 ## Searchable Card Search filters - 2026-12-07
 
 - Use shared searchable choice fields for Card Search filters and place More filters alongside the primary filters.
@@ -38,6 +45,10 @@
 
 - Bring the approved seven-pack selection, raised glowing hover, dark stage, and gold reveal into the Vault while retaining the existing perforated tear and real card results.
 
+## Premium pack preview refinements - 2026-12-03
+
+- Arrange all seven pack designs, add raised glowing hover states, and use the existing perforated foil peel in the local preview.
+
 ## Pack image preparation - 2026-12-02
 
 - Prepare drawn card images before allowing the pack to be opened.
@@ -54,9 +65,37 @@
 
 - Add a Vault pack-opening experience that draws from the current filtered cards and chooses five pack designs from seven for each opening.
 
+## Charizard pack shape preview - 2026-12-02
+
+- Preview the circular carousel with five packs.
+- Arrange the seven pack designs on a circular carousel with spacing based on the pack count.
+- Add all seven Vault pack designs to the local opening carousel using their shared back.
+- Round the Charizard side folds and stop the blue and yellow ink at each face's silver foil border.
+- Model the foil around a flat card stack with rounded side folds and tapered shoulders at both crimped seals.
+
+## Buddo foil wrinkle study - 2026-12-02
+
+- Add a local front and back SVG preview with an enlarged logo and adjustable foil crease layers.
+
+## Pack artwork assembly - 2026-12-02
+
+- Add outlined pack artwork masters, reusable numeral outlines, and local quantity and palette assembly examples.
+
+## Pack artwork vector drafts - 2026-12-02
+
+- Add local traced SVG drafts for selected pack artwork and retain their reference sheets.
+
+## Pack label prototype - 2026-12-02
+
+- Add a local SVG preview of bottom label 08 with separate digit outlines and quantity examples.
+
 ## Project file language - 2026-12-02
 
 - Require English for authored project files, including documentation and previews, while preserving original user data and source material.
+
+## Mascot references - 2026-12-02
+
+- Add a local reference library for nine DCR Vault mascot concepts, including character sheets and guidance for creating future poses.
 
 ## Intake quota failover - 2026-12-02
 
@@ -294,3 +333,7 @@
 ## Manage codes page - 2026-11-30
 
 - Replace the code creation dialog with an owner-only management page for creating, finding, reviewing, and closing vault codes.
+## Premium pack experience preview - 2026-12-03
+
+- Add a local, standalone preview of a collector's vault pack-opening experience.
+

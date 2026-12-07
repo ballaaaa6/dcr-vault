@@ -1,0 +1,56 @@
+import {httpsHostnameOrigin} from '../../_utils/origin.js';
+import {error} from '../../_utils/http.js';
+
+const ALLOWED_ROOTS = new Set(['health', 'games', 'sets', 'filters', 'cards', 'card']);
+
+export async function onRequestGet({request, env, params, waitUntil}) {
+  const origin = httpsHostnameOrigin(env.ORCL_MEDIA_ORIGIN);
+  if (!origin) return error('Catalog origin is not configured.', 503);
+
+  const segments = Array.isArray(params.path) ? params.path : (params.path ? [params.path] : []);
+  if (!segments.length || !ALLOWED_ROOTS.has(segments[0])) {
+    return error('Catalog endpoint not found.', 404);
+  }
+
+  const incomingUrl = new URL(request.url);
+  const upstreamPath = `/catalog/v1/${segments.map(encodeURIComponent).join('/')}${incomingUrl.search}`;
+  const upstreamUrl = `${origin}${upstreamPath}`;
+
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const cacheKey = new Request(incomingUrl.toString(), {method: 'GET'});
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const headers = new Headers({Accept: 'application/json'});
+  if (env.DCR_CATALOG_TOKEN) headers.set('X-DCR-Catalog-Token', env.DCR_CATALOG_TOKEN);
+
+  let upstream;
+  try {
+    upstream = await fetch(upstreamUrl, {
+      method: 'GET',
+      headers,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    return error('Catalog service is temporarily unavailable.', 502);
+  }
+
+  const body = await upstream.text();
+  const responseHeaders = new Headers({
+    'Content-Type': upstream.headers.get('Content-Type') || 'application/json; charset=utf-8',
+    'Cache-Control': upstream.ok
+      ? (upstream.headers.get('Cache-Control') || 'public, max-age=1800, s-maxage=86400')
+      : 'no-store',
+  });
+  const response = new Response(body, {status: upstream.status, headers: responseHeaders});
+
+  if (cache && upstream.ok && segments[0] !== 'health') {
+    const cachePut = cache.put(cacheKey, response.clone());
+    if (typeof waitUntil === 'function') waitUntil(cachePut);
+    else await cachePut;
+  }
+  return response;
+}

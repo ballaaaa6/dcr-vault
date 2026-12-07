@@ -1,0 +1,137 @@
+import {dropdown} from '../components/dropdown.js';
+import {searchClearButton} from '../components/search-clear.js';
+import {searchIcon} from '../components/search-icon.js';
+import {escapeHTML} from '../utils/format.js';
+
+export const filterPrefix = 'card-search-filter';
+export const filters = [
+  ['game', 'Game', 'All games'],
+  ['language', 'Language', 'All languages'],
+  ['set', 'Set', 'Any set'],
+  ['number', 'Exact card number', 'Any card number'],
+  ['rarity', 'Rarity', 'Any rarity'],
+  ['variant', 'Printing / Variant', 'Any printing'],
+  ['year', 'Release year', 'Any year'],
+];
+export const sortOptions = [
+  ['match', 'Best match'],
+  ['name', 'Name A–Z'],
+  ['release', 'Newest release'],
+  ['number', 'Card number'],
+];
+
+function filterField([field, label, placeholder]) {
+  const id = filterPrefix + '-' + field;
+  return `<div class="card-search-field"><label for="${id}-input">${label}</label>
+    <input type="hidden" id="${id}">
+    <div class="catalog-control" data-card-filter="${field}" data-label="${label}" data-placeholder="${placeholder}"></div>
+  </div>`;
+}
+
+function searchForm(query) {
+  return `<form action="/cards" class="surface-card card-search-form">
+    <div class="search-bar">
+      <input type="search" id="card-search-query" name="q" value="${escapeHTML(query)}" aria-label="Search cards" placeholder="Search by card name, number, or set code" maxlength="120">
+      ${searchClearButton()}
+      <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button>
+    </div>
+    <div class="card-search-filters card-search-primary-filters">
+      ${filters.slice(0, 3).map(filterField).join('')}
+      <button class="btn btn-ghost card-search-more" type="button" aria-expanded="false" aria-controls="card-search-advanced">More filters</button>
+    </div>
+    <div class="card-search-filters card-search-advanced" id="card-search-advanced" hidden>
+      ${filters.slice(3).map(filterField).join('')}
+    </div>
+  </form>`;
+}
+
+export function cardSearchPageMarkup({wishlist, query, sort}) {
+  const title = wishlist ? 'Wishlist' : 'Card Search';
+  return `<main class="app-page card-search-page" data-wishlist="${wishlist ? 'true' : 'false'}">
+    <div class="card-search-heading">
+      <h1>${title}</h1>
+      <nav class="card-search-tabs" aria-label="Cards">
+        <a href="/cards"${wishlist ? '' : ' aria-current="page"'}>Search</a>
+        <a href="/cards/wishlist"${wishlist ? ' aria-current="page"' : ''}>Wishlist</a>
+      </nav>
+    </div>
+    ${wishlist ? '' : searchForm(query)}
+    <div class="card-search-toolbar">
+      <span class="card-search-count" id="card-search-count"></span>
+      <div class="card-search-toolbar-actions">
+        ${wishlist ? '' : dropdown({id: 'card-search-sort', label: 'Sort cards', options: sortOptions, value: sort || 'match', align: 'end'})}
+        <button class="btn btn-ghost" data-card-layout="grid" aria-pressed="true" type="button">Grid</button>
+        <button class="btn btn-ghost" data-card-layout="list" aria-pressed="false" type="button">List</button>
+      </div>
+    </div>
+    <div id="card-search-results">
+      <section class="surface-card card-search-empty" aria-labelledby="card-search-status">
+        <h2 id="card-search-status">${wishlist ? 'Loading your wishlist…' : 'Search the card catalog'}</h2>
+        <p>${wishlist ? 'Fetching your saved cards.' : 'Enter a card name, number, or set code, or choose a game filter to browse.'}</p>
+      </section>
+    </div>
+  </main>`;
+}
+
+export function cardIdentityKey(card) {
+  return `${card.game}\0${card.card_uid || card.cardUid}\0${card.lang}`;
+}
+
+function cardTitle(card) {
+  return card.name_en || card.nameEn || card.name || 'Untitled Card';
+}
+
+function cardSubtitle(card) {
+  const primary = cardTitle(card);
+  const local = card.name || '';
+  return local && local !== primary ? local : '';
+}
+
+function cardSetLabel(card) {
+  return card.set_display_en || card.set_display || card.setDisplay || card.set_name_en || card.set_name || card.setName || card.set_code || card.setCode || '';
+}
+
+export function renderCatalogCard(card, wishlistKeys, {isWishlistPage = false} = {}) {
+  const key = cardIdentityKey(card);
+  const saved = wishlistKeys.has(key);
+  const title = cardTitle(card);
+  const subtitle = cardSubtitle(card);
+  const setLabel = cardSetLabel(card);
+  const number = card.card_no || card.cardNo || card.collector_no || '';
+  const rarity = card.rarity_en || card.rarity || '';
+  const gameLabel = card.game_name || card.gameName || card.game || '';
+  const langLabel = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
+  const imgUrl = card.img_url || card.imgUrl || '';
+
+  return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}">
+    <div class="catalog-card-media">
+      ${imgUrl
+        ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'catalog-card-placeholder',textContent:'No image'}))">`
+        : '<div class="catalog-card-placeholder">No image</div>'}
+    </div>
+    <div class="catalog-card-body">
+      <div class="catalog-card-top">
+        <span class="catalog-card-game">${escapeHTML(gameLabel)}${langLabel ? ` · ${escapeHTML(langLabel)}` : ''}</span>
+        <button type="button" class="btn btn-ghost catalog-wishlist-btn${saved ? ' is-saved' : ''}" data-wishlist-toggle="${escapeHTML(key)}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}">
+          ${saved ? (isWishlistPage ? 'Remove' : 'Saved') : 'Wishlist'}
+        </button>
+      </div>
+      <h3 class="catalog-card-title">${escapeHTML(title)}</h3>
+      ${subtitle ? `<p class="catalog-card-subtitle">${escapeHTML(subtitle)}</p>` : ''}
+      <div class="catalog-card-meta">
+        ${setLabel ? `<span>${escapeHTML(setLabel)}</span>` : ''}
+        ${number ? `<span>#${escapeHTML(number)}</span>` : ''}
+        ${rarity ? `<span>${escapeHTML(rarity)}</span>` : ''}
+        ${card.year ? `<span>${escapeHTML(card.year)}</span>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+export function renderCatalogEmpty(container, title, message, {showBack = false} = {}) {
+  container.innerHTML = `<section class="surface-card card-search-empty" aria-labelledby="card-search-status">
+    <h2 id="card-search-status">${escapeHTML(title)}</h2>
+    <p>${escapeHTML(message)}</p>
+    ${showBack ? '<a class="btn btn-primary" href="/cards">Back to Card Search</a>' : ''}
+  </section>`;
+}

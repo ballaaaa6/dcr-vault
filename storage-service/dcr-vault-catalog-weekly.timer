@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Bulk TCG Catalog Auto-Update (Sunday 04:30 Asia/Bangkok / Saturday 21:30 UTC)
+
+[Timer]
+OnCalendar=Sat *-*-* 21:30:00 UTC
+Persistent=true
+RandomizedDelaySec=180
+Unit=dcr-vault-catalog-update@weekly.service
+
+[Install]
+WantedBy=timers.target
