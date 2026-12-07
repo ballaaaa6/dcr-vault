@@ -30,7 +30,7 @@ import {pageSkeleton} from './components/page-skeleton.js';
 import {cachedPageSkeleton, savePageSkeleton} from './components/skeleton-from-layout.js';
 import {collectionsPage, sharedView} from './pages/collections-view.js';
 import {initializeCollections} from './pages/collections.js';
-import {cardSearchPage, initializeCardSearch} from './pages/card-search.js';
+import {cardSearchPage, initializeCardSearch, unmountCardSearchFilters} from './pages/card-search.js';
 
 let renderVersion = 0;
 const privatePaths = new Set(['/archive', '/vault', '/cards/wishlist', '/showcase', '/label', '/import', '/profile', '/billing', '/gemini-usage', '/manage-codes']);
@@ -54,6 +54,7 @@ function showPageLoading(app, path, isCertificate) {
 
 export async function render() {
   destroyCatalogSuggestions();
+  unmountCardSearchFilters();
   unmountBatchCatalogs();
   const version = ++renderVersion;
   const route = location.pathname + location.search;

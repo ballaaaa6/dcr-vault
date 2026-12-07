@@ -1,3 +1,7 @@
+## Searchable Card Search filters - 2026-12-07
+
+- Use shared searchable choice fields for Card Search filters and place More filters alongside the primary filters.
+
 ## Card Search layout - 2026-12-07
 
 - Add Card Search and a signed-in Wishlist landing page, with catalog controls and empty states ready for a future data connection.

@@ -46,7 +46,7 @@ function useExternalValues(field, proxy, current, setSelected, setInput, setOpen
   }, []);
 }
 
-export function catalogSelect({field, label, placeholder, maxLength, optionsFor, onEdit, onBlur, restricted = false, initialValue = '', idPrefix = 'm', showAllOnFocus = false, menuPlacement = 'auto'}) {
+export function catalogSelect({field, label, placeholder, maxLength, optionsFor, onEdit, onBlur, restricted = false, initialValue = '', idPrefix = 'm', showAllOnFocus = false, menuPlacement = 'auto', emptyMessage = 'No matching options'}) {
   const proxy = () => document.getElementById(`${idPrefix}-${field}`);
   const [selected, setSelected] = useState(initialValue ? {value: initialValue, label: initialValue} : null);
   const [input, setInput] = useState('');
@@ -84,7 +84,7 @@ export function catalogSelect({field, label, placeholder, maxLength, optionsFor,
       if (!restricted) { setSelected(null); update(text); }
     },
     onBlur: () => { commit(current.current); proxy()?.dispatchEvent(new FocusEvent('focusout', {bubbles: true})); onBlur(); },
-    noOptionsMessage: () => 'No matching options'
+    noOptionsMessage: () => emptyMessage
   });
   const clear = selected || input ? createElement('button', {type: 'button', className: 'catalog-clear', 'aria-label': `Clear ${label}`,
     onMouseDown: event => event.preventDefault(), onClick: () => { commit(''); document.getElementById(`${idPrefix}-${field}-input`)?.focus(); }}, '×') : null;

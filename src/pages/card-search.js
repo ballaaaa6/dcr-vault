@@ -1,17 +1,56 @@
+import {createElement} from 'react';
+import {createRoot} from 'react-dom/client';
+import {catalogSelect} from '../components/catalog-select.js';
 import {dropdown} from '../components/dropdown.js';
 import {searchClearButton} from '../components/search-clear.js';
 import {searchIcon} from '../components/search-icon.js';
+import {optionsFor} from './search-catalog.js';
 import {escapeHTML} from '../utils/format.js';
 import '../styles/card-search.css';
 
+const filterPrefix = 'card-search-filter';
 const filters = [
-  ['Game', 'All games'], ['Language', 'All languages'], ['Set', 'Any set'],
-  ['Rarity', 'Any rarity'], ['Printing / Variant', 'Any printing'], ['Release year', 'Any year']
+  ['game', 'Game', 'All games'], ['language', 'Language', 'All languages'], ['set', 'Set', 'Any set'],
+  ['number', 'Exact card number', 'Any card number'], ['rarity', 'Rarity', 'Any rarity'],
+  ['variant', 'Printing / Variant', 'Any printing'], ['year', 'Release year', 'Any year']
 ];
 const sortOptions = [['match', 'Best match'], ['name', 'Name A–Z'], ['release', 'Newest release'], ['number', 'Card number']];
+let filterRoots = [];
 
-function unavailableFilter([label, placeholder]) {
-  return `<label class="card-search-field">${label}<input class="rounded-input" placeholder="${placeholder}" disabled></label>`;
+function filterField([field, label, placeholder]) {
+  const id = filterPrefix + '-' + field;
+  return `<div class="card-search-field"><label for="${id}-input">${label}</label>
+    <input type="hidden" id="${id}">
+    <div class="catalog-control" data-card-filter="${field}" data-label="${label}" data-placeholder="${placeholder}"></div>
+  </div>`;
+}
+
+export function unmountCardSearchFilters() {
+  filterRoots.forEach(root => root.unmount());
+  filterRoots = [];
+}
+
+const normalizeFilterText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+async function filterOptions(field, query) {
+  const term = normalizeFilterText(query);
+  return (await optionsFor(field, '')).filter(option => normalizeFilterText(option).includes(term));
+}
+
+function mountFilters(page, params, changePreference) {
+  for (const element of page.querySelectorAll('[data-card-filter]')) {
+    const {cardFilter:field, label, placeholder} = element.dataset;
+    const proxy = document.getElementById(filterPrefix + '-' + field);
+    proxy.value = params.get(field) || '';
+    const root = createRoot(element);
+    root.render(createElement(catalogSelect, {
+      field, label, placeholder, maxLength:120, optionsFor:filterOptions, idPrefix:filterPrefix,
+      restricted:true, initialValue:proxy.value,
+      onEdit:() => changePreference(field, proxy.value), onBlur:() => {},
+      emptyMessage: field === 'game' || field === 'language' ? undefined : 'Options will be available when the catalog is connected.'
+    }));
+    filterRoots.push(root);
+  }
 }
 
 function searchForm(query) {
@@ -21,14 +60,13 @@ function searchForm(query) {
       ${searchClearButton()}
       <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button>
     </div>
-    <div class="card-search-filters">${filters.slice(0, 3).map(unavailableFilter).join('')}</div>
-    <details class="card-search-more">
-      <summary>More filters</summary>
-      <div class="card-search-filters">
-        <label class="card-search-field">Exact card number<input class="rounded-input" placeholder="Card number" disabled></label>
-        ${filters.slice(3).map(unavailableFilter).join('')}
-      </div>
-    </details>
+    <div class="card-search-filters card-search-primary-filters">
+      ${filters.slice(0, 3).map(filterField).join('')}
+      <button class="btn btn-ghost card-search-more" type="button" aria-expanded="false" aria-controls="card-search-advanced">More filters</button>
+    </div>
+    <div class="card-search-filters card-search-advanced" id="card-search-advanced" hidden>
+      ${filters.slice(3).map(filterField).join('')}
+    </div>
   </form>`;
 }
 
@@ -68,9 +106,19 @@ export function initializeCardSearch() {
   if (!sort) return;
   const changePreference = (key, value) => {
     const current = new URLSearchParams(location.search);
-    current.set(key, value);
-    history.replaceState(history.state, '', '/cards?' + current);
+    if (value) current.set(key, value);
+    else current.delete(key);
+    history.replaceState(history.state, '', current.size ? '/cards?' + current : '/cards');
   };
+  mountFilters(page, params, changePreference);
+  const more = page.querySelector('.card-search-more');
+  const advanced = page.querySelector('#card-search-advanced');
+  const showAdvanced = open => {
+    advanced.hidden = !open;
+    more.setAttribute('aria-expanded', String(open));
+  };
+  showAdvanced(filters.slice(3).some(([field]) => params.has(field)));
+  more.addEventListener('click', () => showAdvanced(advanced.hidden));
   sort.addEventListener('change', () => changePreference('sort', sort.value));
   choose(params.get('view') === 'list' ? 'list' : 'grid');
   buttons.forEach(button => button.addEventListener('click', () => {
