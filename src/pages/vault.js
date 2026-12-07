@@ -110,7 +110,7 @@ export function vault(cards = [], locations = [], collections = [], capacity = n
       </div>
       <dialog class="vault-delete-dialog two-choice-dialog" aria-labelledby="delete-card-title" aria-describedby="delete-card-description">
         <button class="dialog-close" type="button" data-delete-close aria-label="Close">×</button><h2 id="delete-card-title">Delete this card?</h2>
-        <p id="delete-card-description" class="two-choice-description">This card, its photos and history will be permanently deleted. Its certificate number can be reused.</p>
+        <p id="delete-card-description" class="two-choice-description">This card and its history will be deleted. Its photos will stop being available and will be removed from storage in the background. Its certificate number can be reused.</p>
         <p class="detail-note" data-delete-message role="status"></p>
         <div class="vault-delete-actions two-choice-actions"><button class="btn btn-ghost" type="button" data-delete-cancel autofocus>Cancel</button><button class="btn btn-primary" type="button" data-delete-confirm>Delete card</button></div>
       </dialog>

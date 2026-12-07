@@ -1,7 +1,5 @@
 import {error, json, readJson, sameOrigin} from '../../_utils/http.js';
 import {currentUser} from '../../_utils/sessions.js';
-import {onRequestDelete as deleteImage} from './[id]/images/[side].js';
-import {CARD_CORNERS} from '../../../src/utils/card-corners.js';
 import {normalizeCertNumber} from '../../_utils/cards.js';
 import {locationKey} from '../storage-locations.js';
 import {normalizeGameName} from '../../../src/utils/card-games.js';
@@ -30,7 +28,7 @@ export async function onRequestPatch({request, env, params}) {
   if (!patch) return error('No valid card details were provided.');
   const values = Object.values(patch);
   const columns = Object.keys(patch).map(key => `${key} = ?`).join(', ');
-  let result;
+  let result, historyVersion;
   try {
     if (typeof input.storageLocation === 'string') {
       result = await updateWithLocation(env.DB, session.user.id, params.id, input.storageLocation, columns, values, input.collectionIds, input.collectionNames || [], version);
@@ -38,7 +36,13 @@ export async function onRequestPatch({request, env, params}) {
       const condition = version === undefined ? '' : ' AND history_version = ?';
       const args = [...values, Math.floor(Date.now() / 1000), params.id, session.user.id];
       if (version !== undefined) args.push(version);
-      result = await env.DB.prepare(`UPDATE cards SET ${columns}, updated_at = ? WHERE id = ? AND user_id = ?${condition}`).bind(...args).run();
+      const update = env.DB.prepare(`UPDATE cards SET ${columns}, updated_at = ? WHERE id = ? AND user_id = ?${condition}`).bind(...args);
+      if (version === undefined) result = await update.run();
+      else {
+        const results = await env.DB.batch([update, env.DB.prepare('SELECT history_version FROM cards WHERE id = ? AND user_id = ?').bind(params.id, session.user.id)]);
+        result = results[0];
+        historyVersion = results[1].results[0]?.history_version;
+      }
     }
   } catch (cause) {
     if (String(cause.message).includes('card_history_stale')) return json({error: 'This card changed in another tab. Reload the latest details and try again.', code: 'card_changed'}, 409);
@@ -50,7 +54,7 @@ export async function onRequestPatch({request, env, params}) {
     if (existing) return json({error: 'This card changed in another tab. Reload the latest details and try again.', code: 'card_changed'}, 409);
   }
   if (!result.meta?.changes) return error('Card not found in your vault.', 404);
-  return json({ok: true});
+  return json({ok: true, historyVersion});
 }
 
 async function updateWithLocation(db, userId, id, value, columns, values, collectionIds, collectionNames, version) {
@@ -127,11 +131,15 @@ export async function onRequestDelete({request, env, params}) {
   const card = await env.DB.prepare('SELECT id FROM cards WHERE id = ? AND user_id = ?')
     .bind(params.id, session.user.id).first();
   if (!card) return error('Card not found in your vault.', 404);
-  for (const side of ['front', 'back', ...CARD_CORNERS.map(([key]) => key)]) {
-    const response = await deleteImage({request, env, params: {...params, side}});
-    if (!response.ok) return response;
-  }
-  const result = await env.DB.prepare('DELETE FROM cards WHERE id = ? AND user_id = ?')
-    .bind(params.id, session.user.id).run();
+  const now = Math.floor(Date.now() / 1000);
+  const owner = session.user.id;
+  const [, , result] = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO intake_media_cleanup(object_key,owner_id,card_id,side,content_type,not_before,retain_until)
+      SELECT object_key,user_id,card_id,side,content_type,?,? FROM card_images WHERE card_id = ? AND user_id = ?
+      ON CONFLICT(object_key) DO NOTHING`).bind(now, now, params.id, owner),
+    env.DB.prepare(`UPDATE intake_items SET deleted_at = ?, save_lease_token = NULL, save_lease_expires_at = NULL
+      WHERE saved_card_id = ? AND user_id = ? AND save_status = 'images_pending' AND deleted_at IS NULL`).bind(now, params.id, owner),
+    env.DB.prepare('DELETE FROM cards WHERE id = ? AND user_id = ?').bind(params.id, owner)
+  ]);
   return result.meta?.changes ? json({ok: true}) : error('Card not found in your vault.', 404);
 }

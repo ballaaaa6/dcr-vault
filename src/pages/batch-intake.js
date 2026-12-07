@@ -143,6 +143,13 @@ export async function initializeBatchIntake(vault) {
         finally {render();}
       }
       else if (action === 'identify' || action === 'identify-all') await identify(state, action === 'identify' ? [id] : eligibleIds(state), render);
+      else if (action === 'manage-photos') {
+        const cardId = state.item(id)?.savedCardId;
+        if (cardId && await confirmBatch('Manage photos in Vault?', 'This stops the batch transfer. Any photos already saved will stay on the card.', 'Open Vault')) {
+          await state.remove(id);
+          location.href = `/vault?id=${encodeURIComponent(cardId)}`;
+        }
+      }
       else if (action === 'save') {await saveBatchCards(state, [id], render); await refreshCapacity(); if (state.item(id)?.saveStatus === 'saved') selected.delete(id); render();}
       else if (action === 'remove') {if (await removeBatchCards(state, [id])) {selected.delete(id); if (openId === id) openId = ''; render();}}
       else if (action === 'save-selected') {const ids = [...selected], ready = ids.filter(cardId => {const item = state.item(cardId); return item && batchReady(item, state.items, state.images);}).length; if (ids.length && await confirmBatch('Add selected cards?', `${ready} ready to add or retry; ${ids.length - ready} need attention and will stay in this batch. Check their details first.`, 'Continue')) {await saveBatchCards(state, ids, render); await refreshCapacity(); for (const cardId of ids) if (state.item(cardId)?.saveStatus === 'saved') selected.delete(cardId); render();}}

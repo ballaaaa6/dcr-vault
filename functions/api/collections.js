@@ -12,6 +12,26 @@ function newShareToken() {
   return token;
 }
 
+async function changeShareLink(db, user, id, rotate, value) {
+  if (rotate && (typeof value !== 'string' || !/^[A-Za-z0-9]{8}$/.test(value))) return error('Invalid sharing link.');
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = rotate || value ? newShareToken() : null;
+    if (rotate && candidate === value) continue;
+    try {
+      const statement = rotate
+        ? db.prepare('UPDATE collections SET share_token = ? WHERE id = ? AND user_id = ? AND share_token = ? RETURNING share_token AS shareToken, share_enabled AS shareEnabled').bind(candidate, id, user, value)
+        : db.prepare('UPDATE collections SET share_token = COALESCE(share_token, ?), share_enabled = ? WHERE id = ? AND user_id = ? RETURNING share_token AS shareToken, share_enabled AS shareEnabled').bind(candidate, Number(value), id, user);
+      const saved = await statement.first();
+      if (saved) return json(saved);
+      const exists = rotate && await db.prepare('SELECT id FROM collections WHERE id = ? AND user_id = ?').bind(id, user).first();
+      return exists ? error('The share link changed. Reload and try again.', 409) : error('Showcase not found.', 404);
+    } catch (cause) {
+      if (!candidate || !String(cause.message).includes('UNIQUE')) throw cause;
+    }
+  }
+  return error('Could not create a unique sharing link. Please try again.', 503);
+}
+
 const clean = value => typeof value === 'string' ? value.trim().slice(0, 120) : '';
 
 export async function onRequestGet({request, env}) {
@@ -53,18 +73,11 @@ export async function onRequestPatch({request, env}) {
   if (session.response) return session.response;
   const body = await readJson(request);
   const user = session.user.id;
+  if (typeof body?.id === 'string' && body.rotateShareLink === true) {
+    return changeShareLink(env.DB, user, body.id, true, body.shareToken);
+  }
   if (typeof body?.id === 'string' && typeof body.share === 'boolean') {
-    let token = body.share ? newShareToken() : null;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      try {
-        const result = await env.DB.prepare('UPDATE collections SET share_token = COALESCE(share_token, ?), share_enabled = ? WHERE id = ? AND user_id = ?').bind(token, Number(body.share), body.id, user).run();
-        return result.meta?.changes ? json({shareToken: token}) : error('Showcase not found.', 404);
-      } catch (cause) {
-        if (!body.share || !String(cause.message).includes('UNIQUE')) throw cause;
-        token = newShareToken();
-      }
-    }
-    return error('Could not create a unique sharing link. Please try again.', 503);
+    return changeShareLink(env.DB, user, body.id, false, body.share);
   }
   if (typeof body?.id === 'string' && Array.isArray(body.cardOrder)) {
     const rows = await env.DB.prepare('SELECT cc.card_id FROM collection_cards cc JOIN collections c ON c.id = cc.collection_id JOIN cards ON cards.id = cc.card_id WHERE c.id = ? AND c.user_id = ? AND cards.user_id = ?').bind(body.id, user, user).all();

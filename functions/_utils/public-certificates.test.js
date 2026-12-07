@@ -6,6 +6,7 @@ import {onRequestGet as lookup} from '../api/certificates/[cert].js';
 import {onRequestPost as create} from '../api/cards.js';
 import {onRequestGet as check} from '../api/cards/cert-check.js';
 import {onRequestPatch as patch, onRequestDelete as remove} from '../api/cards/[id].js';
+import {collectIntakeMedia} from './intake-media-cleanup.js';
 import {tokenHash} from './sessions.js';
 import {onRequestPut as putImage, onRequestGet as getImage, onRequestDelete as deleteImage} from '../api/cards/[id]/images/[side].js';
 
@@ -19,7 +20,15 @@ function database() {
     first: async () => sql.prepare(query).get(...values) || null,
     all: async () => ({results: sql.prepare(query).all(...values)}),
     run: async () => ({success: true, meta: {changes: Number(sql.prepare(query).run(...values).changes)}})
-  })})};
+  })}), batch: async statements => {
+    sql.exec('BEGIN');
+    try {
+      const results = [];
+      for (const statement of statements) results.push(await statement.run());
+      sql.exec('COMMIT');
+      return results;
+    } catch (error) { sql.exec('ROLLBACK'); throw error; }
+  }};
   return {sql, DB};
 }
 
@@ -64,7 +73,7 @@ test('corner upload and deletion enforce ownership and expose saved images to pu
   const savedFetch = globalThis.fetch;
   let deletedFromStore = 0;
   globalThis.fetch = async (_url, options) => options.method === 'PUT'
-    ? Response.json({objectKey: `${owner}/${cardId}/back-top-left.png`, contentType: 'image/png', byteSize: 3, sha256: 'a'.repeat(64)})
+    ? Response.json({objectKey: sql.prepare('SELECT object_key FROM image_capabilities WHERE token_hash = ?').get(await tokenHash(options.headers['X-DCR-Capability'])).object_key, contentType: 'image/png', byteSize: 3, sha256: 'a'.repeat(64)})
     : options.method === 'DELETE' ? (deletedFromStore++, Response.json({ok: true})) : new Response('image', {headers: {'Content-Type': 'image/png'}});
   const params = {id: cardId, side: 'back-top-left'};
   const env = {DB, ORCL_MEDIA_ORIGIN: 'https://images.example.com'};
@@ -77,11 +86,19 @@ test('corner upload and deletion enforce ownership and expose saved images to pu
     assert.equal((await getImage({request: req('GET', ''), env, params})).status, 200);
     const certificate = await (await lookup({env, params: {cert: '1'}})).json();
     assert.equal(certificate.card.cornerImages['back-top-left'], `/api/cards/${cardId}/images/back-top-left`);
+    const now = Math.floor(Date.now() / 1000);
+    sql.prepare('INSERT INTO intake_batches(id,user_id,created_at,updated_at,expires_at) VALUES (?,?,?,?,?)').run('batch', owner, now, now, now + 100);
+    sql.prepare("INSERT INTO intake_items(id,batch_id,user_id,position,created_at,updated_at,save_status,saved_card_id) VALUES (?,?,?,?,?,?,'images_pending',?)").run('item', 'batch', owner, 0, now, now, cardId);
+    assert.equal((await deleteImage({request: req('DELETE', 'owner-token'), env, params})).status, 409);
+    sql.prepare('UPDATE intake_batches SET expires_at = ?').run(now - 1);
     assert.equal((await deleteImage({request: req('DELETE', 'other-token'), env, params})).status, 404);
     assert.equal((await deleteImage({request: req('DELETE', 'owner-token'), env, params})).status, 200);
     assert.equal((await getImage({request: req('GET', ''), env, params})).status, 404);
     assert.equal((await putImage({request: req('PUT', 'owner-token'), env, params})).status, 200);
     assert.equal((await remove({request: req('DELETE', 'owner-token'), env, params: {id: cardId}})).status, 200);
+    assert.equal(deletedFromStore, 0);
+    assert.equal(sql.prepare('SELECT count(*) AS n FROM intake_media_cleanup').get().n, 2);
+    await collectIntakeMedia(env, Math.floor(Date.now() / 1000) + 86401);
     assert.equal(deletedFromStore, 2);
   } finally { globalThis.fetch = savedFetch; sql.close(); }
 });

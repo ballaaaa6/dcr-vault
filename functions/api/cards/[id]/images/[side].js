@@ -27,8 +27,8 @@ async function capability(db, details) {
 }
 
 async function intakePhotosPending(owner) {
-  return owner.db.prepare("SELECT 1 AS pending FROM intake_items WHERE saved_card_id = ? AND user_id = ? AND save_status = 'images_pending' AND deleted_at IS NULL")
-    .bind(owner.cardId,owner.userId).first();
+  return owner.db.prepare("SELECT 1 AS pending FROM intake_items i JOIN intake_batches b ON b.id = i.batch_id AND b.user_id = i.user_id WHERE i.saved_card_id = ? AND i.user_id = ? AND i.save_status = 'images_pending' AND i.deleted_at IS NULL AND b.status = 'active' AND b.expires_at > ?")
+    .bind(owner.cardId,owner.userId,Math.floor(Date.now() / 1000)).first();
 }
 
 async function callImageService(env, scopeData, operation, contentType, objectKey = '', body = undefined, variant = '', digest = '') {
@@ -61,26 +61,36 @@ export async function onRequestPut({request, env, params}) {
   if (!contentType) return error('Choose a JPEG, PNG, or WebP image.');
   const image = await readImageBody(request);
   if (image.error) return error(image.error, image.error.includes('10 MB') ? 413 : 400);
-  const previous = await owner.db.prepare('SELECT object_key, content_type FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?')
-    .bind(owner.cardId, owner.userId, owner.side).first();
+  const extension = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'}[contentType];
+  const key = `${owner.userId}/${owner.cardId}/${owner.side}-${crypto.randomUUID()}.${extension}`;
+  const now = Math.floor(Date.now() / 1000);
+  await queueCleanup(owner, key, contentType, now + 3600, now + 86400).run();
   let stored;
   try {
-    const response = await callImageService(env, owner, 'put', contentType, '', image.body);
+    const response = await callImageService(env, owner, 'put', contentType, key, image.body);
     if (!response.ok) return serviceFailure(response);
     stored = await response.json();
   } catch {
     return error('Oracle image storage is unavailable. Try again later.', 503);
   }
-  if (!validStoredImage(stored, owner, contentType)) return error('The image storage service returned invalid metadata.', 502);
-  await owner.db.prepare(`INSERT INTO card_images (card_id, user_id, side, object_key, content_type, byte_size, sha256, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  if (!validStoredImage(stored, owner, contentType) || stored.objectKey !== key) return error('The image storage service returned invalid metadata.', 502);
+  const write = owner.db.prepare(`INSERT INTO card_images (card_id, user_id, side, object_key, content_type, byte_size, sha256, updated_at)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cards WHERE id = ? AND user_id = ?)
     ON CONFLICT(card_id, side) DO UPDATE SET object_key = excluded.object_key, content_type = excluded.content_type,
       byte_size = excluded.byte_size, sha256 = excluded.sha256, updated_at = excluded.updated_at`)
-    .bind(owner.cardId, owner.userId, owner.side, stored.objectKey, stored.contentType, stored.byteSize, stored.sha256, Math.floor(Date.now() / 1000)).run();
-  if (previous && previous.object_key !== stored.objectKey) {
-    try { await callImageService(env, owner, 'delete', previous.content_type, previous.object_key); } catch { /* Keep the new image even if orphan cleanup can be retried later. */ }
-  }
+    .bind(owner.cardId, owner.userId, owner.side, stored.objectKey, stored.contentType, stored.byteSize, stored.sha256, now, owner.cardId, owner.userId);
+  const retire = owner.db.prepare(`INSERT INTO intake_media_cleanup(object_key,owner_id,card_id,side,content_type,not_before,retain_until)
+    SELECT object_key,user_id,card_id,side,content_type,?,? FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?
+    ON CONFLICT(object_key) DO NOTHING`).bind(now, now, owner.cardId, owner.userId, owner.side);
+  const [, result] = await owner.db.batch([retire, write]);
+  if (!result.meta?.changes) return error('Card not found in your vault.', 404);
   return json({ok: true, side: owner.side, byteSize: stored.byteSize});
+}
+
+function queueCleanup(owner, key, contentType, notBefore, retainUntil) {
+  return owner.db.prepare(`INSERT INTO intake_media_cleanup(object_key,owner_id,card_id,side,content_type,not_before,retain_until)
+    VALUES(?,?,?,?,?,?,?) ON CONFLICT(object_key) DO NOTHING`)
+    .bind(key, owner.userId, owner.cardId, owner.side, contentType, notBefore, retainUntil);
 }
 
 function imageCacheHeaders(image, variant) {
@@ -122,13 +132,12 @@ export async function onRequestDelete({request, env, params}) {
   const image = await owner.db.prepare('SELECT object_key, content_type FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?')
     .bind(owner.cardId, owner.userId, owner.side).first();
   if (!image) return json({ok: true});
-  try {
-    const response = await callImageService(env, owner, 'delete', image.content_type, image.object_key);
-    if (!response.ok) return serviceFailure(response);
-  } catch {
-    return error('Oracle image storage is unavailable. Try again later.', 503);
-  }
-  await owner.db.prepare('DELETE FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?')
-    .bind(owner.cardId, owner.userId, owner.side).run();
+  const now = Math.floor(Date.now() / 1000);
+  const [, result] = await owner.db.batch([
+    queueCleanup(owner, image.object_key, image.content_type, now, now),
+    owner.db.prepare('DELETE FROM card_images WHERE card_id = ? AND user_id = ? AND side = ? AND object_key = ?')
+      .bind(owner.cardId, owner.userId, owner.side, image.object_key)
+  ]);
+  if (!result.meta?.changes) return error('This photo changed. Reload and try again.', 409);
   return json({ok: true});
 }

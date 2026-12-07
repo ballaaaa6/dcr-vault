@@ -43,7 +43,7 @@ async function insertCard(db, userId, card) {
     throw error;
   }
   if (!result.success) return error('This Cert number is already used. Choose another number.', 409);
-  return json({card: {...card, id, createdAt: now, updatedAt: now}}, 201);
+  return json({card: {...card, id, historyVersion: 0, createdAt: now, updatedAt: now}}, 201);
 }
 
 function errorResponse() {

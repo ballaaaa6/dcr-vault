@@ -16,15 +16,17 @@ async function transferImages(env, item, user) {
   const token = crypto.randomUUID(), now = Math.floor(Date.now() / 1000);
   const claim = await env.DB.prepare(`UPDATE intake_items SET save_lease_token = ?, save_lease_expires_at = ?
     WHERE id = ? AND user_id = ? AND save_status = 'images_pending' AND deleted_at IS NULL
+    AND EXISTS (SELECT 1 FROM intake_batches b WHERE b.id = intake_items.batch_id AND b.user_id = intake_items.user_id AND b.status = 'active' AND b.expires_at > ?)
     AND (save_lease_token IS NULL OR save_lease_expires_at <= ?)`)
-    .bind(token,now + 600,item.id,user,now).run();
+    .bind(token,now + 600,item.id,user,now,now).run();
   if (!claim.meta?.changes) return {busy:true};
   try {
     const failed = await saveIntakeImages(env, item, user, token);
     if (failed.length) return {failed};
     const finished = await env.DB.prepare(`UPDATE intake_items SET save_status = 'saved', updated_at = ?
-      WHERE id = ? AND user_id = ? AND save_status = 'images_pending' AND save_lease_token = ? AND save_lease_expires_at > ?`)
-      .bind(Math.floor(Date.now()/1000),item.id,user,token,Math.floor(Date.now()/1000)).run();
+      WHERE id = ? AND user_id = ? AND save_status = 'images_pending' AND save_lease_token = ? AND deleted_at IS NULL AND saved_card_id IS NOT NULL AND save_lease_expires_at > ?
+      AND EXISTS (SELECT 1 FROM intake_batches b WHERE b.id = intake_items.batch_id AND b.user_id = intake_items.user_id AND b.status = 'active' AND b.expires_at > ?)`)
+      .bind(Math.floor(Date.now()/1000),item.id,user,token,Math.floor(Date.now()/1000),Math.floor(Date.now()/1000)).run();
     return finished.meta?.changes ? {saved:true} : {busy:true};
   } finally {
     await env.DB.prepare('UPDATE intake_items SET save_lease_token = NULL, save_lease_expires_at = NULL WHERE id = ? AND user_id = ? AND save_lease_token = ?')

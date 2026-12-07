@@ -139,7 +139,7 @@ test('cleanup preserves referenced images and retries orphan deletion after the 
     assert.deepEqual(await collectIntakeMedia(env,now),{removed:1,failed:1});
     assert.deepEqual(deleted,[]);
     sql.prepare('DELETE FROM users WHERE id = ?').run(user);
-    assert.deepEqual(await collectIntakeMedia(env,now+1),{removed:1,failed:0});
+    assert.deepEqual(await collectIntakeMedia(env,now+60),{removed:1,failed:0});
     assert.deepEqual(deleted,[orphan]);
     assert.equal(sql.prepare('SELECT count(*) AS n FROM intake_media_cleanup').get().n,2);
   } finally {globalThis.fetch = original; sql.close();}

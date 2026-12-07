@@ -237,7 +237,15 @@ async function saveIntake() {
     status.dataset.toastKey = 'save';
     status.dataset.state = 'pending';
     status.textContent = editCard ? 'Saving card changes…' : 'Adding card to your vault…';
-    const card = editCard ? await updateIntakeCard(editCard) : window.__intakeSavedCard || await createIntakeCard(certNumber);
+    let card = editCard || window.__intakeSavedCard;
+    if (card) card = await updateIntakeCard(card);
+    else card = await createIntakeCard(certNumber);
+    if (editCard) editCard = card;
+    else {
+      window.__intakeSavedCard = card;
+      certInput.readOnly = true;
+      document.querySelector('[data-cert-random]').disabled = true;
+    }
     if (selectedPhotos().length) {
       status.textContent = 'Uploading selected photos…';
       const failed = await uploadPhotos(card);
@@ -245,7 +253,11 @@ async function saveIntake() {
     }
     if (editCard) {
       for (const side of removedSides) {
-        if (!selectedPhotos().some(photo => photo.side === side) && (card[`${side}Image`] || card.cornerImages?.[side])) await deleteCardImage(card.id, side);
+        if (!selectedPhotos().some(photo => photo.side === side) && (uploadedSides.has(side) || card[`${side}Image`] || card.cornerImages?.[side])) {
+          await deleteCardImage(card.id, side);
+          uploadedSides.delete(side);
+          removedSides.delete(side);
+        }
       }
       location.href = `/vault?id=${encodeURIComponent(card.id)}`;
       return;

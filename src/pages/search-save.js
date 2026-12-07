@@ -24,14 +24,20 @@ export async function updateIntakeCard(card) {
   const get = key => document.getElementById(`m-${key}`).value.trim();
   const patch = {game: get('game'), name: get('name'), setName: get('setName'), year: get('year'),
     sourceLanguage: get('language'), cardNumber: get('cardNumber'), rarity: get('rarity'), gradeLabel: get('grade'), artist: get('artist')};
-  if (patch.game !== card.game) Object.assign(patch, {cardTypeLabel: patch.game, category: '', colorElements: [], subtypeDetail: '', pokemonTypes: '', trainerType: '', energyKind: '', energyType: ''});
+  const fields = Object.keys(patch);
+  const changed = fields.filter(key => patch[key] !== (card[key] ?? ''));
+  if (!changed.length) return card;
+  const gameChanged = changed.includes('game');
+  const setChanged = changed.includes('setName');
+  for (const key of fields) if (!changed.includes(key)) delete patch[key];
+  if (gameChanged) Object.assign(patch, {cardTypeLabel: patch.game, category: '', colorElements: [], subtypeDetail: '', pokemonTypes: '', trainerType: '', energyKind: '', energyType: ''});
   if (identificationProvenance().identificationStatus === 'unresolved') Object.assign(patch, intakeClassification());
-  if (patch.setName !== card.setName) Object.assign(patch, {setSource: '', setNameLocal: patch.setName, setNameLocalSource: '', setNameEn: '', setNameEnSource: '', setNameEnType: ''});
+  if (setChanged) Object.assign(patch, {setSource: '', setNameLocal: patch.setName, setNameLocalSource: '', setNameEn: '', setNameEnSource: '', setNameEnType: ''});
   patch.inferredFields = (card.inferredFields || []).filter(field => {
     const key = field === 'set' ? 'setName' : field;
     return !(key in patch) || patch[key] === card[key];
   });
   patch.historyVersion = card.historyVersion;
-  await updateCard(card.id, patch);
-  return card;
+  const saved = await updateCard(card.id, patch);
+  return {...card, ...patch, historyVersion: saved.historyVersion};
 }

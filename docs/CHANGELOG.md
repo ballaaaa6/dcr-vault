@@ -1,3 +1,10 @@
+## Card workflow recovery and Showcase sharing - 2026-12-07
+
+- Let owners recover saved cards with incomplete batch photos in Vault.
+- Retry unfinished photo operations without repeating saved card edits.
+- Delete card records atomically and retry storage cleanup in the background.
+- Replace a Showcase share link independently of its sharing status.
+
 ## Pack opening night artwork - 2026-12-03
 
 - Replace the tinted garden with the approved moonless night illustration in dark mode.

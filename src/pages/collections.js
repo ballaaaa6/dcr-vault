@@ -56,7 +56,7 @@ function shareDialog() {
   const group = current(), enabled = Boolean(group.shareEnabled);
   const link = group.shareToken ? `${location.origin}/showcase/${encodeURIComponent(group.name.replace(/[^a-zA-Z0-9]/g, '') || 'collection')}/${group.shareToken}` : '';
   const status = enabled ? 'Public' : 'Private';
-  openDialog('Share showcase', `<div class="collections-share"><p>Anyone with the link can view and forward selected cards and their public details. Prices, notes and storage locations stay private. Photos and certificate details may already be public.</p><div class="search-bar collections-share-link ${enabled ? '' : 'is-disabled'}"><input id="collection-share-link" aria-label="Share link" readonly value="${esc(link)}" placeholder="Turn on sharing to create a link"><button type="button" data-action="copy" ${enabled ? '' : 'disabled'}>Copy</button></div></div>`);
+  openDialog('Share showcase', `<div class="collections-share"><p>Anyone with the link can view and forward selected cards and their public details. Prices, notes and storage locations stay private. Turning off sharing pauses this link. Creating a new link replaces it. Public certificates and their photos stay accessible through certificate lookup.</p><div class="search-bar collections-share-link ${enabled ? '' : 'is-disabled'}"><input id="collection-share-link" aria-label="Share link" readonly value="${esc(link)}" placeholder="Turn on sharing to create a link"><button type="button" data-action="copy" ${enabled ? '' : 'disabled'}>Copy</button></div>${group.shareToken ? '<button type="button" class="btn btn-ghost" data-action="rotate-share">Create new link</button>' : ''}</div>`);
   dialog().querySelector('header').insertAdjacentHTML('beforeend', `<label class="relative inline-flex items-center cursor-pointer collections-share-toggle">
   <input type="checkbox" value="" class="sr-only peer" role="switch" aria-label="Showcase privacy: ${status}" aria-describedby="share-status" data-share-switch ${enabled ? '' : 'checked'}>
   <div class="group peer ring-0 bg-rose-400  rounded-full outline-none duration-300 after:duration-300 w-24 h-12  shadow-md peer-checked:bg-emerald-500  peer-focus:outline-none  after:content-[''] after:rounded-full after:absolute after:bg-gray-50 after:outline-none after:h-10 after:w-10 after:top-1 after:left-1 after:flex after:justify-center after:items-center peer-checked:after:translate-x-12 peer-hover:after:scale-95">
@@ -93,6 +93,13 @@ async function handleAction(action) {
   if (action === 'preview') { preview = !preview; return draw(); }
   if (action === 'copy') { await navigator.clipboard.writeText(document.getElementById('collection-share-link').value); return showToast('Link copied.', 'success'); }
   if (action === 'enable-share' || action === 'disable-share') { await collectionsRequest('PATCH', {id: selectedId, share: action === 'enable-share'}); await refresh(); shareDialog(); dialog().querySelector('[data-share-switch]').focus(); return; }
+  if (action === 'rotate-share') {
+    const group = current();
+    if (!window.confirm('Create a new link? Anyone with the previous link will need the new one.')) return;
+    await collectionsRequest('PATCH', {id: group.id, rotateShareLink: true, shareToken: group.shareToken});
+    await refresh(); shareDialog(); dialog().querySelector('[data-action="rotate-share"]')?.focus();
+    return;
+  }
   if (action === 'delete') return openDeleteConfirmation(selectedId);
   if (action === 'confirm-delete') return confirmDelete();
 }

@@ -22,7 +22,10 @@ export async function collectIntakeMedia(env, now, limit = 25) {
       if (now >= row.retain_until) await env.DB.prepare('DELETE FROM intake_media_cleanup WHERE object_key = ?').bind(row.object_key).run();
       else await env.DB.prepare('UPDATE intake_media_cleanup SET not_before = ? WHERE object_key = ?').bind(now + 3600,row.object_key).run();
       removed++;
-    } catch { failed++; }
+    } catch {
+      failed++;
+      await env.DB.prepare('UPDATE intake_media_cleanup SET not_before = ? WHERE object_key = ?').bind(now + 60, row.object_key).run();
+    }
   }
   return {removed,failed};
 }

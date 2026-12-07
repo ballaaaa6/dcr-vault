@@ -38,8 +38,9 @@ async function transferImage(env, item, user, token, image) {
   if (stored.objectKey !== key || stored.contentType !== image.content_type || stored.byteSize !== bytes.length || stored.sha256 !== image.sha256) return false;
   const committed = await env.DB.prepare(`INSERT INTO card_images(card_id,user_id,side,object_key,content_type,byte_size,sha256,updated_at)
     SELECT saved_card_id,user_id,?,?,?,?,?,? FROM intake_items WHERE id = ? AND user_id = ? AND save_status = 'images_pending'
-    AND save_lease_token = ? AND save_lease_expires_at > ? ON CONFLICT(card_id,side) DO NOTHING`)
-    .bind(image.side,key,image.content_type,bytes.length,image.sha256,nowSeconds(),item.id,user,token,nowSeconds()).run();
+    AND deleted_at IS NULL AND save_lease_token = ? AND save_lease_expires_at > ?
+    AND EXISTS (SELECT 1 FROM intake_batches b WHERE b.id = intake_items.batch_id AND b.user_id = intake_items.user_id AND b.status = 'active' AND b.expires_at > ?) ON CONFLICT(card_id,side) DO NOTHING`)
+    .bind(image.side,key,image.content_type,bytes.length,image.sha256,nowSeconds(),item.id,user,token,nowSeconds(),nowSeconds()).run();
   if (committed.meta?.changes) return true;
   const current = await env.DB.prepare('SELECT sha256 FROM card_images WHERE card_id = ? AND user_id = ? AND side = ?')
     .bind(item.saved_card_id,user,image.side).first();
