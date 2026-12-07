@@ -3,6 +3,7 @@
 - Add the Oracle catalog FastAPI proxy (`/api/catalog/*`) with Cloudflare Edge caching and token authentication.
 - Add D1 `wishlist_cards` migration (`0041_wishlist_cards.sql`) and `/api/wishlist` API for signed-in users.
 - Connect Card Search and Wishlist pages to live Oracle catalog filters (using `[x]-y` EN-first set labels), grid/list results, pagination, and wishlist toggles.
+- Precompute catalog filter options in `filters_cache`, add loading states to `catalog-select`, prefetch filters, and cascade-clear dependent filters when Game, Language, or Set changes.
 - Add `dcr-vault-catalog` systemd service, daily/weekly auto-update timers, and Nginx `/catalog/v1/` proxy config under `storage-service/`.
 
 ## Searchable Card Search filters - 2026-12-07

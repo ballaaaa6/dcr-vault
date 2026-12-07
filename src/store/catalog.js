@@ -11,12 +11,13 @@ async function requestJson(url, options = {}) {
   return data;
 }
 
-export async function fetchCatalogFilters({game = '', language = ''} = {}) {
-  const key = `${game}\0${language}`;
+export async function fetchCatalogFilters({game = '', language = '', set = ''} = {}) {
+  const key = `${game}\0${language}\0${set}`;
   if (filterCache.has(key)) return filterCache.get(key);
   const params = new URLSearchParams();
   if (game) params.set('game', game);
   if (language) params.set('language', language);
+  if (set) params.set('set', set);
   const qs = params.toString();
   const promise = requestJson(`/api/catalog/filters${qs ? `?${qs}` : ''}`)
     .catch(err => {

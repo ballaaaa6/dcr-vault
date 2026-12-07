@@ -16,19 +16,22 @@ const selectClassNames = {
 
 function useCatalogOptions(field, input, open, optionsFor) {
   const [options, setOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
   const latest = useRef(0);
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) { setLoading(false); return undefined; }
     const request = ++latest.current;
+    setLoading(true);
     const timer = setTimeout(async () => {
       try {
         const found = await optionsFor(field, input);
         if (request === latest.current) setOptions(found.map(value => ({value, label: value})));
       } catch { if (request === latest.current) setOptions([]); }
+      finally { if (request === latest.current) setLoading(false); }
     }, 120);
     return () => { clearTimeout(timer); latest.current += 1; };
   }, [field, input, open, optionsFor]);
-  return options;
+  return {options, loading};
 }
 
 function useExternalValues(field, proxy, current, setSelected, setInput, setOpen) {
@@ -51,7 +54,7 @@ export function catalogSelect({field, label, placeholder, maxLength, optionsFor,
   const [selected, setSelected] = useState(initialValue ? {value: initialValue, label: initialValue} : null);
   const [input, setInput] = useState('');
   const [open, setOpen] = useState(false);
-  const options = useCatalogOptions(field, input, open, optionsFor);
+  const {options, loading} = useCatalogOptions(field, input, open, optionsFor);
   const current = useRef(initialValue);
   useExternalValues(field, proxy, current, setSelected, setInput, setOpen);
 
@@ -71,7 +74,8 @@ export function catalogSelect({field, label, placeholder, maxLength, optionsFor,
     setInput('');
   };
   const select = createElement(restricted ? Select : CreatableSelect, {
-    inputId: `${idPrefix}-${field}-input`, 'aria-label': label, placeholder, options, value: selected,
+    inputId: `${idPrefix}-${field}-input`, 'aria-label': label, placeholder, options, value: selected, isLoading: loading,
+    loadingMessage: () => 'Loading options…',
     inputValue: input, menuIsOpen: open, menuPlacement, menuShouldScrollIntoView: false, isClearable: false, classNamePrefix: 'catalog-select', components: selectComponents, classNames: selectClassNames,
     onFocus: () => { if (!restricted && selected && !showAllOnFocus) { setInput(current.current); setSelected(null); } },
     onMenuOpen: () => { window.dispatchEvent(new CustomEvent('intake-catalog-close', {detail: field})); setOpen(true); },

@@ -33,6 +33,7 @@ async function filterOptions(field, query) {
   const data = await fetchCatalogFilters({
     game: currentFilterValue('game'),
     language: currentFilterValue('language'),
+    set: currentFilterValue('set'),
   });
   const listMap = {
     game: data.games || [],
@@ -262,11 +263,40 @@ export function initializeCardSearch() {
     }
   }
 
+  const clearDependentFilters = fields => {
+    let cleared = false;
+    const current = new URLSearchParams(location.search);
+    for (const field of fields) {
+      const proxy = document.getElementById(`${filterPrefix}-${field}`);
+      if (proxy && proxy.value) {
+        proxy.value = '';
+        cleared = true;
+      }
+      if (current.has(field)) {
+        current.delete(field);
+        cleared = true;
+      }
+    }
+    if (cleared) {
+      history.replaceState(history.state, '', current.size ? `/cards?${current}` : '/cards');
+      window.dispatchEvent(new Event('intake-values-updated'));
+    }
+  };
+
   const onFilterChange = (key, value) => {
     changePreference(key, value);
+    if (key === 'game') clearDependentFilters(['language', 'set', 'rarity', 'variant', 'year']);
+    else if (key === 'language') clearDependentFilters(['set', 'rarity', 'variant']);
+    else if (key === 'set') clearDependentFilters(['rarity', 'variant']);
+    fetchCatalogFilters({
+      game: currentFilterValue('game'),
+      language: currentFilterValue('language'),
+      set: currentFilterValue('set'),
+    }).catch(() => {});
     runSearch();
   };
 
+  fetchCatalogFilters().catch(() => {});
   mountFilters(page, params, onFilterChange);
 
   const sort = page.querySelector('select');
