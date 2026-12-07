@@ -1,3 +1,7 @@
+## Card Search layout - 2026-12-07
+
+- Add Card Search and a signed-in Wishlist landing page, with catalog controls and empty states ready for a future data connection.
+
 ## Card workflow recovery and Showcase sharing - 2026-12-07
 
 - Let owners recover saved cards with incomplete batch photos in Vault.

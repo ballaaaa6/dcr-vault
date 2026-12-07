@@ -30,9 +30,10 @@ import {pageSkeleton} from './components/page-skeleton.js';
 import {cachedPageSkeleton, savePageSkeleton} from './components/skeleton-from-layout.js';
 import {collectionsPage, sharedView} from './pages/collections-view.js';
 import {initializeCollections} from './pages/collections.js';
+import {cardSearchPage, initializeCardSearch} from './pages/card-search.js';
 
 let renderVersion = 0;
-const privatePaths = new Set(['/archive', '/vault', '/showcase', '/label', '/import', '/profile', '/billing', '/gemini-usage', '/manage-codes']);
+const privatePaths = new Set(['/archive', '/vault', '/cards/wishlist', '/showcase', '/label', '/import', '/profile', '/billing', '/gemini-usage', '/manage-codes']);
 
 function footer() {
   return `<footer class="site-footer no-print"><span>© ${new Date().getFullYear()} DCR Card Vault</span><span>Public certificates. Private vault.</span></footer>`;
@@ -106,6 +107,10 @@ export async function render() {
       if (editId && !card) throw new Error('Card not found in your vault.');
       content = editId ? search(card) : batchIntakeMarkup();
     }
+    else if (path === '/cards' || path === '/cards/wishlist') {
+      const params = new URLSearchParams(location.search);
+      content = cardSearchPage({wishlist: path === '/cards/wishlist', query: params.get('q') || '', sort: params.get('sort')});
+    }
     else if (path === '/import') content = importPage(user);
     else if (path === '/verify' || isCertificate) content = await certificatePage();
     else if (['/vault', '/label'].includes(path)) content = await privatePage(path);
@@ -129,6 +134,10 @@ export async function render() {
   }
   if (path === '/showcase' || ownerCollection) initializeCollections(...collectionData);
   if (path === '/label') initializeLabel();
+  if (path === '/cards' || path === '/cards/wishlist') {
+    document.title = path === '/cards' ? 'Card Search — DCR Card Vault' : 'Wishlist — DCR Card Vault';
+    initializeCardSearch();
+  }
   if (path === '/verify' || isCertificate) { initializeCertificateViewer(); initializeCertificateActions(); initializeCertificateReport(user); }
   savePageSkeleton(path, user?.id, app.querySelector('main'));
   window.scrollTo(0, 0);

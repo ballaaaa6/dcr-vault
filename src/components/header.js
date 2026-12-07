@@ -9,6 +9,7 @@ import {notificationsMarkup, bindNotifications} from './notifications.js';
 
 const items = [
   ['/', 'Home'],
+  ['/cards', 'Cards'],
   ['/archive', 'Add Card'],
   ['/vault', 'Vault'],
   ['/label', 'Labels']
@@ -56,8 +57,9 @@ export function headerSkeleton() {
 
 export function header(activePath, user = null) {
   const links = items.map(([href, label]) => {
-    const active = href === activePath;
-    return `<a href="${href}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
+    const active = href === activePath || (href === '/cards' && activePath === '/cards/wishlist');
+    const current = href === activePath ? 'page' : 'location';
+    return `<a href="${href}" class="${active ? 'active' : ''}" ${active ? `aria-current="${current}"` : ''}>${label}</a>`;
   }).join('');
   const account = user
     ? `<div class="account-menu"><button class="account-trigger" type="button" aria-expanded="false" aria-controls="account-popover" aria-label="Account menu">${avatar(user)}</button>${accountPopover(user)}</div>`
