@@ -1,3 +1,8 @@
+## Compact card inspector - 2026-12-08
+
+- Remove the game and language line from catalog cards and compact the inspector heading, wishlist control, and card navigation.
+- Show catalog subtype and available card metadata, and look up catalog details for saved wishlist cards using their exact identity.
+
 ## Natural card-number sorting in Card Search - 2026-12-08
 
 - Sort catalog results naturally by card number (e.g. `#1, #2, ..., #9, #10` and `BT5-003 < BT12-052`) instead of lexicographically in the Oracle catalog API.

@@ -1,4 +1,6 @@
 import {pacmanPagination, initializePacmanPagination, selectPacmanPage} from './pacman-pagination.js';
+import {cardDetailRows} from '../utils/catalog-card-details.js';
+import {searchCatalogCards} from '../store/catalog.js';
 import {heartCheckbox} from './heart-checkbox.js';
 import {cardIdentityKey} from '../pages/card-search-view.js';
 import {resolveCardBack} from '../utils/card-back-resolver.js';
@@ -13,20 +15,10 @@ function cardMetaValues(card) {
   const title = card.name_en || card.nameEn || card.name || 'Untitled Card';
   const local = card.name || '';
   const subtitle = local && local !== title ? local : '';
-  const setLabel = card.set_display_en || card.set_display || card.setDisplay || card.set_name_en || card.set_name || card.setName || card.set_code || card.setCode || '—';
-  const number = card.card_no || card.cardNo || card.collector_no || '';
-  const game = card.game_name || card.gameName || card.game || 'Card';
-  const lang = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
-  const rarity = card.rarity_en || card.rarity || 'Common';
+  const rarity = card.rarity_en || card.rarity || '';
   return {
     title,
     subtitle,
-    setLabel,
-    number: number ? `#${number}` : '—',
-    year: card.year || '—',
-    cardType: card.card_type_en || card.card_type || card.cardType || '—',
-    subtype: card.subtype_en || card.subtype || '—',
-    gameLang: lang ? `${game} · ${lang}` : game,
     rarity,
     imgUrl: catalogImageUrl(card.img_url || card.imgUrl || ''),
   };
@@ -60,22 +52,17 @@ function renderModalContent(card, index, total, wishlistKeys) {
         </div>
       </div>
       <div class="card-holo-details-col">
-        <div class="holo-meta-top">${escapeHTML(meta.gameLang)}</div>
-        <h2 id="holo-modal-title" class="holo-card-title">${escapeHTML(meta.title)}</h2>
-        ${meta.subtitle ? `<p class="holo-card-subtitle">${escapeHTML(meta.subtitle)}</p>` : ''}
-        <div class="holo-badges-row">
-          <span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(meta.rarity)}</span>
-        </div>
-        <dl class="holo-specs-grid">
-          ${specRow('Set', meta.setLabel)}${specRow('Card Number', meta.number)}
-          ${specRow('Year', meta.year)}${specRow('Card Type', meta.cardType)}${specRow('Subtype', meta.subtype)}
-        </dl>
-        <div class="holo-wishlist-row">
+        <div class="holo-heading-row">
+          <h2 id="holo-modal-title" class="holo-card-title">${escapeHTML(meta.title)}</h2>
+          ${meta.rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(meta.rarity)}</span>` : ''}
           <label class="holo-wishlist-toggle">
             ${heartCheckbox(`data-wishlist-toggle="${escapeHTML(key)}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"${saved ? ' checked' : ''}`)}
-            <span data-holo-wishlist-text>${saved ? 'Saved in wishlist' : 'Save to wishlist'}</span>
           </label>
         </div>
+        ${meta.subtitle ? `<p class="holo-card-subtitle">${escapeHTML(meta.subtitle)}</p>` : ''}
+        <dl class="holo-specs-grid">
+          ${cardDetailRows(card).map(([label, value]) => specRow(label, value)).join('')}
+        </dl>
         <div class="holo-nav-row">
           ${pacmanPagination(total, index, 'Card navigation', 'Card')}
           <span class="holo-nav-counter">${index + 1} / ${total}</span>
@@ -130,9 +117,7 @@ function attachModalListeners(dialog, state, onToggleWishlist) {
   dialog.addEventListener('change', async event => {
     const input = event.target.closest('input[data-wishlist-toggle]');
     if (!input) return;
-    const saved = await onToggleWishlist(state.cards[state.index], input);
-    const label = dialog.querySelector('[data-holo-wishlist-text]');
-    if (label && typeof saved === 'boolean') label.textContent = saved ? 'Saved in wishlist' : 'Save to wishlist';
+    await onToggleWishlist(state.cards[state.index], input);
   });
   return event => {
     if (event.target?.matches('input, textarea, select')) return;
@@ -140,6 +125,25 @@ function attachModalListeners(dialog, state, onToggleWishlist) {
     else if (event.key === 'ArrowRight' && state.index < state.cards.length - 1) { event.preventDefault(); state.index += 1; state.render(false); }
     else if (event.key === 'f' || event.key === 'F') { event.preventDefault(); toggleFlip(dialog); }
   };
+}
+
+async function hydrateWishlistCard(state, card) {
+  card._catalogChecked = true;
+  try {
+    let offset = 0;
+    while (true) {
+      const data = await searchCatalogCards({q: card.name, game: card.game, language: card.lang, number: card.cardNo, limit: 100, offset});
+      const items = data.cards || [];
+      const match = items.find(item => cardIdentityKey(item) === cardIdentityKey(card));
+      if (match) {
+        Object.assign(card, match);
+        if (state.isOpen() && state.cards[state.index] === card) state.updateDetails(card);
+        return;
+      }
+      offset += items.length;
+      if (!items.length || offset >= data.total) return;
+    }
+  } catch { /* Keep the saved details if the catalog is unavailable. */ }
 }
 
 export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, originRect = null, onToggleWishlist}) {
@@ -161,6 +165,11 @@ export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, origin
 
   const state = {
     cards,
+    isOpen: () => dialog.open,
+    updateDetails(card) {
+      const grid = dialog.querySelector('.holo-specs-grid');
+      if (grid) grid.innerHTML = cardDetailRows(card).map(([label, value]) => specRow(label, value)).join('');
+    },
     index: Math.max(0, Math.min(cards.length - 1, initialIndex)),
     render(useOrigin = false) {
       cleanupMotion();
@@ -172,6 +181,7 @@ export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, origin
       } else {
         initializePacmanPagination(dialog.querySelector('.pacman-pagination-wrap'), index => { state.index = index; state.render(false); });
       }
+      if (cards[state.index].id && !cards[state.index]._catalogChecked) hydrateWishlistCard(state, cards[state.index]);
       const stage = dialog.querySelector('.holo-card-stage');
       if (stage) {
         activeTilt = bindCardTilt(stage);

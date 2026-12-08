@@ -153,14 +153,6 @@
   min-width: 0;
   flex: 1;
 }
-.catalog-card-game {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--dcr-gray);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .catalog-card-title {
   margin: 0;
   font-size: 0.98rem;

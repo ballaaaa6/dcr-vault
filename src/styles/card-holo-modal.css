@@ -6,8 +6,8 @@
   display: grid;
   grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
   gap: 28px;
-  align-items: start;
-  overflow: visible;
+  align-items: stretch;
+  overflow: auto;
 }
 .card-holo-stage-col {
   display: flex;
@@ -39,6 +39,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
+  margin-top: auto;
 }
 .holo-flip-btn {
   min-height: 36px;
@@ -51,34 +52,33 @@
   gap: 12px;
   min-width: 0;
 }
-.holo-meta-top {
-  font-size: var(--font-size-small);
-  font-weight: 650;
-  color: var(--dcr-gray);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.holo-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-right: 28px;
 }
 .holo-card-title {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-section-title);
   line-height: 1.25;
-  padding-right: 28px;
 }
+.holo-heading-row .catalog-rarity-badge { font-size: var(--font-size-small); }
+.holo-wishlist-toggle { display: inline-flex; cursor: pointer; }
 .holo-card-subtitle {
   margin: -6px 0 0;
   font-size: var(--font-size-description);
   color: var(--dcr-gray);
 }
-.holo-badges-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 .holo-specs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
+  align-content: start;
+  flex: 1;
   margin: 4px 0;
   padding: 14px;
   border-radius: 12px;
@@ -101,28 +101,15 @@
   font-weight: 600;
   word-break: break-word;
 }
-.holo-wishlist-row {
-  display: flex;
-  align-items: center;
-  padding-top: 2px;
-}
-.holo-wishlist-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--font-size-description);
-  font-weight: 600;
-  cursor: pointer;
-}
 .holo-nav-row {
   display: flex;
   align-items: center;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--dcr-border);
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: auto;
 }
+.holo-nav-row .pacman-pagination-wrap { margin: 0; padding: 0; min-width: 0; }
 .holo-nav-counter {
   font-size: var(--font-size-description);
   color: var(--dcr-gray);
@@ -136,7 +123,9 @@
   .holo-card-stage {
     width: min(100%, 240px);
   }
-  .holo-specs-grid {
-    grid-template-columns: 1fr;
-  }
+  .holo-nav-row { margin-top: 0; }
+}
+@media (max-width: 380px) {
+  .holo-specs-grid { grid-template-columns: 1fr; }
+  .holo-nav-row .pacman-pagination-dot { min-width: 24px; }
 }

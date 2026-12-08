@@ -103,8 +103,6 @@ export function renderCatalogCard(card, wishlistKeys, index = 0) {
   const number = card.card_no || card.cardNo || card.collector_no || '';
   const rarity = card.rarity_en || card.rarity || '';
   const tier = resolveRarityTier(card);
-  const gameLabel = card.game_name || card.gameName || card.game || '';
-  const langLabel = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
   const imgUrl = catalogImageUrl(card.img_url || card.imgUrl || '');
   const numberYear = [number ? `#${number}` : '', card.year || ''].filter(Boolean).join(' · ');
   const wishlistLabel = saved ? 'Remove from wishlist' : 'Save to wishlist';
@@ -126,7 +124,6 @@ export function renderCatalogCard(card, wishlistKeys, index = 0) {
       </label>
     </div>
     <div class="catalog-card-body">
-      <div class="catalog-card-game">${escapeHTML(gameLabel)}${langLabel ? ` · ${escapeHTML(langLabel)}` : ''}</div>
       <h3 class="catalog-card-title">${escapeHTML(title)}</h3>
       ${subtitle ? `<p class="catalog-card-subtitle">${escapeHTML(subtitle)}</p>` : ''}
       ${setLabel ? `<p class="catalog-card-set">${escapeHTML(setLabel)}</p>` : ''}

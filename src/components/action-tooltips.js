@@ -1,7 +1,7 @@
 const selector = [
   'button:has(> .action-icon)', 'summary:has(> .action-icon)', '.corner-switch',
   '.trash-button', '.dialog-close', '.upload-clear', '.favorite-button',
-  '.profile-avatar-remove', '.code-close', '[data-viewer-download]', '[data-cert-random]', '.cert-random'
+  '.holo-wishlist-toggle input', '.profile-avatar-remove', '.code-close', '[data-viewer-download]', '[data-cert-random]', '.cert-random'
 ].join(',');
 
 export function initializeActionTooltips() {
