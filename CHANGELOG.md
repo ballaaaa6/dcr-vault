@@ -1,5 +1,6 @@
 ## 2026-12-09 - Streamline Card Search Filters into Single Weighted Desktop Row
 
+- Shorten `Language` and `Card Type` filter placeholders (`Any lang`, `Any type`) in `src/pages/card-search-view.js` and enforce single-line ellipsis on `.card-search-field .catalog-select__placeholder` in `src/styles/card-search.css` so every filter pill stays one line tall.
 - Remove the redundant `Exact card number` filter and `More filters` toggle from Card Search (`card-search-view.js`, `card-search.js`, `card-search-filters.js`), keeping all six core filters (`Game`, `Language`, `Set`, `Rarity`, `Card Type`, `Subtype`) visible directly.
 - Update `.card-search-filters` in `src/styles/card-search.css` to a single weighted 6-column row on desktop (`> 1024px`, giving `Set` more room and compacting `Language`, `Card Type`, and `Subtype`), wrapping to 3x2 on tablet (`<= 1024px`) and 2x3 on mobile portrait (`<= 640px`).
 - Update `cardSearchSkeleton` in `src/components/page-skeleton.js` and `src/pages/card-search-filters.test.js` to match the 6-filter layout.

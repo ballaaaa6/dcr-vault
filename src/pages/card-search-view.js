@@ -9,10 +9,10 @@ import {escapeHTML} from '../utils/format.js';
 export const filterPrefix = 'card-search-filter';
 export const filters = [
   ['game', 'Game', 'All games'],
-  ['language', 'Language', 'All languages'],
+  ['language', 'Language', 'Any lang'],
   ['set', 'Set', 'Any set'],
   ['rarity', 'Rarity', 'Any rarity'],
-  ['card_type', 'Card Type', 'Any card type'],
+  ['card_type', 'Card Type', 'Any type'],
   ['subtype', 'Subtype', 'Any subtype'],
 ];
 export const sortOptions = [
