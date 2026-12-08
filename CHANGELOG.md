@@ -1,3 +1,9 @@
+## 2026-12-08 - Redesign Card Box, add 3D Holo Modal, and Card Back Resolver
+
+- Redesign Card Search and Wishlist cards with a floating `heartCheckbox` wishlist toggle, full-width `Game · Language` header, single-line set label, `#number · year` footer, rarity tier badges, and subtle grid hover elevation.
+- Add the 2-column 3D Holo Modal (`card-holo-modal.js`) with pointer-reactive holographic foil effects, card flip animation, full card specifications, bidirectional wishlist sync, and keyboard/button navigation.
+- Integrate rarity-to-holo effect resolution (`card-holo-rarity.js`) and game/era-aware card back resolution (`card-back-resolver.js`) across the 35 major catalog games.
+
 ## 2026-12-08 - Add Yu-Gi-Oh! Spanish, Vanguard Thai, Pokémon vintage & EU image backfill, and Weiss Schwarz Blau dates
 
 - Add Yu-Gi-Oh! Spanish (`es`, 14,507 cards / 45,254 set printings across 1,045 sets, 1999–2027) and Cardfight!! Vanguard Thai (`th`, 8,417 cards across 160 sets, 2022–2026).

@@ -1,6 +1,8 @@
 import {dropdown} from '../components/dropdown.js';
+import {heartCheckbox} from '../components/heart-checkbox.js';
 import {searchClearButton} from '../components/search-clear.js';
 import {searchIcon} from '../components/search-icon.js';
+import {resolveRarityTier} from '../utils/card-holo-rarity.js';
 import {catalogImageUrl} from '../utils/catalog-image.js';
 import {escapeHTML} from '../utils/format.js';
 
@@ -75,7 +77,7 @@ export function cardSearchPageMarkup({wishlist, query, sort}) {
 }
 
 export function cardIdentityKey(card) {
-  return `${card.game}\0${card.card_uid || card.cardUid}\0${card.lang}`;
+  return `${encodeURIComponent(card.game || '')}|${encodeURIComponent(card.card_uid || card.cardUid || '')}|${encodeURIComponent(card.lang || '')}`;
 }
 
 function cardTitle(card) {
@@ -92,7 +94,7 @@ function cardSetLabel(card) {
   return card.set_display_en || card.set_display || card.setDisplay || card.set_name_en || card.set_name || card.setName || card.set_code || card.setCode || '';
 }
 
-export function renderCatalogCard(card, wishlistKeys, {isWishlistPage = false} = {}) {
+export function renderCatalogCard(card, wishlistKeys) {
   const key = cardIdentityKey(card);
   const saved = wishlistKeys.has(key);
   const title = cardTitle(card);
@@ -100,30 +102,32 @@ export function renderCatalogCard(card, wishlistKeys, {isWishlistPage = false} =
   const setLabel = cardSetLabel(card);
   const number = card.card_no || card.cardNo || card.collector_no || '';
   const rarity = card.rarity_en || card.rarity || '';
+  const tier = resolveRarityTier(card);
   const gameLabel = card.game_name || card.gameName || card.game || '';
   const langLabel = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
   const imgUrl = catalogImageUrl(card.img_url || card.imgUrl || '');
+  const numberYear = [number ? `#${number}` : '', card.year || ''].filter(Boolean).join(' · ');
+  const wishlistLabel = saved ? 'Remove from wishlist' : 'Save to wishlist';
 
   return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}">
     <div class="catalog-card-media">
-      ${imgUrl
-        ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'catalog-card-placeholder',textContent:'No image'}))">`
-        : '<div class="catalog-card-placeholder">No image</div>'}
+      <button type="button" class="catalog-card-inspect" data-card-inspect="${escapeHTML(key)}" aria-label="Inspect ${escapeHTML(title)}">
+        ${imgUrl
+          ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'catalog-card-placeholder',textContent:'No image'}))">`
+          : '<div class="catalog-card-placeholder">No image</div>'}
+      </button>
+      <label class="catalog-wishlist-float">
+        ${heartCheckbox(`data-wishlist-toggle="${escapeHTML(key)}" aria-label="${wishlistLabel}"${saved ? ' checked' : ''}`)}
+      </label>
     </div>
     <div class="catalog-card-body">
-      <div class="catalog-card-top">
-        <span class="catalog-card-game">${escapeHTML(gameLabel)}${langLabel ? ` · ${escapeHTML(langLabel)}` : ''}</span>
-        <button type="button" class="btn btn-ghost catalog-wishlist-btn${saved ? ' is-saved' : ''}" data-wishlist-toggle="${escapeHTML(key)}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}">
-          ${saved ? (isWishlistPage ? 'Remove' : 'Saved') : 'Wishlist'}
-        </button>
-      </div>
+      <div class="catalog-card-game">${escapeHTML(gameLabel)}${langLabel ? ` · ${escapeHTML(langLabel)}` : ''}</div>
       <h3 class="catalog-card-title">${escapeHTML(title)}</h3>
       ${subtitle ? `<p class="catalog-card-subtitle">${escapeHTML(subtitle)}</p>` : ''}
-      <div class="catalog-card-meta">
-        ${setLabel ? `<span>${escapeHTML(setLabel)}</span>` : ''}
-        ${number ? `<span>#${escapeHTML(number)}</span>` : ''}
-        ${rarity ? `<span>${escapeHTML(rarity)}</span>` : ''}
-        ${card.year ? `<span>${escapeHTML(card.year)}</span>` : ''}
+      ${setLabel ? `<p class="catalog-card-set">${escapeHTML(setLabel)}</p>` : ''}
+      <div class="catalog-card-footer">
+        ${numberYear ? `<span class="catalog-card-number">${escapeHTML(numberYear)}</span>` : '<span></span>'}
+        ${rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(rarity)}</span>` : ''}
       </div>
     </div>
   </article>`;

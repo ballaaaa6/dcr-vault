@@ -1,0 +1,157 @@
+.card-holo-dialog {
+  width: min(880px, calc(100% - 16px));
+}
+.card-holo-panel {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.card-holo-stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.holo-card-stage {
+  width: min(100%, 300px);
+  aspect-ratio: 5 / 7;
+  padding: 10px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, var(--holo-stage-glow), var(--holo-stage-bg) 78%);
+}
+.holo-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--holo-badge-text);
+  font-size: var(--font-size-description);
+}
+.holo-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.holo-flip-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: var(--font-size-description);
+}
+.holo-effect-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  background: var(--holo-badge-bg);
+  color: var(--holo-badge-text);
+  border: 1px solid var(--holo-badge-border);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-holo-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.holo-meta-top {
+  font-size: var(--font-size-small);
+  font-weight: 650;
+  color: var(--dcr-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.holo-card-title {
+  margin: 0;
+  font-size: var(--font-size-section-title);
+  line-height: 1.25;
+  padding-right: 28px;
+}
+.holo-card-subtitle {
+  margin: -6px 0 0;
+  font-size: var(--font-size-description);
+  color: var(--dcr-gray);
+}
+.holo-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.holo-effect-name {
+  font-size: var(--font-size-small);
+  color: var(--dcr-gray);
+}
+.holo-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 4px 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dcr-border);
+  background: var(--ui-surface);
+}
+.holo-specs-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.holo-specs-item dt {
+  font-size: var(--font-size-small);
+  color: var(--dcr-gray);
+}
+.holo-specs-item dd {
+  margin: 0;
+  font-size: var(--font-size-description);
+  font-weight: 600;
+  word-break: break-word;
+}
+.holo-wishlist-row {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+.holo-wishlist-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-description);
+  font-weight: 600;
+  cursor: pointer;
+}
+.holo-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dcr-border);
+}
+.holo-nav-counter {
+  font-size: var(--font-size-description);
+  color: var(--dcr-gray);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .card-holo-panel {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .holo-card-stage {
+    width: min(100%, 240px);
+  }
+  .holo-specs-grid {
+    grid-template-columns: 1fr;
+  }
+}

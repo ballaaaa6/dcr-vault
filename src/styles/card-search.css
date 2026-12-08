@@ -45,18 +45,31 @@
   grid-template-columns: 1fr;
 }
 .catalog-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 12px;
   gap: 10px;
 }
+.card-search-page:not([data-layout="list"]) .catalog-card {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+@media (hover: hover) {
+  .card-search-page:not([data-layout="list"]) .catalog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: var(--catalog-card-hover-border);
+  }
+}
 .card-search-page[data-layout="list"] .catalog-card {
   flex-direction: row;
   align-items: center;
   gap: 16px;
+  padding-right: 54px;
 }
 .catalog-card-media {
+  position: relative;
   aspect-ratio: 5 / 7;
   border-radius: 10px;
   overflow: hidden;
@@ -66,14 +79,55 @@
   justify-content: center;
 }
 .card-search-page[data-layout="list"] .catalog-card-media {
+  position: static;
   width: 72px;
   flex-shrink: 0;
+}
+.catalog-card-inspect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.catalog-card-inspect:focus-visible {
+  outline: 2px solid var(--dcr-link-blue);
+  outline-offset: -2px;
+  border-radius: 10px;
 }
 .catalog-card-media img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+}
+.catalog-wishlist-float {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--catalog-heart-bg);
+  border: 1px solid var(--catalog-heart-border);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.card-search-page[data-layout="list"] .catalog-wishlist-float {
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+}
+.catalog-wishlist-float .label-heart {
+  transform: scale(0.84);
 }
 .catalog-card-placeholder {
   color: var(--dcr-gray);
@@ -88,29 +142,13 @@
   min-width: 0;
   flex: 1;
 }
-.catalog-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .catalog-card-game {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--dcr-gray);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.catalog-wishlist-btn {
-  padding: 4px 10px;
-  min-height: 28px;
-  font-size: 0.78rem;
-  border-radius: 999px;
-}
-.catalog-wishlist-btn.is-saved {
-  background: var(--dcr-red-light);
-  color: var(--ui-accent);
 }
 .catalog-card-title {
   margin: 0;
@@ -124,18 +162,64 @@
   color: var(--dcr-gray);
   word-break: break-word;
 }
-.catalog-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.catalog-card-set {
+  margin: 0;
   font-size: 0.8rem;
   color: var(--dcr-gray);
-  margin-top: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.catalog-card-meta span {
-  background: var(--dcr-surface-alt, rgba(128, 128, 128, 0.08));
+.catalog-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.catalog-card-number {
+  font-size: 0.78rem;
+  color: var(--dcr-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.catalog-rarity-badge {
+  display: inline-flex;
+  align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--rarity-common-border);
+  background: var(--rarity-common-bg);
+  color: var(--rarity-common-text);
+}
+.catalog-rarity-badge[data-rarity-tier="rare"] {
+  border-color: var(--rarity-rare-border);
+  background: var(--rarity-rare-bg);
+  color: var(--rarity-rare-text);
+}
+.catalog-rarity-badge[data-rarity-tier="super"] {
+  border-color: var(--rarity-super-border);
+  background: var(--rarity-super-bg);
+  color: var(--rarity-super-text);
+}
+.catalog-rarity-badge[data-rarity-tier="secret"] {
+  border-color: var(--rarity-secret-border);
+  background: var(--rarity-secret-bg);
+  color: var(--rarity-secret-text);
+}
+.catalog-rarity-badge[data-rarity-tier="promo"] {
+  border-color: var(--rarity-promo-border);
+  background: var(--rarity-promo-bg);
+  color: var(--rarity-promo-text);
 }
 .catalog-load-more {
   display: flex;

@@ -1,23 +1,11 @@
 import {createElement} from 'react';
 import {createRoot} from 'react-dom/client';
+import {openCardHoloModal} from '../components/card-holo-modal.js';
 import {catalogSelect} from '../components/catalog-select.js';
 import {showToast} from '../components/toast.js';
 import {addToWishlist, fetchCatalogFilters, fetchWishlist, removeFromWishlist, searchCatalogCards} from '../store/catalog.js';
-import {
-  DEPENDENT_FILTER_MAP,
-  SEARCH_QUERY_FIELDS,
-  filterEmptyMessage,
-  initialFilterValue,
-  resolveFilterChoices,
-} from './card-search-filters.js';
-import {
-  cardIdentityKey,
-  cardSearchPageMarkup,
-  filterPrefix,
-  filters,
-  renderCatalogCard,
-  renderCatalogEmpty,
-} from './card-search-view.js';
+import {DEPENDENT_FILTER_MAP, SEARCH_QUERY_FIELDS, filterEmptyMessage, initialFilterValue, resolveFilterChoices} from './card-search-filters.js';
+import {cardIdentityKey, cardSearchPageMarkup, filterPrefix, filters, renderCatalogCard, renderCatalogEmpty} from './card-search-view.js';
 import '../styles/card-search.css';
 
 const PAGE_SIZE = 40;
@@ -47,26 +35,189 @@ async function filterOptions(field, query) {
 function mountFilters(page, params, onFilterChange) {
   for (const element of page.querySelectorAll('[data-card-filter]')) {
     const {cardFilter: field, label, placeholder} = element.dataset;
-    const proxy = document.getElementById(filterPrefix + '-' + field);
+    const proxy = document.getElementById(`${filterPrefix}-${field}`);
     proxy.value = initialFilterValue(params, field);
     const root = createRoot(element);
     root.render(createElement(catalogSelect, {
-      field,
-      label,
-      placeholder,
-      maxLength: 120,
-      optionsFor: filterOptions,
-      idPrefix: filterPrefix,
-      restricted: field !== 'number',
-      initialValue: proxy.value,
+      field, label, placeholder, maxLength: 120, optionsFor: filterOptions, idPrefix: filterPrefix,
+      restricted: field !== 'number', initialValue: proxy.value,
       onEdit: () => onFilterChange(field, proxy.value),
-      onBlur: () => {
-        if (field === 'number') onFilterChange(field, proxy.value);
-      },
+      onBlur: () => { if (field === 'number') onFilterChange(field, proxy.value); },
       emptyMessage: filterEmptyMessage(field),
     }));
     filterRoots.push(root);
   }
+}
+
+function syncWishlistCheckboxes(key, checked, disabled = false) {
+  const label = checked ? 'Remove from wishlist' : 'Save to wishlist';
+  for (const input of document.querySelectorAll('input[data-wishlist-toggle]')) {
+    if (input.dataset.wishlistToggle !== key) continue;
+    input.checked = checked;
+    input.disabled = disabled;
+    input.setAttribute('aria-label', label);
+  }
+}
+
+async function syncWishlistKeys(wishlistKeys) {
+  try {
+    const data = await fetchWishlist();
+    wishlistKeys.clear();
+    for (const item of data.items || []) wishlistKeys.add(cardIdentityKey(item));
+    return data.items || [];
+  } catch {
+    return null;
+  }
+}
+
+async function toggleWishlistCard(ctx, card) {
+  const key = cardIdentityKey(card);
+  const wasSaved = ctx.wishlistKeys.has(key);
+  syncWishlistCheckboxes(key, !wasSaved, true);
+  try {
+    if (wasSaved) {
+      await removeFromWishlist({id: card.id, game: card.game, cardUid: card.card_uid || card.cardUid, lang: card.lang});
+      ctx.wishlistKeys.delete(key);
+      if (ctx.isWishlist) {
+        for (const el of ctx.resultsEl.querySelectorAll('.catalog-card')) if (el.dataset.cardKey === key) el.remove();
+        ctx.countEl.textContent = `${ctx.wishlistKeys.size} saved card${ctx.wishlistKeys.size === 1 ? '' : 's'}`;
+        if (!ctx.wishlistKeys.size) renderCatalogEmpty(ctx.resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
+      }
+      showToast('Removed from wishlist.', 'info');
+      return false;
+    }
+    await addToWishlist(card);
+    ctx.wishlistKeys.add(key);
+    showToast('Saved to wishlist.', 'success');
+    return true;
+  } catch (err) {
+    syncWishlistCheckboxes(key, wasSaved, false);
+    if (String(err.message).toLowerCase().includes('sign-in')) {
+      location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+      return wasSaved;
+    }
+    showToast(err.message || 'Could not update wishlist.', 'error');
+    return wasSaved;
+  } finally {
+    syncWishlistCheckboxes(key, ctx.wishlistKeys.has(key), false);
+  }
+}
+
+async function loadWishlistView(ctx) {
+  const items = await syncWishlistKeys(ctx.wishlistKeys);
+  if (!items) return renderCatalogEmpty(ctx.resultsEl, 'Could not load wishlist', 'Please reload the page and try again.');
+  ctx.countEl.textContent = `${items.length} saved card${items.length === 1 ? '' : 's'}`;
+  if (!items.length) return renderCatalogEmpty(ctx.resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
+  ctx.cardsByKey.clear();
+  items.forEach(item => ctx.cardsByKey.set(cardIdentityKey(item), item));
+  ctx.currentCards = items;
+  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${items.map(c => renderCatalogCard(c, ctx.wishlistKeys)).join('')}</div>`;
+}
+
+function buildSearchState(page) {
+  return {
+    q: page.querySelector('#card-search-query')?.value.trim() || '',
+    game: currentFilterValue('game'), language: currentFilterValue('language'),
+    set: currentFilterValue('set'), number: currentFilterValue('number'),
+    rarity: currentFilterValue('rarity'), cardType: currentFilterValue('card_type'),
+    subtype: currentFilterValue('subtype'), sort: page.querySelector('select')?.value || 'match',
+  };
+}
+
+function renderSearchResults(ctx, data, append, runSearch) {
+  ctx.currentTotal = data.total || 0;
+  const incoming = data.cards || [];
+  ctx.currentCards = append ? [...ctx.currentCards, ...incoming] : incoming;
+  ctx.currentOffset = ctx.currentCards.length;
+  if (!ctx.currentCards.length) {
+    ctx.countEl.textContent = '0 cards found';
+    return renderCatalogEmpty(ctx.resultsEl, 'No matching cards found', 'Try adjusting your search keywords or clearing a filter.');
+  }
+  ctx.cardsByKey.clear();
+  ctx.currentCards.forEach(c => ctx.cardsByKey.set(cardIdentityKey(c), c));
+  ctx.countEl.textContent = `Showing ${ctx.currentCards.length.toLocaleString()} of ${ctx.currentTotal.toLocaleString()} cards`;
+  const hasMore = ctx.currentCards.length < ctx.currentTotal;
+  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${ctx.currentCards.map(c => renderCatalogCard(c, ctx.wishlistKeys)).join('')}</div>
+    ${hasMore ? '<div class="catalog-load-more"><button type="button" class="btn btn-ghost" id="catalog-load-more">Load more cards</button></div>' : ''}`;
+  const loadMoreBtn = document.getElementById('catalog-load-more');
+  if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => { loadMoreBtn.disabled = true; loadMoreBtn.textContent = 'Loading…'; runSearch({append: true}); });
+}
+
+async function runCatalogSearch(ctx, {append = false} = {}) {
+  const version = ++activeQueryVersion;
+  const state = buildSearchState(ctx.page);
+  if (!state.q && !state.game && !state.language && !state.set && !state.number && !state.rarity && !state.cardType && !state.subtype) {
+    ctx.countEl.textContent = '';
+    ctx.currentCards = [];
+    return renderCatalogEmpty(ctx.resultsEl, 'Search the card catalog', 'Enter a card name, number, or set code, or choose a game filter to browse.');
+  }
+  if (!append) {
+    ctx.currentOffset = 0;
+    ctx.currentCards = [];
+    ctx.countEl.textContent = 'Searching…';
+    renderCatalogEmpty(ctx.resultsEl, 'Searching catalog…', 'Looking up matching cards.');
+  }
+  try {
+    const [data] = await Promise.all([searchCatalogCards({...state, limit: PAGE_SIZE, offset: ctx.currentOffset}), append ? Promise.resolve() : syncWishlistKeys(ctx.wishlistKeys)]);
+    if (version !== activeQueryVersion) return;
+    renderSearchResults(ctx, data, append, opts => runCatalogSearch(ctx, opts));
+  } catch (err) {
+    if (version !== activeQueryVersion) return;
+    ctx.countEl.textContent = '';
+    renderCatalogEmpty(ctx.resultsEl, 'Catalog unavailable', err.message || 'Could not reach the card catalog.');
+  }
+}
+
+function clearDependentFilters(fields) {
+  let cleared = false;
+  const current = new URLSearchParams(location.search);
+  for (const field of fields) {
+    const proxy = document.getElementById(`${filterPrefix}-${field}`);
+    if (proxy?.value) { proxy.value = ''; cleared = true; }
+    if (current.has(field)) { current.delete(field); cleared = true; }
+  }
+  if (cleared) {
+    history.replaceState(history.state, '', current.size ? `/cards?${current}` : '/cards');
+    window.dispatchEvent(new Event('intake-values-updated'));
+  }
+}
+
+function bindCardSearchControls(ctx, params, changePreference) {
+  const sort = ctx.page.querySelector('select');
+  const more = ctx.page.querySelector('.card-search-more');
+  const advanced = ctx.page.querySelector('#card-search-advanced');
+  const showAdvanced = open => { advanced.hidden = !open; more.setAttribute('aria-expanded', String(open)); };
+  showAdvanced(filters.slice(3).some(([field]) => Boolean(initialFilterValue(params, field))));
+  more.addEventListener('click', () => showAdvanced(advanced.hidden));
+  if (sort) sort.addEventListener('change', () => { changePreference('sort', sort.value); runCatalogSearch(ctx); });
+  ctx.page.querySelector('.search-clear').addEventListener('click', () => {
+    const input = ctx.page.querySelector('#card-search-query');
+    if (input) input.value = '';
+    changePreference('q', '');
+    runCatalogSearch(ctx);
+  });
+  ctx.page.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    changePreference('q', ctx.page.querySelector('#card-search-query').value.trim());
+    runCatalogSearch(ctx);
+  });
+}
+
+function setupLayoutControls(page, isWishlist, params) {
+  const buttons = page.querySelectorAll('[data-card-layout]');
+  const choose = layout => {
+    page.dataset.layout = layout;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cardLayout === layout)));
+  };
+  choose(params.get('view') === 'list' ? 'list' : 'grid');
+  const changePreference = (key, value) => {
+    const current = new URLSearchParams(location.search);
+    if (value) current.set(key, value); else current.delete(key);
+    const base = isWishlist ? '/cards/wishlist' : '/cards';
+    history.replaceState(history.state, '', current.size ? `${base}?${current}` : base);
+  };
+  buttons.forEach(button => button.addEventListener('click', () => { choose(button.dataset.cardLayout); changePreference('view', button.dataset.cardLayout); }));
+  return changePreference;
 }
 
 export function cardSearchPage(options) {
@@ -77,243 +228,32 @@ export function initializeCardSearch() {
   const page = document.querySelector('.card-search-page');
   if (!page) return;
   const isWishlist = page.dataset.wishlist === 'true';
-  const resultsEl = document.getElementById('card-search-results');
-  const countEl = document.getElementById('card-search-count');
-  const buttons = page.querySelectorAll('[data-card-layout]');
   const params = new URLSearchParams(location.search);
-
-  const choose = layout => {
-    page.dataset.layout = layout;
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cardLayout === layout)));
+  const ctx = {
+    page, isWishlist, resultsEl: document.getElementById('card-search-results'), countEl: document.getElementById('card-search-count'),
+    cardsByKey: new Map(), wishlistKeys: new Set(), currentCards: [], currentOffset: 0, currentTotal: 0,
   };
-  choose(params.get('view') === 'list' ? 'list' : 'grid');
-
-  const changePreference = (key, value) => {
-    const current = new URLSearchParams(location.search);
-    if (value) current.set(key, value);
-    else current.delete(key);
-    const base = isWishlist ? '/cards/wishlist' : '/cards';
-    history.replaceState(history.state, '', current.size ? `${base}?${current}` : base);
-  };
-
-  buttons.forEach(button => button.addEventListener('click', () => {
-    choose(button.dataset.cardLayout);
-    changePreference('view', button.dataset.cardLayout);
-  }));
-
-  const cardsByKey = new Map();
-  const wishlistKeys = new Set();
-
-  async function syncWishlistKeys() {
-    try {
-      const data = await fetchWishlist();
-      wishlistKeys.clear();
-      for (const item of data.items || []) wishlistKeys.add(cardIdentityKey(item));
-      return data.items || [];
-    } catch {
-      return null;
-    }
-  }
-
-  resultsEl.addEventListener('click', async event => {
-    const btn = event.target.closest('[data-wishlist-toggle]');
-    if (!btn) return;
-    const key = btn.dataset.wishlistToggle;
-    const card = cardsByKey.get(key);
-    if (!card) return;
-    btn.disabled = true;
-    try {
-      if (wishlistKeys.has(key)) {
-        await removeFromWishlist({
-          id: card.id,
-          game: card.game,
-          cardUid: card.card_uid || card.cardUid,
-          lang: card.lang,
-        });
-        wishlistKeys.delete(key);
-        if (isWishlist) {
-          btn.closest('.catalog-card')?.remove();
-          countEl.textContent = `${wishlistKeys.size} saved card${wishlistKeys.size === 1 ? '' : 's'}`;
-          if (!wishlistKeys.size) {
-            renderCatalogEmpty(resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
-          }
-        } else {
-          btn.classList.remove('is-saved');
-          btn.setAttribute('aria-pressed', 'false');
-          btn.textContent = 'Wishlist';
-        }
-        showToast('Removed from wishlist.', 'info');
-      } else {
-        await addToWishlist(card);
-        wishlistKeys.add(key);
-        btn.classList.add('is-saved');
-        btn.setAttribute('aria-pressed', 'true');
-        btn.textContent = 'Saved';
-        showToast('Saved to wishlist.', 'success');
-      }
-    } catch (err) {
-      if (String(err.message).toLowerCase().includes('sign-in')) {
-        location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
-        return;
-      }
-      showToast(err.message || 'Could not update wishlist.', 'error');
-    } finally {
-      btn.disabled = false;
-    }
+  const changePreference = setupLayoutControls(page, isWishlist, params);
+  ctx.resultsEl.addEventListener('change', event => {
+    const input = event.target.closest('input[data-wishlist-toggle]');
+    const card = input && ctx.cardsByKey.get(input.dataset.wishlistToggle);
+    if (card) toggleWishlistCard(ctx, card);
   });
-
-  if (isWishlist) {
-    (async () => {
-      const items = await syncWishlistKeys();
-      if (!items) {
-        renderCatalogEmpty(resultsEl, 'Could not load wishlist', 'Please reload the page and try again.');
-        return;
-      }
-      countEl.textContent = `${items.length} saved card${items.length === 1 ? '' : 's'}`;
-      if (!items.length) {
-        renderCatalogEmpty(resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
-        return;
-      }
-      cardsByKey.clear();
-      items.forEach(item => cardsByKey.set(cardIdentityKey(item), item));
-      resultsEl.innerHTML = `<div class="catalog-grid">${items.map(c => renderCatalogCard(c, wishlistKeys, {isWishlistPage: true})).join('')}</div>`;
-    })();
-    return;
-  }
-
-  let currentOffset = 0;
-  let currentTotal = 0;
-  let loadedCards = [];
-
-  async function runSearch({append = false} = {}) {
-    const version = ++activeQueryVersion;
-    const q = page.querySelector('#card-search-query')?.value.trim() || '';
-    const state = {
-      q,
-      game: currentFilterValue('game'),
-      language: currentFilterValue('language'),
-      set: currentFilterValue('set'),
-      number: currentFilterValue('number'),
-      rarity: currentFilterValue('rarity'),
-      cardType: currentFilterValue('card_type'),
-      subtype: currentFilterValue('subtype'),
-      sort: page.querySelector('select')?.value || 'match',
-    };
-
-    const hasQuery = Boolean(state.q || state.game || state.language || state.set || state.number || state.rarity || state.cardType || state.subtype);
-    if (!hasQuery) {
-      countEl.textContent = '';
-      renderCatalogEmpty(resultsEl, 'Search the card catalog', 'Enter a card name, number, or set code, or choose a game filter to browse.');
-      return;
-    }
-
-    if (!append) {
-      currentOffset = 0;
-      loadedCards = [];
-      countEl.textContent = 'Searching…';
-      renderCatalogEmpty(resultsEl, 'Searching catalog…', 'Looking up matching cards.');
-    }
-
-    try {
-      const [data] = await Promise.all([
-        searchCatalogCards({...state, limit: PAGE_SIZE, offset: currentOffset}),
-        append ? Promise.resolve() : syncWishlistKeys(),
-      ]);
-      if (version !== activeQueryVersion) return;
-
-      currentTotal = data.total || 0;
-      const incoming = data.cards || [];
-      loadedCards = append ? [...loadedCards, ...incoming] : incoming;
-      currentOffset = loadedCards.length;
-
-      if (!loadedCards.length) {
-        countEl.textContent = '0 cards found';
-        renderCatalogEmpty(resultsEl, 'No matching cards found', 'Try adjusting your search keywords or clearing a filter.');
-        return;
-      }
-
-      cardsByKey.clear();
-      loadedCards.forEach(c => cardsByKey.set(cardIdentityKey(c), c));
-      countEl.textContent = `Showing ${loadedCards.length.toLocaleString()} of ${currentTotal.toLocaleString()} cards`;
-
-      const hasMore = loadedCards.length < currentTotal;
-      resultsEl.innerHTML = `<div class="catalog-grid">${loadedCards.map(c => renderCatalogCard(c, wishlistKeys)).join('')}</div>
-        ${hasMore ? '<div class="catalog-load-more"><button type="button" class="btn btn-ghost" id="catalog-load-more">Load more cards</button></div>' : ''}`;
-
-      const loadMoreBtn = document.getElementById('catalog-load-more');
-      if (loadMoreBtn) {
-        loadMoreBtn.addEventListener('click', () => {
-          loadMoreBtn.disabled = true;
-          loadMoreBtn.textContent = 'Loading…';
-          runSearch({append: true});
-        });
-      }
-    } catch (err) {
-      if (version !== activeQueryVersion) return;
-      countEl.textContent = '';
-      renderCatalogEmpty(resultsEl, 'Catalog unavailable', err.message || 'Could not reach the card catalog.');
-    }
-  }
-
-  const clearDependentFilters = fields => {
-    let cleared = false;
-    const current = new URLSearchParams(location.search);
-    for (const field of fields) {
-      const proxy = document.getElementById(`${filterPrefix}-${field}`);
-      if (proxy && proxy.value) {
-        proxy.value = '';
-        cleared = true;
-      }
-      if (current.has(field)) {
-        current.delete(field);
-        cleared = true;
-      }
-    }
-    if (cleared) {
-      history.replaceState(history.state, '', current.size ? `/cards?${current}` : '/cards');
-      window.dispatchEvent(new Event('intake-values-updated'));
-    }
-  };
-
+  ctx.resultsEl.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-card-inspect]');
+    const index = trigger ? ctx.currentCards.findIndex(c => cardIdentityKey(c) === trigger.dataset.cardInspect) : -1;
+    if (index !== -1) openCardHoloModal({cards: ctx.currentCards, initialIndex: index, wishlistKeys: ctx.wishlistKeys, onToggleWishlist: card => toggleWishlistCard(ctx, card)});
+  });
+  if (isWishlist) return void loadWishlistView(ctx);
   const onFilterChange = (key, value) => {
     changePreference(key, value);
     if (key === 'card_type') changePreference('variant', '');
     if (DEPENDENT_FILTER_MAP[key]) clearDependentFilters(DEPENDENT_FILTER_MAP[key]);
-    fetchCatalogFilters({
-      game: currentFilterValue('game'),
-      language: currentFilterValue('language'),
-      set: currentFilterValue('set'),
-      cardType: currentFilterValue('card_type'),
-    }).catch(() => {});
-    runSearch();
+    fetchCatalogFilters({game: currentFilterValue('game'), language: currentFilterValue('language'), set: currentFilterValue('set'), cardType: currentFilterValue('card_type')}).catch(() => {});
+    runCatalogSearch(ctx);
   };
-
   fetchCatalogFilters().catch(() => {});
   mountFilters(page, params, onFilterChange);
-
-  const sort = page.querySelector('select');
-  const more = page.querySelector('.card-search-more');
-  const advanced = page.querySelector('#card-search-advanced');
-  const showAdvanced = open => {
-    advanced.hidden = !open;
-    more.setAttribute('aria-expanded', String(open));
-  };
-  showAdvanced(filters.slice(3).some(([field]) => Boolean(initialFilterValue(params, field))));
-  more.addEventListener('click', () => showAdvanced(advanced.hidden));
-  if (sort) sort.addEventListener('change', () => { changePreference('sort', sort.value); runSearch(); });
-  page.querySelector('.search-clear').addEventListener('click', () => {
-    const input = page.querySelector('#card-search-query');
-    if (input) input.value = '';
-    changePreference('q', '');
-    runSearch();
-  });
-  page.querySelector('form').addEventListener('submit', event => {
-    event.preventDefault();
-    changePreference('q', page.querySelector('#card-search-query').value.trim());
-    runSearch();
-  });
-
-  if ([...SEARCH_QUERY_FIELDS, 'variant'].some(k => params.has(k))) {
-    runSearch();
-  }
+  bindCardSearchControls(ctx, params, changePreference);
+  if ([...SEARCH_QUERY_FIELDS, 'variant'].some(k => params.has(k))) runCatalogSearch(ctx);
 }
