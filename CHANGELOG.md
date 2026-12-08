@@ -1,3 +1,9 @@
+## 2026-12-08 - Index Yu-Gi-Oh! OCG JP (1,528 sets) and fix release dates across 5 more games
+
+- Index authentic Yu-Gi-Oh! OCG Japanese prints (`prints_ocg_jp`, 41,762 cards across 1,528 OCG sets from 1999–2026) instead of duplicated TCG sets.
+- Fix release-date ordering for Sorcery: Contested Realm, Duel Masters, CookieRun: Braverse, Ultraman, and Battle Spirits JP.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=7`, `v8`) so updated sets and release dates take effect immediately.
+
 ## 2026-12-08 - Add 1996-2006 Japanese Pokémon vintage sets
 
 - Add 109 pre-DP Japanese Pokémon TCG vintage sets (4,537 cards, 100% with Japanese card images) covering 1996–2006: Base Set (Expansion Pack & No Rarity), Jungle, Fossil, Rocket Gang, Gym, Vending Series 1–3, Southern Island, Neo 1–4, VS, Web, e-Card, ADV, PCG, and vintage Japanese promos.
