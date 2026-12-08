@@ -10,8 +10,8 @@ export const filters = [
   ['set', 'Set', 'Any set'],
   ['number', 'Exact card number', 'Any card number'],
   ['rarity', 'Rarity', 'Any rarity'],
-  ['variant', 'Printing / Variant', 'Any printing'],
-  ['year', 'Release year', 'Any year'],
+  ['card_type', 'Card Type', 'Any card type'],
+  ['subtype', 'Subtype', 'Any subtype'],
 ];
 export const sortOptions = [
   ['match', 'Best match'],

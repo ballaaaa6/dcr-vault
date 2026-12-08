@@ -4,6 +4,13 @@ import {catalogSelect} from '../components/catalog-select.js';
 import {showToast} from '../components/toast.js';
 import {addToWishlist, fetchCatalogFilters, fetchWishlist, removeFromWishlist, searchCatalogCards} from '../store/catalog.js';
 import {
+  DEPENDENT_FILTER_MAP,
+  SEARCH_QUERY_FIELDS,
+  filterEmptyMessage,
+  initialFilterValue,
+  resolveFilterChoices,
+} from './card-search-filters.js';
+import {
   cardIdentityKey,
   cardSearchPageMarkup,
   filterPrefix,
@@ -22,37 +29,26 @@ export function unmountCardSearchFilters() {
   filterRoots = [];
 }
 
-const normalizeFilterText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-
 function currentFilterValue(field) {
   return document.getElementById(`${filterPrefix}-${field}`)?.value?.trim() || '';
 }
 
 async function filterOptions(field, query) {
-  const term = normalizeFilterText(query);
+  const cardType = currentFilterValue('card_type');
   const data = await fetchCatalogFilters({
     game: currentFilterValue('game'),
     language: currentFilterValue('language'),
     set: currentFilterValue('set'),
+    cardType,
   });
-  const listMap = {
-    game: data.games || [],
-    language: data.languages || [],
-    set: data.sets || [],
-    rarity: data.rarities || [],
-    variant: data.variants || [],
-    year: data.years || [],
-    number: [],
-  };
-  const values = listMap[field] || [];
-  return term ? values.filter(option => normalizeFilterText(option).includes(term)) : values;
+  return resolveFilterChoices(data, field, cardType, query);
 }
 
 function mountFilters(page, params, onFilterChange) {
   for (const element of page.querySelectorAll('[data-card-filter]')) {
     const {cardFilter: field, label, placeholder} = element.dataset;
     const proxy = document.getElementById(filterPrefix + '-' + field);
-    proxy.value = params.get(field) || '';
+    proxy.value = initialFilterValue(params, field);
     const root = createRoot(element);
     root.render(createElement(catalogSelect, {
       field,
@@ -67,11 +63,7 @@ function mountFilters(page, params, onFilterChange) {
       onBlur: () => {
         if (field === 'number') onFilterChange(field, proxy.value);
       },
-      emptyMessage: field === 'number'
-        ? 'Type any card number to filter.'
-        : (field === 'game' || field === 'language' || field === 'year'
-          ? 'No matching options.'
-          : 'Select a game first to view options.'),
+      emptyMessage: filterEmptyMessage(field),
     }));
     filterRoots.push(root);
   }
@@ -203,12 +195,12 @@ export function initializeCardSearch() {
       set: currentFilterValue('set'),
       number: currentFilterValue('number'),
       rarity: currentFilterValue('rarity'),
-      variant: currentFilterValue('variant'),
-      year: currentFilterValue('year'),
+      cardType: currentFilterValue('card_type'),
+      subtype: currentFilterValue('subtype'),
       sort: page.querySelector('select')?.value || 'match',
     };
 
-    const hasQuery = Boolean(state.q || state.game || state.language || state.set || state.number || state.rarity || state.variant || state.year);
+    const hasQuery = Boolean(state.q || state.game || state.language || state.set || state.number || state.rarity || state.cardType || state.subtype);
     if (!hasQuery) {
       countEl.textContent = '';
       renderCatalogEmpty(resultsEl, 'Search the card catalog', 'Enter a card name, number, or set code, or choose a game filter to browse.');
@@ -285,13 +277,13 @@ export function initializeCardSearch() {
 
   const onFilterChange = (key, value) => {
     changePreference(key, value);
-    if (key === 'game') clearDependentFilters(['language', 'set', 'rarity', 'variant', 'year']);
-    else if (key === 'language') clearDependentFilters(['set', 'rarity', 'variant']);
-    else if (key === 'set') clearDependentFilters(['rarity', 'variant']);
+    if (key === 'card_type') changePreference('variant', '');
+    if (DEPENDENT_FILTER_MAP[key]) clearDependentFilters(DEPENDENT_FILTER_MAP[key]);
     fetchCatalogFilters({
       game: currentFilterValue('game'),
       language: currentFilterValue('language'),
       set: currentFilterValue('set'),
+      cardType: currentFilterValue('card_type'),
     }).catch(() => {});
     runSearch();
   };
@@ -306,7 +298,7 @@ export function initializeCardSearch() {
     advanced.hidden = !open;
     more.setAttribute('aria-expanded', String(open));
   };
-  showAdvanced(filters.slice(3).some(([field]) => params.has(field)));
+  showAdvanced(filters.slice(3).some(([field]) => Boolean(initialFilterValue(params, field))));
   more.addEventListener('click', () => showAdvanced(advanced.hidden));
   if (sort) sort.addEventListener('change', () => { changePreference('sort', sort.value); runSearch(); });
   page.querySelector('.search-clear').addEventListener('click', () => {
@@ -321,7 +313,7 @@ export function initializeCardSearch() {
     runSearch();
   });
 
-  if (['q', 'game', 'language', 'set', 'number', 'rarity', 'variant', 'year'].some(k => params.has(k))) {
+  if ([...SEARCH_QUERY_FIELDS, 'variant'].some(k => params.has(k))) {
     runSearch();
   }
 }

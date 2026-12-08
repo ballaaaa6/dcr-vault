@@ -1,3 +1,8 @@
+## Normalized Card Type and Subtype filters - 2026-12-08
+
+- Replace Printing / Variant and Release year on Card Search with 2-level Card Type and Subtype filters.
+- Scope Subtype choices dynamically by selected Game and Card Type (and cascade-clear Subtype when Card Type changes).
+
 ## Connect Oracle card catalog and Wishlist - 2026-12-08
 
 - Add the Oracle catalog FastAPI proxy (`/api/catalog/*`) with Cloudflare Edge caching and token authentication.

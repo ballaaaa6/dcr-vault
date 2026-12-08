@@ -11,13 +11,14 @@ async function requestJson(url, options = {}) {
   return data;
 }
 
-export async function fetchCatalogFilters({game = '', language = '', set = ''} = {}) {
-  const key = `${game}\0${language}\0${set}`;
+export async function fetchCatalogFilters({game = '', language = '', set = '', cardType = ''} = {}) {
+  const key = `${game}\0${language}\0${set}\0${cardType}`;
   if (filterCache.has(key)) return filterCache.get(key);
   const params = new URLSearchParams();
   if (game) params.set('game', game);
   if (language) params.set('language', language);
   if (set) params.set('set', set);
+  if (cardType) params.set('card_type', cardType);
   const qs = params.toString();
   const promise = requestJson(`/api/catalog/filters${qs ? `?${qs}` : ''}`)
     .catch(err => {
@@ -35,8 +36,8 @@ export async function searchCatalogCards({
   set = '',
   number = '',
   rarity = '',
-  variant = '',
-  year = '',
+  cardType = '',
+  subtype = '',
   sort = 'match',
   limit = 40,
   offset = 0,
@@ -48,8 +49,8 @@ export async function searchCatalogCards({
   if (set) params.set('set', set);
   if (number) params.set('number', number);
   if (rarity) params.set('rarity', rarity);
-  if (variant) params.set('variant', variant);
-  if (year) params.set('year', year);
+  if (cardType) params.set('card_type', cardType);
+  if (subtype) params.set('subtype', subtype);
   if (sort) params.set('sort', sort);
   params.set('limit', String(limit));
   params.set('offset', String(offset));
