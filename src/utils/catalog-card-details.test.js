@@ -127,25 +127,38 @@ test('extracts prioritized Page 2 stats from details, details_json, and legacy f
   ]);
 });
 
-test('formats multi-part attacks separated by || and bracketed trigger lines', () => {
-  const pokemonAttacks = parseCardTextEntries(
-    '[Lightning,Lightning] Flashing Barrier (50): During your opponent\'s next turn, this Pokémon takes 30 less damage. || [Colorless] Bite (20)'
+test('expands sparse Page 1 cards (<= 6 items) to 1 item per row', () => {
+  const sparse = cardOverviewItems({
+    game_name: 'Pokémon',
+    language_name: 'English',
+    set_name: 'Pitch Black',
+    card_no: '006',
+    card_type: 'Pokémon',
+  });
+  assert.equal(sparse.length, 5);
+  assert.equal(sparse.every(item => item.fullWidth), true);
+});
+
+test('formats multi-part attacks, Ability/Rule/Trigger/Inherited/Security/Back badges, and plain text', () => {
+  const pokemonText = parseCardTextEntries(
+    '[Ability] Hide \'n\' Sneak: Prevent all effects. || [Colorless] Matcha Spin (30): Heal 30 damage. || [Colorless] Bite (20) || [Rule] When your Pokémon ex is Knocked Out, your opponent takes 2 Prize cards.'
   );
-  assert.deepEqual(pokemonAttacks, [
-    {
-      header: '[Lightning,Lightning] Flashing Barrier (50)',
-      body: 'During your opponent\'s next turn, this Pokémon takes 30 less damage.',
-    },
-    {
-      header: '[Colorless] Bite (20)',
-      body: '',
-    },
+  assert.deepEqual(pokemonText, [
+    {kind: 'Ability', heading: 'Hide \'n\' Sneak', body: 'Prevent all effects.'},
+    {kind: '', heading: '[Colorless] Matcha Spin (30)', body: 'Heal 30 damage.'},
+    {kind: '', heading: '[Colorless] Bite (20)', body: ''},
+    {kind: 'Rule', heading: '', body: 'When your Pokémon ex is Knocked Out, your opponent takes 2 Prize cards.'},
   ]);
 
-  const onePieceText = parseCardTextEntries('[On Play] Draw 2 cards.\n[Trigger] Play this card.');
-  assert.deepEqual(onePieceText, [
-    {header: '[On Play]', body: 'Draw 2 cards.'},
-    {header: '[Trigger]', body: 'Play this card.'},
+  const multiGameText = parseCardTextEntries(
+    '[On Play] Draw 2 cards. || [Trigger] Play this card. || [Inherited] +2000 DP. || [Security] Play without paying. || [Back] Flip to leader unit.'
+  );
+  assert.deepEqual(multiGameText, [
+    {kind: '', heading: '[On Play]', body: 'Draw 2 cards.'},
+    {kind: 'Trigger', heading: '', body: 'Play this card.'},
+    {kind: 'Inherited', heading: '', body: '+2000 DP.'},
+    {kind: 'Security', heading: '', body: 'Play without paying.'},
+    {kind: 'Back', heading: '', body: 'Flip to leader unit.'},
   ]);
 });
 

@@ -1,3 +1,9 @@
+## 2026-12-08 - Fill Card Inspector Panel Evenly, Render Structured Ability/Rule Badges, and Bust Catalog Cache
+
+- Update Page 1 of the card inspector (`catalog-card-details.js`, `card-holo-modal.css`) with soft framed white cells, full-height vertical distribution on desktop, and adaptive single-column rows when a card has 6 or fewer overview fields.
+- Upgrade Page 2 text parsing and rendering (`catalog-card-details.js`, `card-holo-modal.js`, `card-holo-modal.css`) to render framed white text cards with compact `Ability`, `Rule`, `Trigger`, `Inherited`, `Security`, and `Back` badges.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=11`, `v12`) in `src/store/catalog.js` and `functions/api/catalog/[[path]].js` so enriched metadata (`artist`, `series`, `variant`, `flavor_text`, `details`, and multi-part card text) refreshes immediately on live requests.
+
 ## 2026-12-08 - Redesign Card Inspector into 2-Page Panel with LOCAL/EN Switch
 
 - Redesign the card detail modal right-hand panel (`card-holo-modal.js`, `card-holo-modal.css`, `catalog-card-details.js`) into a 2-page specs box using the shared `corner-switch` toggle (`cornerSwitchIcon` / `animateCornerSwitch`), hidden automatically when a card has no Page 2 details.

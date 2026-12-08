@@ -145,6 +145,7 @@ export function cardHeadingMeta(card, langMode = 'local') {
 }
 
 function balanceGridSpans(items) {
+  if (items.length <= 6) return items.map(item => ({...item, fullWidth: true}));
   const balanced = items.map(item => ({...item}));
   let runStart = -1;
   for (let i = 0; i <= balanced.length; i += 1) {
@@ -226,22 +227,41 @@ export function cardDetailStats(card) {
   });
 }
 
+const TEXT_KINDS = {
+  ability: 'Ability',
+  rule: 'Rule',
+  inherited: 'Inherited',
+  security: 'Security',
+  trigger: 'Trigger',
+  back: 'Back',
+};
+
+function parseTextSegment(segment) {
+  const kindMatch = segment.match(/^\[(Ability|Rule|Inherited|Security|Trigger|Back)\]\s*(.*)$/i);
+  if (kindMatch) {
+    const kind = TEXT_KINDS[kindMatch[1].toLowerCase()] || kindMatch[1];
+    const rest = kindMatch[2].trim();
+    const named = rest.match(/^([^:\n.]{2,64}):\s*(.+)$/);
+    if (named) return {kind, heading: named[1].trim(), body: named[2].trim()};
+    return {kind, heading: '', body: rest};
+  }
+  const colonMatch = segment.match(/^((?:\[[^\]]+\]\s*)*[^:\n.]{2,64}):\s*(.+)$/);
+  if (colonMatch) return {kind: '', heading: colonMatch[1].trim(), body: colonMatch[2].trim()};
+  const bracketMatch = segment.match(/^(\[[^\]]+\])\s+(.+)$/);
+  if (bracketMatch) {
+    if (/\(\d+[+\-×x]?\)$/.test(segment)) return {kind: '', heading: segment, body: ''};
+    return {kind: '', heading: bracketMatch[1].trim(), body: bracketMatch[2].trim()};
+  }
+  return {kind: '', heading: '', body: segment};
+}
+
 export function parseCardTextEntries(text) {
   const clean = toText(text);
   if (!clean) return [];
   const parts = clean.includes('||')
     ? clean.split(/\s*\|\|\s*/)
     : clean.split(/\r?\n+/);
-  return parts.map(part => part.trim()).filter(Boolean).map(segment => {
-    const colonMatch = segment.match(/^((?:\[[^\]]+\]\s*)*[^:\n.]{2,64}):\s*(.+)$/);
-    if (colonMatch) return {header: colonMatch[1].trim(), body: colonMatch[2].trim()};
-    const bracketMatch = segment.match(/^(\[[^\]]+\])\s+(.+)$/);
-    if (bracketMatch) {
-      if (/\(\d+[+\-×x]?\)$/.test(segment)) return {header: segment, body: ''};
-      return {header: bracketMatch[1].trim(), body: bracketMatch[2].trim()};
-    }
-    return {header: '', body: segment};
-  });
+  return parts.map(part => part.trim()).filter(Boolean).map(parseTextSegment);
 }
 
 export function cardDetailsPage(card, langMode = 'local') {

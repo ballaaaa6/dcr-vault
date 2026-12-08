@@ -48,7 +48,11 @@ function statChip(stat) {
 }
 
 function textEntryMarkup(entry) {
-  return `<div class="holo-text-entry">${entry.header ? `<p class="holo-text-header">${escapeHTML(entry.header)}</p>` : ''}${entry.body ? `<p class="holo-text-body">${escapeHTML(entry.body)}</p>` : ''}</div>`;
+  const badge = entry.kind ? `<span class="holo-text-kind" data-text-kind="${escapeHTML(entry.kind.toLowerCase())}">${escapeHTML(entry.kind)}</span>` : '';
+  const heading = entry.heading ? `<span class="holo-text-heading">${escapeHTML(entry.heading)}</span>` : '';
+  const headRow = badge || heading ? `<div class="holo-text-head">${badge}${heading}</div>` : '';
+  const body = entry.body ? `<p class="holo-text-body">${escapeHTML(entry.body)}</p>` : '';
+  return `<div class="holo-text-entry">${headRow}${body}</div>`;
 }
 
 function renderDetailsZone(details) {
