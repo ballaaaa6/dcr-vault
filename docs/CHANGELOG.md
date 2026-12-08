@@ -1,3 +1,8 @@
+## Proxy CORP-restricted catalog images - 2026-12-08
+
+- Add `/api/catalog/image` Cloudflare Edge proxy with strict host allowlist for `Cross-Origin-Resource-Policy: same-site` hosts (One Piece, Union Arena, Gundam).
+- Route CORP-restricted catalog card images through the proxy in `card-search-view.js`.
+
 ## Normalized Card Type and Subtype filters - 2026-12-08
 
 - Replace Printing / Variant and Release year on Card Search with 2-level Card Type and Subtype filters.

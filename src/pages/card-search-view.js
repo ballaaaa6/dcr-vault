@@ -1,6 +1,7 @@
 import {dropdown} from '../components/dropdown.js';
 import {searchClearButton} from '../components/search-clear.js';
 import {searchIcon} from '../components/search-icon.js';
+import {catalogImageUrl} from '../utils/catalog-image.js';
 import {escapeHTML} from '../utils/format.js';
 
 export const filterPrefix = 'card-search-filter';
@@ -101,7 +102,7 @@ export function renderCatalogCard(card, wishlistKeys, {isWishlistPage = false} =
   const rarity = card.rarity_en || card.rarity || '';
   const gameLabel = card.game_name || card.gameName || card.game || '';
   const langLabel = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
-  const imgUrl = card.img_url || card.imgUrl || '';
+  const imgUrl = catalogImageUrl(card.img_url || card.imgUrl || '');
 
   return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}">
     <div class="catalog-card-media">
