@@ -1,5 +1,5 @@
 const filterCache = new Map();
-const CATALOG_CACHE_VERSION = '9';
+const CATALOG_CACHE_VERSION = '10';
 
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {

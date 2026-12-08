@@ -1,3 +1,10 @@
+## 2026-12-08 - Add Yu-Gi-Oh! Spanish, Vanguard Thai, Pokémon vintage & EU image backfill, and Weiss Schwarz Blau dates
+
+- Add Yu-Gi-Oh! Spanish (`es`, 14,507 cards / 45,254 set printings across 1,045 sets, 1999–2027) and Cardfight!! Vanguard Thai (`th`, 8,417 cards across 160 sets, 2022–2026).
+- Add vintage Pokémon sets with localized card images for Thai (13 Sun & Moon sets, 2,540 cards, 2019–2020), Spanish (18 Base–HGSS–COL sets, 1,969 cards, 1999–2011), and Portuguese (5 HGSS–COL sets, 508 cards, 2010–2011), and backfill European Pokémon card images (`de`, `fr`, `it`, `es`, `pt` all >99.8% coverage).
+- Enrich official release dates (2022–2026) for all 81 active Weiss Schwarz Blau sets.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=10`, `v11`) so new languages, vintage sets, images, and release dates appear immediately in Card Search.
+
 ## 2026-12-08 - Add WIXOSS Japanese and Duel Masters Japanese catalogs
 
 - Add official Japanese WIXOSS (10,839 cards across 284 sets, 2014–2026) and Duel Masters Japanese (24,135 cards across 400 sets, 2002–2026) from Takara Tomy.
