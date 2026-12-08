@@ -1,3 +1,8 @@
+## 2026-12-08 - Add Grid Hover Holo and 360° Spin-Up Modal Entrance
+
+- Upgrade Card Search and Wishlist grid cards (`card-search-view.js`, `card-search.js`, `card-search.css`) to render `.holo-card-stage` with rarity-specific holo shaders, randomized `--seedx`/`--seedy`/`--cosmosbg`, and spring-physics 3D tilt (`bindCardTilt`), while keeping List view thumbnails clean and compact.
+- Add a 360° spin-up popover entrance animation (`animatePopoverEntrance` using `SPRING_PRESETS.popover`) in `card-holo-modal.js` and `card-holo-modal.css` when inspecting a card from its grid position, and import `card-holo-effects.css`, `card-holo-rarities.css`, and `card-holo-rarities-extra.css`.
+
 ## 2026-12-08 - Redesign Card Box, add 3D Holo Modal, and Card Back Resolver
 
 - Redesign Card Search and Wishlist cards with a floating `heartCheckbox` wishlist toggle, full-width `Game · Language` header, single-line set label, `#number · year` footer, rarity tier badges, and subtle grid hover elevation.

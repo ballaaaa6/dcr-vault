@@ -2,9 +2,12 @@ import {heartCheckbox} from './heart-checkbox.js';
 import {cardIdentityKey} from '../pages/card-search-view.js';
 import {resolveCardBack} from '../utils/card-back-resolver.js';
 import {resolveHoloEffect} from '../utils/card-holo-rarity.js';
+import {SPRING_PRESETS, bindCardTilt, clamp, createSpring, round} from '../utils/card-spring.js';
 import {catalogImageUrl} from '../utils/catalog-image.js';
 import {escapeHTML} from '../utils/format.js';
 import '../styles/card-holo-effects.css';
+import '../styles/card-holo-rarities.css';
+import '../styles/card-holo-rarities-extra.css';
 import '../styles/card-holo-modal.css';
 
 function cardMetaValues(card) {
@@ -85,43 +88,33 @@ function renderModalContent(card, index, total, wishlistKeys) {
     </div>`;
 }
 
-function resetStageTilt(stage) {
-  stage.classList.remove('is-interacting');
-  const vars = {
-    '--pointer-x': '50%',
-    '--pointer-y': '50%',
-    '--pointer-from-center': '0',
-    '--pointer-from-top': '0.5',
-    '--pointer-from-left': '0.5',
-    '--background-x': '50%',
-    '--background-y': '50%',
-    '--rotate-x': '0deg',
-    '--rotate-y': '0deg',
-    '--card-opacity': '0',
-  };
-  for (const [prop, val] of Object.entries(vars)) stage.style.setProperty(prop, val);
-}
+function animatePopoverEntrance(dialog, stage, tilt, originRect) {
+  if (!originRect?.width || !originRect?.height) return null;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return null;
+  const targetRect = stage.getBoundingClientRect();
+  if (!targetRect.width || !targetRect.height) return null;
 
-function updateStageTilt(stage, event) {
-  const rect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-  stage.classList.add('is-interacting');
-  const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-  const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-  const fromCenter = Math.min(1, Math.hypot((x - 50) / 50, (y - 50) / 50));
-  const vars = {
-    '--pointer-x': `${x.toFixed(2)}%`,
-    '--pointer-y': `${y.toFixed(2)}%`,
-    '--pointer-from-center': fromCenter.toFixed(3),
-    '--pointer-from-top': (y / 100).toFixed(3),
-    '--pointer-from-left': (x / 100).toFixed(3),
-    '--background-x': `${(37 + (x / 100) * 26).toFixed(2)}%`,
-    '--background-y': `${(33 + (y / 100) * 34).toFixed(2)}%`,
-    '--rotate-x': `${(((x - 50) / 50) * 14).toFixed(2)}deg`,
-    '--rotate-y': `${(((y - 50) / 50) * -14).toFixed(2)}deg`,
-    '--card-opacity': '1',
-  };
-  for (const [prop, val] of Object.entries(vars)) stage.style.setProperty(prop, val);
+  const startX = (originRect.left + originRect.width / 2) - (targetRect.left + targetRect.width / 2);
+  const startY = (originRect.top + originRect.height / 2) - (targetRect.top + targetRect.height / 2);
+  const startScale = Math.min(originRect.width / targetRect.width, originRect.height / targetRect.height);
+  const detailsCol = dialog.querySelector('.card-holo-details-col');
+  const controlsCol = dialog.querySelector('.holo-stage-controls');
+
+  const spring = createSpring(
+    {x: startX, y: startY, scale: startScale, spin: -360, detailsOpacity: 0},
+    SPRING_PRESETS.popover
+  );
+  const unsub = spring.subscribe(val => {
+    stage.style.setProperty('--translate-x', `${round(val.x, 2)}px`);
+    stage.style.setProperty('--translate-y', `${round(val.y, 2)}px`);
+    stage.style.setProperty('--card-scale', `${round(val.scale, 4)}`);
+    tilt.setRotateDelta({x: val.spin, y: 0});
+    const opacity = String(clamp(val.detailsOpacity, 0, 1));
+    if (detailsCol) detailsCol.style.opacity = opacity;
+    if (controlsCol) controlsCol.style.opacity = opacity;
+  });
+  spring.set({x: 0, y: 0, scale: 1, spin: 0, detailsOpacity: 1});
+  return {stop() { unsub(); spring.stop(); }};
 }
 
 function toggleFlip(dialog) {
@@ -135,53 +128,68 @@ function toggleFlip(dialog) {
   badge.textContent = flipped ? badge.dataset.backLabel : badge.dataset.frontLabel;
 }
 
-export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, onToggleWishlist}) {
+function attachModalListeners(dialog, state, onToggleWishlist) {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog || event.target.closest('.dialog-close')) return dialog.close();
+    if (event.target.closest('[data-holo-flip]')) return toggleFlip(dialog);
+    if (event.target.closest('[data-holo-prev]') && state.index > 0) { state.index -= 1; state.render(false); }
+    if (event.target.closest('[data-holo-next]') && state.index < state.cards.length - 1) { state.index += 1; state.render(false); }
+  });
+  dialog.addEventListener('change', async event => {
+    const input = event.target.closest('input[data-wishlist-toggle]');
+    if (!input) return;
+    const saved = await onToggleWishlist(state.cards[state.index], input);
+    const label = dialog.querySelector('[data-holo-wishlist-text]');
+    if (label && typeof saved === 'boolean') label.textContent = saved ? 'Saved in wishlist' : 'Save to wishlist';
+  });
+  return event => {
+    if (event.target?.matches('input, textarea, select')) return;
+    if (event.key === 'ArrowLeft' && state.index > 0) { event.preventDefault(); state.index -= 1; state.render(false); }
+    else if (event.key === 'ArrowRight' && state.index < state.cards.length - 1) { event.preventDefault(); state.index += 1; state.render(false); }
+    else if (event.key === 'f' || event.key === 'F') { event.preventDefault(); toggleFlip(dialog); }
+  };
+}
+
+export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, originRect = null, onToggleWishlist}) {
   if (!Array.isArray(cards) || !cards.length) return;
   document.querySelector('.card-holo-dialog')?.remove();
 
-  let currentIndex = Math.max(0, Math.min(cards.length - 1, initialIndex));
+  let activeTilt = null;
+  let activeEntrance = null;
   const dialog = document.createElement('dialog');
   dialog.className = 'content-dialog card-holo-dialog';
   dialog.setAttribute('aria-labelledby', 'holo-modal-title');
 
-  const render = () => {
-    dialog.innerHTML = renderModalContent(cards[currentIndex], currentIndex, cards.length, wishlistKeys);
-    const stage = dialog.querySelector('.holo-card-stage');
-    if (stage) {
-      stage.addEventListener('pointermove', e => updateStageTilt(stage, e));
-      stage.addEventListener('pointerleave', () => resetStageTilt(stage));
-    }
+  const cleanupMotion = () => {
+    activeEntrance?.stop();
+    activeEntrance = null;
+    activeTilt?.destroy();
+    activeTilt = null;
   };
 
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog || event.target.closest('.dialog-close')) return dialog.close();
-    if (event.target.closest('[data-holo-flip]')) return toggleFlip(dialog);
-    if (event.target.closest('[data-holo-prev]') && currentIndex > 0) { currentIndex -= 1; render(); }
-    if (event.target.closest('[data-holo-next]') && currentIndex < cards.length - 1) { currentIndex += 1; render(); }
-  });
-
-  dialog.addEventListener('change', async event => {
-    const input = event.target.closest('input[data-wishlist-toggle]');
-    if (!input) return;
-    const saved = await onToggleWishlist(cards[currentIndex], input);
-    const label = dialog.querySelector('[data-holo-wishlist-text]');
-    if (label && typeof saved === 'boolean') label.textContent = saved ? 'Saved in wishlist' : 'Save to wishlist';
-  });
-
-  const onKeyDown = event => {
-    if (event.target?.matches('input, textarea, select')) return;
-    if (event.key === 'ArrowLeft' && currentIndex > 0) { event.preventDefault(); currentIndex -= 1; render(); }
-    else if (event.key === 'ArrowRight' && currentIndex < cards.length - 1) { event.preventDefault(); currentIndex += 1; render(); }
-    else if (event.key === 'f' || event.key === 'F') { event.preventDefault(); toggleFlip(dialog); }
+  const state = {
+    cards,
+    index: Math.max(0, Math.min(cards.length - 1, initialIndex)),
+    render(useOrigin = false) {
+      cleanupMotion();
+      dialog.innerHTML = renderModalContent(cards[state.index], state.index, cards.length, wishlistKeys);
+      const stage = dialog.querySelector('.holo-card-stage');
+      if (stage) {
+        activeTilt = bindCardTilt(stage);
+        if (useOrigin && originRect) activeEntrance = animatePopoverEntrance(dialog, stage, activeTilt, originRect);
+      }
+    },
   };
 
+  const onKeyDown = attachModalListeners(dialog, state, onToggleWishlist);
   dialog.addEventListener('close', () => {
+    cleanupMotion();
     document.removeEventListener('keydown', onKeyDown);
     dialog.remove();
   });
 
   document.body.append(dialog);
-  render();
   document.addEventListener('keydown', onKeyDown);
   dialog.showModal();
+  state.render(Boolean(originRect));
 }

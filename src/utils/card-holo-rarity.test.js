@@ -26,17 +26,20 @@ const EXPECTED_CASES = [
   ['IR', 'v-full-art', 'Full Art Etched', 'super'],
   ['Illustration Rare', 'v-full-art', 'Full Art Etched', 'super'],
   ['Alt Art', 'v-full-art', 'Full Art Etched', 'super'],
+  ['Trainer Full Art', 'trainer-full-art', 'Trainer Full Art', 'super'],
   ['RRR', 'vmax', 'Special Art Holo', 'secret'],
   ['VMAX', 'vmax', 'Special Art Holo', 'secret'],
+  ['VSTAR', 'v-star', 'VSTAR Holo', 'secret'],
   ['SAR', 'vmax', 'Special Art Holo', 'secret'],
   ['Special Art Rare', 'vmax', 'Special Art Holo', 'secret'],
   ['Radiant', 'radiant', 'Radiant Sparkle', 'secret'],
-  ['SSR', 'radiant', 'Radiant Sparkle', 'secret'],
-  ['Amazing Rare', 'radiant', 'Radiant Sparkle', 'secret'],
+  ['SSR', 'shiny-rare', 'Shiny Rare Foil', 'secret'],
+  ['Shiny Rare', 'shiny-rare', 'Shiny Rare Foil', 'secret'],
+  ['Amazing Rare', 'amazing-rare', 'Amazing Rare', 'secret'],
   ['HR', 'rainbow-holo', 'Rainbow Prism', 'secret'],
   ['Hyper Rare', 'rainbow-holo', 'Rainbow Prism', 'secret'],
-  ['Manga Rare', 'rainbow-holo', 'Rainbow Prism', 'secret'],
-  ['Treasure Rare', 'rainbow-holo', 'Rainbow Prism', 'secret'],
+  ['Manga Rare', 'rainbow-alt', 'Rainbow Alt Art', 'secret'],
+  ['Treasure Rare', 'rainbow-alt', 'Rainbow Alt Art', 'secret'],
   ['UR', 'secret-gold', 'Secret Gold Foil', 'secret'],
   ['SEC', 'secret-gold', 'Secret Gold Foil', 'secret'],
   ['Secret Rare', 'secret-gold', 'Secret Gold Foil', 'secret'],
@@ -45,7 +48,7 @@ const EXPECTED_CASES = [
   ['Starlight Rare', 'secret-gold', 'Secret Gold Foil', 'secret']
 ];
 
-test('resolveHoloEffect maps all 10 holo categories and tiers', () => {
+test('resolveHoloEffect maps all 15 holo categories and tiers', () => {
   for (const [rarity, effect, label, tier] of EXPECTED_CASES) {
     assert.deepEqual(resolveHoloEffect({rarity}), {effect, label, tier}, `Failed for ${rarity}`);
     assert.equal(resolveRarityTier({rarity}), tier, `Tier failed for ${rarity}`);

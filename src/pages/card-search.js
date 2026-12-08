@@ -4,15 +4,31 @@ import {openCardHoloModal} from '../components/card-holo-modal.js';
 import {catalogSelect} from '../components/catalog-select.js';
 import {showToast} from '../components/toast.js';
 import {addToWishlist, fetchCatalogFilters, fetchWishlist, removeFromWishlist, searchCatalogCards} from '../store/catalog.js';
+import {bindCardTilt} from '../utils/card-spring.js';
 import {DEPENDENT_FILTER_MAP, SEARCH_QUERY_FIELDS, filterEmptyMessage, initialFilterValue, resolveFilterChoices} from './card-search-filters.js';
 import {cardIdentityKey, cardSearchPageMarkup, filterPrefix, filters, renderCatalogCard, renderCatalogEmpty} from './card-search-view.js';
 import '../styles/card-search.css';
 
 const PAGE_SIZE = 40;
 let filterRoots = [];
+let gridTiltBindings = [];
 let activeQueryVersion = 0;
 
+function destroyGridTilts() {
+  gridTiltBindings.forEach(b => b.destroy());
+  gridTiltBindings = [];
+}
+
+function syncGridTilts(ctx) {
+  destroyGridTilts();
+  if (ctx.page.dataset.layout === 'list') return;
+  for (const stage of ctx.resultsEl.querySelectorAll('.catalog-card-media .holo-card-stage')) {
+    gridTiltBindings.push(bindCardTilt(stage));
+  }
+}
+
 export function unmountCardSearchFilters() {
+  destroyGridTilts();
   filterRoots.forEach(root => root.unmount());
   filterRoots = [];
 }
@@ -112,6 +128,7 @@ async function loadWishlistView(ctx) {
   items.forEach(item => ctx.cardsByKey.set(cardIdentityKey(item), item));
   ctx.currentCards = items;
   ctx.resultsEl.innerHTML = `<div class="catalog-grid">${items.map(c => renderCatalogCard(c, ctx.wishlistKeys)).join('')}</div>`;
+  syncGridTilts(ctx);
 }
 
 function buildSearchState(page) {
@@ -141,6 +158,7 @@ function renderSearchResults(ctx, data, append, runSearch) {
     ${hasMore ? '<div class="catalog-load-more"><button type="button" class="btn btn-ghost" id="catalog-load-more">Load more cards</button></div>' : ''}`;
   const loadMoreBtn = document.getElementById('catalog-load-more');
   if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => { loadMoreBtn.disabled = true; loadMoreBtn.textContent = 'Loading…'; runSearch({append: true}); });
+  syncGridTilts(ctx);
 }
 
 async function runCatalogSearch(ctx, {append = false} = {}) {
@@ -203,7 +221,7 @@ function bindCardSearchControls(ctx, params, changePreference) {
   });
 }
 
-function setupLayoutControls(page, isWishlist, params) {
+function setupLayoutControls(page, isWishlist, params, onLayoutChange) {
   const buttons = page.querySelectorAll('[data-card-layout]');
   const choose = layout => {
     page.dataset.layout = layout;
@@ -216,7 +234,11 @@ function setupLayoutControls(page, isWishlist, params) {
     const base = isWishlist ? '/cards/wishlist' : '/cards';
     history.replaceState(history.state, '', current.size ? `${base}?${current}` : base);
   };
-  buttons.forEach(button => button.addEventListener('click', () => { choose(button.dataset.cardLayout); changePreference('view', button.dataset.cardLayout); }));
+  buttons.forEach(button => button.addEventListener('click', () => {
+    choose(button.dataset.cardLayout);
+    changePreference('view', button.dataset.cardLayout);
+    onLayoutChange();
+  }));
   return changePreference;
 }
 
@@ -233,7 +255,7 @@ export function initializeCardSearch() {
     page, isWishlist, resultsEl: document.getElementById('card-search-results'), countEl: document.getElementById('card-search-count'),
     cardsByKey: new Map(), wishlistKeys: new Set(), currentCards: [], currentOffset: 0, currentTotal: 0,
   };
-  const changePreference = setupLayoutControls(page, isWishlist, params);
+  const changePreference = setupLayoutControls(page, isWishlist, params, () => syncGridTilts(ctx));
   ctx.resultsEl.addEventListener('change', event => {
     const input = event.target.closest('input[data-wishlist-toggle]');
     const card = input && ctx.cardsByKey.get(input.dataset.wishlistToggle);
@@ -242,7 +264,15 @@ export function initializeCardSearch() {
   ctx.resultsEl.addEventListener('click', event => {
     const trigger = event.target.closest('[data-card-inspect]');
     const index = trigger ? ctx.currentCards.findIndex(c => cardIdentityKey(c) === trigger.dataset.cardInspect) : -1;
-    if (index !== -1) openCardHoloModal({cards: ctx.currentCards, initialIndex: index, wishlistKeys: ctx.wishlistKeys, onToggleWishlist: card => toggleWishlistCard(ctx, card)});
+    if (index === -1) return;
+    const originEl = trigger.querySelector('.holo-card-stage') || trigger;
+    openCardHoloModal({
+      cards: ctx.currentCards,
+      initialIndex: index,
+      wishlistKeys: ctx.wishlistKeys,
+      originRect: originEl.getBoundingClientRect(),
+      onToggleWishlist: card => toggleWishlistCard(ctx, card),
+    });
   });
   if (isWishlist) return void loadWishlistView(ctx);
   const onFilterChange = (key, value) => {

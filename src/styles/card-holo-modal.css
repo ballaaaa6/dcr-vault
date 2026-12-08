@@ -1,17 +1,21 @@
 .card-holo-dialog {
   width: min(880px, calc(100% - 16px));
+  overflow: visible;
 }
 .card-holo-panel {
   display: grid;
   grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
+  overflow: visible;
 }
 .card-holo-stage-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  position: relative;
+  z-index: 2;
 }
 .holo-card-stage {
   width: min(100%, 300px);

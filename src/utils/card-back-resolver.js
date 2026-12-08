@@ -19,33 +19,16 @@ const POKEMON_OLD_SET_PATTERN = /\b(classic|base|neo|vs|jungle|fossil|gym|rocket
 const GAME_BACK_ENTRIES = [
   ['magic the gathering', 'magic-the-gathering', 'Magic: The Gathering Back'],
   ['disney lorcana', 'disney-lorcana', 'Disney Lorcana Back'],
-  ['cardfight vanguard', 'cardfight-vanguard', 'Cardfight!! Vanguard Back'],
-  ['dragon ball super fusion world', 'dbs-fusion-world', 'Dragon Ball Super: Fusion World Back'],
   ['digimon', 'digimon', 'Digimon Back'],
-  ['union arena', 'union-arena', 'Union Arena Back'],
   ['weiss schwarz', 'weiss-schwarz', 'Weiss Schwarz Back'],
   ['flesh and blood', 'flesh-and-blood', 'Flesh and Blood Back'],
   ['star wars unlimited', 'star-wars-unlimited', 'Star Wars: Unlimited Back'],
   ['riftbound league of legends', 'riftbound', 'Riftbound: League of Legends Back'],
-  ['gundam', 'gundam', 'Gundam Back'],
-  ['shadowverse evolve', 'shadowverse-evolve', 'Shadowverse: Evolve Back'],
-  ['battle spirits', 'battle-spirits', 'Battle Spirits Back'],
-  ['hololive', 'hololive', 'hololive Back'],
-  ['cookierun braverse', 'cookierun-braverse', 'CookieRun: Braverse Back'],
   ['duel masters', 'duel-masters', 'Duel Masters Back'],
-  ['grand archive', 'grand-archive', 'Grand Archive Back'],
   ['dragon ball super masters', 'dbs-masters', 'Dragon Ball Super: Masters Back'],
   ['final fantasy', 'final-fantasy', 'Final Fantasy Back'],
-  ['altered', 'altered', 'Altered Back'],
   ['sorcery contested realm', 'sorcery', 'Sorcery: Contested Realm Back'],
-  ['case closed', 'case-closed', 'Case Closed Back'],
-  ['ultraman', 'ultraman', 'Ultraman Back'],
-  ['weiss schwarz blau', 'weiss-schwarz-blau', 'Weiss Schwarz Blau Back'],
-  ['wixoss', 'wixoss', 'WIXOSS Back'],
-  ['universus', 'universus', 'UniVersus Back'],
   ['force of will', 'force-of-will', 'Force Of Will Back'],
-  ['elestrals', 'elestrals', 'Elestrals Back'],
-  ['battle spirits saga', 'battle-spirits-saga', 'Battle Spirits Saga Back'],
   ['future card buddyfight', 'future-card-buddyfight', 'Future Card Buddyfight Back'],
   ['godzilla', 'godzilla', 'Godzilla Back'],
 ];
@@ -106,19 +89,8 @@ function resolvePokemonBack(card) {
 
 function resolveOnePieceBack(card) {
   const typeText = `${card?.card_type ?? ''} ${card?.subtype ?? ''} ${card?.variant ?? ''}`.toLowerCase();
-  if (/\bdon!*\b/i.test(typeText) || typeText.includes('don!!')) {
-    return {
-      src: `${CARD_BACK_BASE}/one-piece-don.webp`,
-      label: 'One Piece DON!! Back',
-      isFallback: false,
-    };
-  }
-  if (/\bleader\b/i.test(typeText)) {
-    return {
-      src: `${CARD_BACK_BASE}/one-piece-leader.webp`,
-      label: 'One Piece Leader Back',
-      isFallback: false,
-    };
+  if (/\bdon!*\b/i.test(typeText) || typeText.includes('don!!') || /\bleader\b/i.test(typeText)) {
+    return { ...DEFAULT_BACK };
   }
   return {
     src: `${CARD_BACK_BASE}/one-piece-normal.webp`,

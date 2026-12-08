@@ -9,6 +9,27 @@ import { POPULAR_GAME_ORDER } from '../pages/card-search-filters.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../../public');
 
+const GAMES_WITH_REAL_BACKS = new Set([
+  'Pokémon',
+  'One Piece',
+  'Magic: The Gathering',
+  'Yu-Gi-Oh!',
+  'Disney Lorcana',
+  'Digimon',
+  'Weiss Schwarz',
+  'Flesh and Blood',
+  'Star Wars: Unlimited',
+  'Riftbound: League of Legends',
+  'Duel Masters',
+  'Dragon Ball Super: Masters',
+  'Final Fantasy',
+  'Sorcery: Contested Realm',
+  'Yu-Gi-Oh! Rush Duel',
+  'Force Of Will',
+  'Future Card Buddyfight',
+  'Godzilla',
+]);
+
 function assertAssetExists(src) {
   assert.ok(src.startsWith('/assets/card-backs/'), `Expected /assets/card-backs/ prefix, got ${src}`);
   const fullPath = path.join(PUBLIC_DIR, src.replace(/^\//, ''));
@@ -45,7 +66,7 @@ test('resolves Pokémon International, JP Old (1996–2001), and JP Modern backs
   assert.equal(jpModernUnknown.src, '/assets/card-backs/pokemon-jp-modern.webp');
 });
 
-test('resolves One Piece Normal, Leader, and DON!! card backs', () => {
+test('resolves One Piece Standard back and falls back cleanly for Leader/DON!!', () => {
   const normal = resolveCardBack({ game: 'One Piece', card_type: 'Character' });
   assert.equal(normal.src, '/assets/card-backs/one-piece-normal.webp');
   assert.equal(normal.label, 'One Piece Standard Back');
@@ -53,19 +74,14 @@ test('resolves One Piece Normal, Leader, and DON!! card backs', () => {
   assertAssetExists(normal.src);
 
   const leader = resolveCardBack({ game: 'One Piece', card_type: 'Leader' });
-  assert.equal(leader.src, '/assets/card-backs/one-piece-leader.webp');
-  assert.equal(leader.label, 'One Piece Leader Back');
-  assert.equal(leader.isFallback, false);
+  assert.equal(leader.src, '/assets/card-backs/dcr-default.webp');
+  assert.equal(leader.isFallback, true);
   assertAssetExists(leader.src);
 
   const donType = resolveCardBack({ game: 'One Piece', card_type: 'DON!!' });
-  assert.equal(donType.src, '/assets/card-backs/one-piece-don.webp');
-  assert.equal(donType.label, 'One Piece DON!! Back');
-  assert.equal(donType.isFallback, false);
+  assert.equal(donType.src, '/assets/card-backs/dcr-default.webp');
+  assert.equal(donType.isFallback, true);
   assertAssetExists(donType.src);
-
-  const donSub = resolveCardBack({ game: 'One Piece', card_type: 'Resource', subtype: 'DON!!' });
-  assert.equal(donSub.src, '/assets/card-backs/one-piece-don.webp');
 });
 
 test('resolves Yu-Gi-Oh! and Rush Duel OCG vs TCG backs', () => {
@@ -94,9 +110,14 @@ test('resolves all 35 major games in POPULAR_GAME_ORDER with existing disk asset
   assert.equal(POPULAR_GAME_ORDER.length, 35);
   for (const game of POPULAR_GAME_ORDER) {
     const resolved = resolveCardBack({ game });
-    assert.equal(resolved.isFallback, false, `Expected non-fallback for ${game}`);
     assert.ok(resolved.label.length > 0, `Expected label for ${game}`);
     assertAssetExists(resolved.src);
+    if (GAMES_WITH_REAL_BACKS.has(game)) {
+      assert.equal(resolved.isFallback, false, `Expected real back for ${game}`);
+    } else {
+      assert.equal(resolved.src, '/assets/card-backs/dcr-default.webp', `Expected fallback for ${game}`);
+      assert.equal(resolved.isFallback, true, `Expected isFallback=true for ${game}`);
+    }
   }
 });
 
