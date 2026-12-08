@@ -1,3 +1,9 @@
+## 2026-12-08 - Expand Yu-Gi-Oh! Rush Duel and add Disney Lorcana Japanese
+
+- Expand Yu-Gi-Oh! Rush Duel to all 340 packs (5,112 cards, 2020–2026) with official Japanese pack names and release dates.
+- Add official Japanese Disney Lorcana (2,816 cards across 17 sets with Japanese card images from Takara Tomy).
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=8`, `v9`) so updated sets appear immediately in Card Search.
+
 ## 2026-12-08 - Index Yu-Gi-Oh! OCG JP (1,528 sets) and fix release dates across 5 more games
 
 - Index authentic Yu-Gi-Oh! OCG Japanese prints (`prints_ocg_jp`, 41,762 cards across 1,528 OCG sets from 1999–2026) instead of duplicated TCG sets.
