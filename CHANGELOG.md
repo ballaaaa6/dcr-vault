@@ -1,3 +1,7 @@
+## 2026-12-08 - Restore dropdown selection position
+
+- Scroll shared single-choice dropdowns to the selected option when reopened, placing it at the top where space allows.
+
 ## 2026-12-08 - Sort Card Search games by popularity
 
 - Order the Card Search `Game` filter options with the top 35 popular TCGs first, followed by all remaining games alphabetically (A–Z).

@@ -1,6 +1,7 @@
 import {createElement, useEffect, useRef, useState} from 'react';
 import CreatableSelect from 'react-select/creatable';
-import Select from 'react-select';
+import Select, {components} from 'react-select';
+import {scrollSelectedToTop} from '../utils/dropdown-scroll.js';
 function DropdownIndicator(props) {
   return createElement('div', {...props.innerProps, className: 'catalog-indicator', 'aria-hidden': true},
     createElement('svg', {width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
@@ -8,7 +9,20 @@ function DropdownIndicator(props) {
     createElement('path', {d: 'm8 9 4-4 4 4M8 15l4 4 4-4'})));
 }
 
-const selectComponents = {DropdownIndicator};
+function MenuList(props) {
+  const menu = useRef(null);
+  const positioned = useRef(false);
+  useEffect(() => {
+    const selected = menu.current?.querySelector('.dropdown-menu-option--selected');
+    if (!positioned.current && selected) {
+      positioned.current = true;
+      requestAnimationFrame(() => scrollSelectedToTop(menu.current, selected));
+    }
+  });
+  return createElement(components.MenuList, {...props, innerRef: node => { menu.current = node; props.innerRef(node); }});
+}
+
+const selectComponents = {DropdownIndicator, MenuList};
 const selectClassNames = {
   menu: () => 'dropdown-menu',
   option: state => `dropdown-menu-option${state.isFocused ? ' dropdown-menu-option--focused' : ''}${state.isSelected ? ' dropdown-menu-option--selected' : ''}`

@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from '../utils/format.js';
 import {dropdownPlacement} from '../utils/dropdown-placement.js';
+import {scrollSelectedToTop} from '../utils/dropdown-scroll.js';
 
 // options is an array of [value, label] pairs; changes bubble from the select.
 export function dropdown({id, label, options, value, align = 'start', required = false, action = null, hiddenValues = []}) {
@@ -35,7 +36,11 @@ function positionDropdown(control) {
 
 globalThis.document?.addEventListener('toggle', event => {
   const control = event.target;
-  if (control.matches?.('.dropdown-control') && control.open) positionDropdown(control);
+  if (control.matches?.('.dropdown-control') && control.open) {
+    positionDropdown(control);
+    const menu = control.querySelector(':scope > .dropdown-menu');
+    scrollSelectedToTop(menu, menu?.querySelector('[data-dropdown-value][aria-checked="true"]'));
+  }
 }, true);
 
 function repositionOpenDropdowns() {
