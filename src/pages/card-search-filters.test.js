@@ -5,6 +5,7 @@ import {
   filterEmptyMessage,
   initialFilterValue,
   resolveFilterChoices,
+  sortGameOptions,
 } from './card-search-filters.js';
 
 const pokemonFilters = {
@@ -36,4 +37,28 @@ test('initialFilterValue supports legacy variant query parameter', () => {
   assert.equal(initialFilterValue(params, 'card_type'), 'Trainer');
   assert.equal(filterEmptyMessage('card_type'), 'Select a game first to view options.');
   assert.equal(filterEmptyMessage('number'), 'Type any card number to filter.');
+});
+
+test('sortGameOptions pins popular games first and sorts remaining games A-Z', () => {
+  const input = [
+    'Cards Against Humanity',
+    'Magic: The Gathering',
+    '7th Sea',
+    'One Piece',
+    'Pokémon',
+    '24',
+    'Yu-Gi-Oh!',
+    'Naruto',
+  ];
+  assert.deepEqual(sortGameOptions(input), [
+    'Pokémon',
+    'One Piece',
+    'Magic: The Gathering',
+    'Yu-Gi-Oh!',
+    '24',
+    '7th Sea',
+    'Cards Against Humanity',
+    'Naruto',
+  ]);
+  assert.deepEqual(resolveFilterChoices({games: input}, 'game', '', 'one'), ['One Piece']);
 });

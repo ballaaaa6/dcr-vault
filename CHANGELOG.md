@@ -1,3 +1,7 @@
+## 2026-12-08 - Sort Card Search games by popularity
+
+- Order the Card Search `Game` filter options with the top 35 popular TCGs first, followed by all remaining games alphabetically (A–Z).
+
 ## 2026-12-08 - Fix catalog language mappings and refresh edge cache
 
 - Map Phyrexian (`ph`) and MTG promo/novelty language codes (`tlh`, `qya`, `dw`, `grc`, `ar`, `he`, `la`, `sa`) plus catalog aliases (`jp`, `tc`, `sc`, `zht`, `zhs`) in `src/utils/card-language.js`.
