@@ -2,6 +2,7 @@ import {httpsHostnameOrigin} from '../../_utils/origin.js';
 import {error} from '../../_utils/http.js';
 
 const ALLOWED_ROOTS = new Set(['health', 'games', 'sets', 'filters', 'cards', 'card']);
+const EDGE_CACHE_VERSION = 'v2';
 
 export async function onRequestGet({request, env, params, waitUntil}) {
   const origin = httpsHostnameOrigin(env.ORCL_MEDIA_ORIGIN);
@@ -17,7 +18,9 @@ export async function onRequestGet({request, env, params, waitUntil}) {
   const upstreamUrl = `${origin}${upstreamPath}`;
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(incomingUrl.toString(), {method: 'GET'});
+  const cacheUrl = new URL(incomingUrl.toString());
+  cacheUrl.searchParams.set('_cv', EDGE_CACHE_VERSION);
+  const cacheKey = new Request(cacheUrl.toString(), {method: 'GET'});
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
