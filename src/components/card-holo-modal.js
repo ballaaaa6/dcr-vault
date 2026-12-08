@@ -1,3 +1,4 @@
+import {pacmanPagination, initializePacmanPagination, selectPacmanPage} from './pacman-pagination.js';
 import {heartCheckbox} from './heart-checkbox.js';
 import {cardIdentityKey} from '../pages/card-search-view.js';
 import {resolveCardBack} from '../utils/card-back-resolver.js';
@@ -76,9 +77,8 @@ function renderModalContent(card, index, total, wishlistKeys) {
           </label>
         </div>
         <div class="holo-nav-row">
-          <button type="button" class="btn btn-ghost" data-holo-prev ${index <= 0 ? 'disabled' : ''}>Previous</button>
+          ${pacmanPagination(total, index, 'Card navigation', 'Card')}
           <span class="holo-nav-counter">${index + 1} / ${total}</span>
-          <button type="button" class="btn btn-ghost" data-holo-next ${index >= total - 1 ? 'disabled' : ''}>Next</button>
         </div>
       </div>
     </div>`;
@@ -126,8 +126,6 @@ function attachModalListeners(dialog, state, onToggleWishlist) {
   dialog.addEventListener('click', event => {
     if (event.target === dialog || event.target.closest('.dialog-close')) return dialog.close();
     if (event.target.closest('[data-holo-flip]')) return toggleFlip(dialog);
-    if (event.target.closest('[data-holo-prev]') && state.index > 0) { state.index -= 1; state.render(false); }
-    if (event.target.closest('[data-holo-next]') && state.index < state.cards.length - 1) { state.index += 1; state.render(false); }
   });
   dialog.addEventListener('change', async event => {
     const input = event.target.closest('input[data-wishlist-toggle]');
@@ -166,7 +164,14 @@ export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, origin
     index: Math.max(0, Math.min(cards.length - 1, initialIndex)),
     render(useOrigin = false) {
       cleanupMotion();
+      const nav = dialog.querySelector('.pacman-pagination-wrap');
       dialog.innerHTML = renderModalContent(cards[state.index], state.index, cards.length, wishlistKeys);
+      if (nav) {
+        dialog.querySelector('.pacman-pagination-wrap')?.replaceWith(nav);
+        selectPacmanPage(nav, state.index);
+      } else {
+        initializePacmanPagination(dialog.querySelector('.pacman-pagination-wrap'), index => { state.index = index; state.render(false); });
+      }
       const stage = dialog.querySelector('.holo-card-stage');
       if (stage) {
         activeTilt = bindCardTilt(stage);

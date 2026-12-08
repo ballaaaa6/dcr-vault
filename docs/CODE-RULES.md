@@ -56,3 +56,5 @@
 32. All application-authored interface text and validation messages must be in English. Use the shared form validation initialized in `src/utils/form-validation.js` so browser-localized validation bubbles do not appear. Preserve user-entered content and card data in their original languages.
 
 33. Use the shared trashButton and animateTrash from src/components/trash-button.js for circular trash actions, preserving the shared icon and animation.
+
+34. Use the shared Pac-Man pagination in src/components/pacman-pagination.js for page and item navigation; do not create separate pagination controls.
