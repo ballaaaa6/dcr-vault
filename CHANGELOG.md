@@ -1,3 +1,7 @@
+## 2026-12-08 - Fix Card Tilt and Flip Rendering
+
+- Keep card images and light effects on their respective faces to prevent overlapping 3D layers from cutting across the image, and remove the dark edge from the pointer glare.
+
 ## 2026-12-08 - Add Grid Hover Holo and 360° Spin-Up Modal Entrance
 
 - Upgrade Card Search and Wishlist grid cards (`card-search-view.js`, `card-search.js`, `card-search.css`) to render `.holo-card-stage` with rarity-specific holo shaders, randomized `--seedx`/`--seedy`/`--cosmosbg`, and spring-physics 3D tilt (`bindCardTilt`), while keeping List view thumbnails clean and compact.
