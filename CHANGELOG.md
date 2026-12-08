@@ -1,3 +1,8 @@
+## 2026-12-08 - Add WIXOSS Japanese and Duel Masters Japanese catalogs
+
+- Add official Japanese WIXOSS (10,839 cards across 284 sets, 2014–2026) and Duel Masters Japanese (24,135 cards across 400 sets, 2002–2026) from Takara Tomy.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=9`, `v10`) so new Japanese sets appear immediately in Card Search.
+
 ## 2026-12-08 - Expand Yu-Gi-Oh! Rush Duel and add Disney Lorcana Japanese
 
 - Expand Yu-Gi-Oh! Rush Duel to all 340 packs (5,112 cards, 2020–2026) with official Japanese pack names and release dates.
