@@ -2,7 +2,7 @@ import {httpsHostnameOrigin} from '../../_utils/origin.js';
 import {error} from '../../_utils/http.js';
 
 const ALLOWED_ROOTS = new Set(['health', 'games', 'sets', 'filters', 'cards', 'card']);
-const EDGE_CACHE_VERSION = 'v2';
+const EDGE_CACHE_VERSION = 'v3';
 
 export async function onRequestGet({request, env, params, waitUntil}) {
   const origin = httpsHostnameOrigin(env.ORCL_MEDIA_ORIGIN);

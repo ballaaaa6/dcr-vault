@@ -1,3 +1,8 @@
+## Natural card-number sorting in Card Search - 2026-12-08
+
+- Sort catalog results naturally by card number (e.g. `#1, #2, ..., #9, #10` and `BT5-003 < BT12-052`) instead of lexicographically in the Oracle catalog API.
+- Bump the `/api/catalog/*` Cloudflare Edge cache version to `v3` so updated card-number sort order is served immediately.
+
 ## Proxy CORP-restricted catalog images - 2026-12-08
 
 - Add `/api/catalog/image` Cloudflare Edge proxy with strict host allowlist for `Cross-Origin-Resource-Policy: same-site` hosts (One Piece, Union Arena, Gundam).
