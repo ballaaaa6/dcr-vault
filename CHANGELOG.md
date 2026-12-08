@@ -1,3 +1,8 @@
+## 2026-12-08 - Remove Card Stage Dark Frame and All Holographic Effects
+
+- Remove the padded dark radial-gradient background and `transform-style: preserve-3d` on `.holo-card-stage` (`card-holo-modal.css`, `card-holo-effects.css`) so the stage plane no longer frames or slices across the tilting/flipping card.
+- Remove all holographic, shine, and glare overlays, effect labels (`Matte Glare`, etc.), rarity shader stylesheets (`card-holo-rarities.css`, `card-holo-rarities-extra.css`), unused holo tokens in `tokens.css`, glare/background springs in `card-spring.js`, and `public/assets/holo/` texture assets while keeping clean 3D tilt, card flip with real backs, and rarity tier badges.
+
 ## 2026-12-08 - Fix Card Tilt and Flip Rendering
 
 - Keep card images and light effects on their respective faces to prevent overlapping 3D layers from cutting across the image, and remove the dark edge from the pointer glare.

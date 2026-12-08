@@ -1,74 +1,23 @@
-/* 3D holographic card stage, rotator, glare, and base variables */
+/* 3D card tilt stage and flip rotator */
 
 .holo-card-stage {
   --card-aspect: 0.718;
   --card-radius: 4.55% / 3.5%;
-  --card-edge: hsl(47, 100%, 78%);
-  --card-back: hsl(205, 100%, 25%);
-  --card-glow: hsl(175, 100%, 90%);
-
-  --sunpillar-1: var(--holo-sunpillar-1, hsl(2, 100%, 73%));
-  --sunpillar-2: var(--holo-sunpillar-2, hsl(53, 100%, 69%));
-  --sunpillar-3: var(--holo-sunpillar-3, hsl(93, 100%, 69%));
-  --sunpillar-4: var(--holo-sunpillar-4, hsl(176, 100%, 76%));
-  --sunpillar-5: var(--holo-sunpillar-5, hsl(228, 100%, 74%));
-  --sunpillar-6: var(--holo-sunpillar-6, hsl(283, 100%, 73%));
-
-  --sunpillar-clr-1: var(--sunpillar-1);
-  --sunpillar-clr-2: var(--sunpillar-2);
-  --sunpillar-clr-3: var(--sunpillar-3);
-  --sunpillar-clr-4: var(--sunpillar-4);
-  --sunpillar-clr-5: var(--sunpillar-5);
-  --sunpillar-clr-6: var(--sunpillar-6);
-
-  --grain: url("/assets/holo/grain.webp");
-  --glitter: url("/assets/holo/glitter.png");
-  --glittersize: 25%;
-  --foil: none;
-  --mask: none;
-  --space: 5%;
-  --angle: 133deg;
-  --imgsize: cover;
-
-  --red: #f80e35;
-  --yellow: #eedf10;
-  --green: #21e985;
-  --blue: #0dbde9;
-  --violet: #c929f1;
-
-  --clip: inset(9.85% 8% 52.85% 8%);
-  --clip-invert: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 47.15%, 91.5% 47.15%, 91.5% 9.85%, 8% 9.85%, 8% 47.15%, 0 50%);
-  --clip-stage: polygon(91.5% 9.85%, 57% 9.85%, 54% 12%, 17% 12%, 16% 14%, 12% 16%, 8% 16%, 8% 47.15%, 92% 47.15%);
-  --clip-stage-invert: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 47.15%, 91.5% 47.15%, 91.5% 9.85%, 57% 9.85%, 54% 12%, 17% 12%, 16% 14%, 12% 16%, 8% 16%, 8% 47.15%, 0 50%);
-  --clip-trainer: inset(14.5% 8.5% 48.2% 8.5%);
-  --clip-borders: inset(2.8% 4% round 2.55% / 1.5%);
-
-  --pointer-x: 50%;
-  --pointer-y: 50%;
-  --pointer-from-center: 0;
-  --pointer-from-top: 0.5;
-  --pointer-from-left: 0.5;
-  --background-x: 50%;
-  --background-y: 50%;
   --rotate-x: 0deg;
   --rotate-y: 0deg;
-  --card-opacity: 0;
   --card-scale: 1;
   --translate-x: 0px;
   --translate-y: 0px;
-  --cosmosbg: 0px 0px;
-  --seedx: 0.5;
-  --seedy: 0.5;
 
   position: relative;
   perspective: 600px;
-  transform-style: preserve-3d;
   user-select: none;
   touch-action: none;
   aspect-ratio: var(--card-aspect);
   border-radius: var(--card-radius);
-  transform: translate3d(var(--translate-x), var(--translate-y), 0.01px) scale(var(--card-scale));
-  will-change: transform, visibility, z-index;
+  background: transparent;
+  transform: translate3d(var(--translate-x), var(--translate-y), 0) scale(var(--card-scale));
+  will-change: transform;
 }
 
 .holo-card-stage.is-interacting {
@@ -83,13 +32,12 @@
   transform-origin: center;
   border-radius: var(--card-radius);
   transform: rotateY(var(--rotate-x)) rotateX(var(--rotate-y));
-  transition: box-shadow 0.4s ease;
-  will-change: transform, box-shadow;
+  will-change: transform;
 }
 
 .holo-card-rotator.is-flipped {
   transform: rotateY(calc(180deg + var(--rotate-x))) rotateX(var(--rotate-y));
-  transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+  transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .holo-card-front,
@@ -101,14 +49,13 @@
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--shadow);
 }
 
 .holo-card-back {
   position: absolute;
   inset: 0;
   transform: rotateY(180deg);
-  background: var(--dcr-black, #111);
 }
 
 .holo-card-front img,
@@ -119,73 +66,6 @@
   object-fit: cover;
   border-radius: inherit;
   image-rendering: optimizeQuality;
-}
-
-.holo-card-shine,
-.holo-card-glare {
-  display: grid;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: var(--card-opacity);
-  will-change: transform, opacity, background-image, background-size, background-position, background-blend-mode, filter;
-}
-
-.holo-card-shine {
-  z-index: 3;
-  background: transparent;
-  background-size: cover;
-  background-position: center;
-  filter: brightness(0.85) contrast(2.75) saturate(0.65);
-  mix-blend-mode: color-dodge;
-}
-
-.holo-card-shine::before,
-.holo-card-shine::after {
-  --sunpillar-clr-1: var(--sunpillar-5);
-  --sunpillar-clr-2: var(--sunpillar-6);
-  --sunpillar-clr-3: var(--sunpillar-1);
-  --sunpillar-clr-4: var(--sunpillar-2);
-  --sunpillar-clr-5: var(--sunpillar-3);
-  --sunpillar-clr-6: var(--sunpillar-4);
-  grid-area: 1 / 1;
-  border-radius: var(--card-radius);
-}
-
-.holo-card-shine::after {
-  --sunpillar-clr-1: var(--sunpillar-6);
-  --sunpillar-clr-2: var(--sunpillar-1);
-  --sunpillar-clr-3: var(--sunpillar-2);
-  --sunpillar-clr-4: var(--sunpillar-3);
-  --sunpillar-clr-5: var(--sunpillar-4);
-  --sunpillar-clr-6: var(--sunpillar-5);
-}
-
-.holo-card-glare {
-  z-index: 4;
-  mix-blend-mode: overlay;
-  background-image: radial-gradient(
-    farthest-corner circle at var(--pointer-x) var(--pointer-y),
-    hsla(0, 0%, 100%, 0.8) 10%,
-    hsla(0, 0%, 100%, 0.65) 20%,
-    transparent 90%
-  );
-}
-
-.holo-card-glare::after {
-  grid-area: 1 / 1;
-  border-radius: var(--card-radius);
-}
-
-/* Matte / Common / Uncommon */
-[data-holo="none"] .holo-card-shine {
-  display: none;
-}
-
-[data-holo="none"] .holo-card-glare {
-  opacity: calc(var(--card-opacity) * 0.42);
 }
 
 /* Grid card compact stage reset */

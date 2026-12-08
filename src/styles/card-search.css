@@ -93,10 +93,6 @@
 .card-search-page[data-layout="list"] .holo-card-rotator {
   transform: none;
 }
-.card-search-page[data-layout="list"] .holo-card-shine,
-.card-search-page[data-layout="list"] .holo-card-glare {
-  display: none;
-}
 .catalog-card-inspect {
   display: flex;
   align-items: center;

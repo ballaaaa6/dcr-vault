@@ -248,17 +248,6 @@
   --catalog-heart-bg: rgb(255 255 255 / 0.88);
   --catalog-heart-border: rgb(17 17 17 / 0.12);
   --catalog-card-hover-border: rgb(200 16 46 / 0.35);
-  --holo-sunpillar-1: #ff7773;
-  --holo-sunpillar-2: #ffed5f;
-  --holo-sunpillar-3: #a8ff5f;
-  --holo-sunpillar-4: #83fff7;
-  --holo-sunpillar-5: #7894ff;
-  --holo-sunpillar-6: #d875ff;
-  --holo-stage-bg: #14151a;
-  --holo-stage-glow: rgb(255 255 255 / 0.14);
-  --holo-badge-bg: rgb(20 21 26 / 0.72);
-  --holo-badge-text: #f1f2f5;
-  --holo-badge-border: rgb(255 255 255 / 0.16);
 }
 
 :root[data-theme="dark"] {

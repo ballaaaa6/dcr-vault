@@ -2,7 +2,7 @@ import {dropdown} from '../components/dropdown.js';
 import {heartCheckbox} from '../components/heart-checkbox.js';
 import {searchClearButton} from '../components/search-clear.js';
 import {searchIcon} from '../components/search-icon.js';
-import {resolveHoloEffect} from '../utils/card-holo-rarity.js';
+import {resolveRarityTier} from '../utils/card-holo-rarity.js';
 import {catalogImageUrl} from '../utils/catalog-image.js';
 import {escapeHTML} from '../utils/format.js';
 
@@ -102,10 +102,7 @@ export function renderCatalogCard(card, wishlistKeys) {
   const setLabel = cardSetLabel(card);
   const number = card.card_no || card.cardNo || card.collector_no || '';
   const rarity = card.rarity_en || card.rarity || '';
-  const holo = resolveHoloEffect(card);
-  const seedX = Math.random();
-  const seedY = Math.random();
-  const stageStyle = `--seedx:${seedX.toFixed(4)};--seedy:${seedY.toFixed(4)};--cosmosbg:${Math.floor(seedX * 734)}px ${Math.floor(seedY * 1280)}px;`;
+  const tier = resolveRarityTier(card);
   const gameLabel = card.game_name || card.gameName || card.game || '';
   const langLabel = card.language_name || (card.lang ? card.lang.toUpperCase() : '');
   const imgUrl = catalogImageUrl(card.img_url || card.imgUrl || '');
@@ -118,9 +115,9 @@ export function renderCatalogCard(card, wishlistKeys) {
   return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}">
     <div class="catalog-card-media">
       <button type="button" class="catalog-card-inspect" data-card-inspect="${escapeHTML(key)}" aria-label="Inspect ${escapeHTML(title)}">
-        <div class="holo-card-stage" data-holo="${escapeHTML(holo.effect)}" data-holo-seeded="1" style="${stageStyle}">
+        <div class="holo-card-stage">
           <div class="holo-card-rotator">
-            <div class="holo-card-front">${cardImg}<div class="holo-card-shine"></div><div class="holo-card-glare"></div></div>
+            <div class="holo-card-front">${cardImg}</div>
           </div>
         </div>
       </button>
@@ -135,7 +132,7 @@ export function renderCatalogCard(card, wishlistKeys) {
       ${setLabel ? `<p class="catalog-card-set">${escapeHTML(setLabel)}</p>` : ''}
       <div class="catalog-card-footer">
         ${numberYear ? `<span class="catalog-card-number">${escapeHTML(numberYear)}</span>` : '<span></span>'}
-        ${rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(holo.tier)}">${escapeHTML(rarity)}</span>` : ''}
+        ${rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(rarity)}</span>` : ''}
       </div>
     </div>
   </article>`;

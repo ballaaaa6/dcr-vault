@@ -117,42 +117,17 @@ export function createSpring(initialValue, options = {}) {
   };
 }
 
-function seedHoloStage(stageEl) {
-  if (stageEl.dataset.holoSeeded) return;
-  stageEl.dataset.holoSeeded = '1';
-  const seedX = Math.random();
-  const seedY = Math.random();
-  stageEl.style.setProperty('--seedx', seedX.toFixed(4));
-  stageEl.style.setProperty('--seedy', seedY.toFixed(4));
-  stageEl.style.setProperty('--cosmosbg', `${Math.floor(seedX * 734)}px ${Math.floor(seedY * 1280)}px`);
-}
-
-function applyTiltCssVars(stageEl, rotate, glare, background, rotateDelta) {
-  const fromCenter = clamp(Math.hypot(glare.y - 50, glare.x - 50) / 50, 0, 1);
+function applyTiltCssVars(stageEl, rotate, rotateDelta) {
   const rx = rotate.x + (rotateDelta?.x ?? 0);
   const ry = rotate.y + (rotateDelta?.y ?? 0);
-  stageEl.style.setProperty('--pointer-x', `${round(glare.x, 2)}%`);
-  stageEl.style.setProperty('--pointer-y', `${round(glare.y, 2)}%`);
-  stageEl.style.setProperty('--pointer-from-center', round(fromCenter, 3));
-  stageEl.style.setProperty('--pointer-from-top', round(glare.y / 100, 3));
-  stageEl.style.setProperty('--pointer-from-left', round(glare.x / 100, 3));
-  stageEl.style.setProperty('--card-opacity', round(glare.o, 3));
   stageEl.style.setProperty('--rotate-x', `${round(rx, 2)}deg`);
   stageEl.style.setProperty('--rotate-y', `${round(ry, 2)}deg`);
-  stageEl.style.setProperty('--background-x', `${round(background.x, 2)}%`);
-  stageEl.style.setProperty('--background-y', `${round(background.y, 2)}%`);
 }
 
-function computePointerTargets(rect, clientX, clientY) {
+function computePointerRotate(rect, clientX, clientY) {
   const px = clamp(round((100 / rect.width) * (clientX - rect.left)));
   const py = clamp(round((100 / rect.height) * (clientY - rect.top)));
-  const cx = px - 50;
-  const cy = py - 50;
-  return {
-    background: {x: adjust(px, 0, 100, 37, 63), y: adjust(py, 0, 100, 33, 67)},
-    rotate: {x: round(-(cx / 3.5)), y: round(cy / 3.5)},
-    glare: {x: round(px), y: round(py), o: 1}
-  };
+  return {x: round(-((px - 50) / 3.5)), y: round((py - 50) / 3.5)};
 }
 
 function applyPreset(springs, preset) {
@@ -174,23 +149,20 @@ function attachTiltEvents(stageEl, onMove, onLeave) {
 }
 
 /**
- * Bind pointer/touch spring tilt and holo CSS variables to a .holo-card-stage element.
+ * Bind pointer/touch spring tilt CSS variables to a .holo-card-stage element.
  * @param {HTMLElement} stageEl
- * @param {{ snapDelay?: number, maxTilt?: number }} [options]
+ * @param {{ snapDelay?: number }} [options]
  */
 export function bindCardTilt(stageEl, options = {}) {
-  if (!stageEl) return {destroy() {}, reset() {}};
-  seedHoloStage(stageEl);
+  if (!stageEl) return {setRotateDelta() {}, destroy() {}, reset() {}};
   const snapDelay = options.snapDelay ?? 160;
   const springRotate = createSpring({x: 0, y: 0}, SPRING_PRESETS.interact);
-  const springGlare = createSpring({x: 50, y: 50, o: 0}, SPRING_PRESETS.interact);
-  const springBackground = createSpring({x: 50, y: 50}, SPRING_PRESETS.interact);
-  const springs = [springRotate, springGlare, springBackground];
+  const springs = [springRotate];
   let rotateDelta = {x: 0, y: 0};
   let leaveTimer = null;
 
-  const sync = () => applyTiltCssVars(stageEl, springRotate.get(), springGlare.get(), springBackground.get(), rotateDelta);
-  const unsubs = springs.map(sp => sp.subscribe(sync));
+  const sync = () => applyTiltCssVars(stageEl, springRotate.get(), rotateDelta);
+  const unsub = springRotate.subscribe(sync);
 
   const onMove = event => {
     clearTimeout(leaveTimer);
@@ -198,11 +170,8 @@ export function bindCardTilt(stageEl, options = {}) {
     const rect = pt ? stageEl.getBoundingClientRect() : null;
     if (!rect || !rect.width || !rect.height) return;
     stageEl.classList.add('is-interacting');
-    const targets = computePointerTargets(rect, pt.clientX, pt.clientY);
     applyPreset(springs, SPRING_PRESETS.interact);
-    springBackground.set(targets.background);
-    springRotate.set(targets.rotate);
-    springGlare.set(targets.glare);
+    springRotate.set(computePointerRotate(rect, pt.clientX, pt.clientY));
   };
 
   const snapBack = (delay = snapDelay) => {
@@ -211,8 +180,6 @@ export function bindCardTilt(stageEl, options = {}) {
       stageEl.classList.remove('is-interacting');
       applyPreset(springs, SPRING_PRESETS.snap);
       springRotate.set({x: 0, y: 0});
-      springGlare.set({x: 50, y: 50, o: 0});
-      springBackground.set({x: 50, y: 50});
     }, delay);
   };
 
@@ -223,8 +190,8 @@ export function bindCardTilt(stageEl, options = {}) {
     destroy() {
       clearTimeout(leaveTimer);
       detach();
-      for (const unsub of unsubs) unsub();
-      for (const sp of springs) sp.stop();
+      unsub();
+      springRotate.stop();
     }
   };
 }

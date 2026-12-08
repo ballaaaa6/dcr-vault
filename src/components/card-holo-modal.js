@@ -1,13 +1,11 @@
 import {heartCheckbox} from './heart-checkbox.js';
 import {cardIdentityKey} from '../pages/card-search-view.js';
 import {resolveCardBack} from '../utils/card-back-resolver.js';
-import {resolveHoloEffect} from '../utils/card-holo-rarity.js';
+import {resolveRarityTier} from '../utils/card-holo-rarity.js';
 import {SPRING_PRESETS, bindCardTilt, clamp, createSpring, round} from '../utils/card-spring.js';
 import {catalogImageUrl} from '../utils/catalog-image.js';
 import {escapeHTML} from '../utils/format.js';
 import '../styles/card-holo-effects.css';
-import '../styles/card-holo-rarities.css';
-import '../styles/card-holo-rarities-extra.css';
 import '../styles/card-holo-modal.css';
 
 function cardMetaValues(card) {
@@ -39,7 +37,7 @@ function specRow(label, value) {
 
 function renderModalContent(card, index, total, wishlistKeys) {
   const meta = cardMetaValues(card);
-  const holo = resolveHoloEffect(card);
+  const tier = resolveRarityTier(card);
   const back = resolveCardBack(card);
   const key = cardIdentityKey(card);
   const saved = wishlistKeys.has(key);
@@ -50,15 +48,14 @@ function renderModalContent(card, index, total, wishlistKeys) {
   return `<button type="button" class="dialog-close content-dialog__close" aria-label="Close card inspector">×</button>
     <div class="content-dialog__panel card-holo-panel">
       <div class="card-holo-stage-col">
-        <div class="holo-card-stage" data-holo="${escapeHTML(holo.effect)}">
+        <div class="holo-card-stage">
           <div class="holo-card-rotator">
-            <div class="holo-card-front">${frontMarkup}<div class="holo-card-shine"></div><div class="holo-card-glare"></div></div>
-            <div class="holo-card-back"><img src="${escapeHTML(back.src)}" alt="${escapeHTML(back.label)}" referrerpolicy="no-referrer"><div class="holo-card-glare"></div></div>
+            <div class="holo-card-front">${frontMarkup}</div>
+            <div class="holo-card-back"><img src="${escapeHTML(back.src)}" alt="${escapeHTML(back.label)}" referrerpolicy="no-referrer"></div>
           </div>
         </div>
         <div class="holo-stage-controls">
           <button type="button" class="btn btn-ghost holo-flip-btn" data-holo-flip aria-pressed="false">Flip card</button>
-          <span class="holo-effect-badge" data-holo-badge data-front-label="${escapeHTML(holo.label)}" data-back-label="${escapeHTML(back.label)}">${escapeHTML(holo.label)}</span>
         </div>
       </div>
       <div class="card-holo-details-col">
@@ -66,8 +63,7 @@ function renderModalContent(card, index, total, wishlistKeys) {
         <h2 id="holo-modal-title" class="holo-card-title">${escapeHTML(meta.title)}</h2>
         ${meta.subtitle ? `<p class="holo-card-subtitle">${escapeHTML(meta.subtitle)}</p>` : ''}
         <div class="holo-badges-row">
-          <span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(holo.tier)}">${escapeHTML(meta.rarity)}</span>
-          <span class="holo-effect-name">${escapeHTML(holo.label)}</span>
+          <span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(meta.rarity)}</span>
         </div>
         <dl class="holo-specs-grid">
           ${specRow('Set', meta.setLabel)}${specRow('Card Number', meta.number)}
@@ -120,12 +116,10 @@ function animatePopoverEntrance(dialog, stage, tilt, originRect) {
 function toggleFlip(dialog) {
   const rotator = dialog.querySelector('.holo-card-rotator');
   const flipBtn = dialog.querySelector('[data-holo-flip]');
-  const badge = dialog.querySelector('[data-holo-badge]');
-  if (!rotator || !flipBtn || !badge) return;
+  if (!rotator || !flipBtn) return;
   const flipped = rotator.classList.toggle('is-flipped');
   flipBtn.setAttribute('aria-pressed', String(flipped));
   flipBtn.textContent = flipped ? 'Show front' : 'Flip card';
-  badge.textContent = flipped ? badge.dataset.backLabel : badge.dataset.frontLabel;
 }
 
 function attachModalListeners(dialog, state, onToggleWishlist) {
