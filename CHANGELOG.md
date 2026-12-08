@@ -1,3 +1,9 @@
+## 2026-12-08 - Sort Card Search sets newest-first and rarities least-to-most rare
+
+- Sort Card Search `Set` filter options from newest to oldest release, placing ongoing, promotional, and undated sets at the bottom.
+- Sort Card Search `Rarity` filter options from least rare to most rare.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=4`, `v5`) so updated filter ordering takes effect immediately.
+
 ## 2026-12-08 - Restore dropdown selection position
 
 - Scroll shared single-choice dropdowns to the selected option when reopened, placing it at the top where space allows.
