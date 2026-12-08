@@ -1,7 +1,7 @@
 ## Natural card-number sorting in Card Search - 2026-12-08
 
 - Sort catalog results naturally by card number (e.g. `#1, #2, ..., #9, #10` and `BT5-003 < BT12-052`) instead of lexicographically in the Oracle catalog API.
-- Bump the `/api/catalog/*` Cloudflare Edge cache version to `v3` so updated card-number sort order is served immediately.
+- Bump the `/api/catalog/*` Cloudflare Edge cache version to `v3`, stop forwarding 30-minute browser `max-age` headers from `/api/catalog/*` (keeping 24-hour Cloudflare Edge caching via `s-maxage=86400`), and version client catalog requests (`_v=3`) so browsers never serve stale pre-deploy catalog responses.
 
 ## Proxy CORP-restricted catalog images - 2026-12-08
 

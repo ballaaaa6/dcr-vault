@@ -14,11 +14,15 @@ export async function onRequestGet({request, env, params, waitUntil}) {
   }
 
   const incomingUrl = new URL(request.url);
-  const upstreamPath = `/catalog/v1/${segments.map(encodeURIComponent).join('/')}${incomingUrl.search}`;
+  const upstreamParams = new URLSearchParams(incomingUrl.search);
+  upstreamParams.delete('_v');
+  const upstreamQuery = upstreamParams.toString();
+  const upstreamPath = `/catalog/v1/${segments.map(encodeURIComponent).join('/')}${upstreamQuery ? `?${upstreamQuery}` : ''}`;
   const upstreamUrl = `${origin}${upstreamPath}`;
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const cacheUrl = new URL(incomingUrl.toString());
+  cacheUrl.searchParams.delete('_v');
   cacheUrl.searchParams.set('_cv', EDGE_CACHE_VERSION);
   const cacheKey = new Request(cacheUrl.toString(), {method: 'GET'});
   if (cache) {
@@ -45,7 +49,7 @@ export async function onRequestGet({request, env, params, waitUntil}) {
   const responseHeaders = new Headers({
     'Content-Type': upstream.headers.get('Content-Type') || 'application/json; charset=utf-8',
     'Cache-Control': upstream.ok
-      ? (upstream.headers.get('Cache-Control') || 'public, max-age=1800, s-maxage=86400')
+      ? 'public, max-age=0, must-revalidate, s-maxage=86400'
       : 'no-store',
   });
   const response = new Response(body, {status: upstream.status, headers: responseHeaders});

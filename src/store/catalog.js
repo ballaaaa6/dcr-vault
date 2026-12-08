@@ -1,4 +1,5 @@
 const filterCache = new Map();
+const CATALOG_CACHE_VERSION = '3';
 
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
@@ -19,6 +20,7 @@ export async function fetchCatalogFilters({game = '', language = '', set = '', c
   if (language) params.set('language', language);
   if (set) params.set('set', set);
   if (cardType) params.set('card_type', cardType);
+  params.set('_v', CATALOG_CACHE_VERSION);
   const qs = params.toString();
   const promise = requestJson(`/api/catalog/filters${qs ? `?${qs}` : ''}`)
     .catch(err => {
@@ -54,6 +56,7 @@ export async function searchCatalogCards({
   if (sort) params.set('sort', sort);
   params.set('limit', String(limit));
   params.set('offset', String(offset));
+  params.set('_v', CATALOG_CACHE_VERSION);
   return requestJson(`/api/catalog/cards?${params.toString()}`);
 }
 
