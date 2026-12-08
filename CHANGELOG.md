@@ -1,3 +1,8 @@
+## 2026-12-08 - Add 1996-2006 Japanese Pokémon vintage sets
+
+- Add 109 pre-DP Japanese Pokémon TCG vintage sets (4,537 cards, 100% with Japanese card images) covering 1996–2006: Base Set (Expansion Pack & No Rarity), Jungle, Fossil, Rocket Gang, Gym, Vending Series 1–3, Southern Island, Neo 1–4, VS, Web, e-Card, ADV, PCG, and vintage Japanese promos.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=6`, `v7`) so newly indexed Japanese vintage sets appear immediately in Card Search.
+
 ## 2026-12-08 - Show all catalog sets and fix release-date sorting across games
 
 - Remove the 500-set truncation limit in the catalog API so large games (Pokémon, Magic: The Gathering, Yu-Gi-Oh!, Weiss Schwarz, Cardfight!! Vanguard) list all sets in Card Search.
