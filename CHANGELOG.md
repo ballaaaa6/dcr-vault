@@ -1,3 +1,10 @@
+## 2026-12-08 - Redesign Card Inspector into 2-Page Panel with LOCAL/EN Switch
+
+- Redesign the card detail modal right-hand panel (`card-holo-modal.js`, `card-holo-modal.css`, `catalog-card-details.js`) into a 2-page specs box using the shared `corner-switch` toggle (`cornerSwitchIcon` / `animateCornerSwitch`), hidden automatically when a card has no Page 2 details.
+- Organize Page 1 (Overview) into a broad-to-narrow mixed full-width and 2-column grid (`Game | Language`, full-width clean `Set`, `Set Code | Card Number`, `Card Type | Subtype`, `Release Date | Artist`, plus optional `Series` and `Variant / Finish`), omitting empty fields and auto-expanding lone odd items to full width.
+- Add Page 2 (Details) matching Page 1 height with internal scroll for prioritized per-game key stats (`details` / `details_json`), formatted card text/abilities/attacks (splitting `||` entries with emphasized headers), and italic flavor text.
+- Default the card inspector to the card's local language and add a compact segmented `LOCAL / EN` toggle pill in the heading row whenever a non-English card includes differing English translations.
+
 ## 2026-12-08 - Fix Card Inspector Opening Wrong Card on Duplicate card_uid
 
 - Limit shared Pac-Man pagination to seven visible pages with first and last controls.

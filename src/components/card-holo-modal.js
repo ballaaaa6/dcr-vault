@@ -1,5 +1,6 @@
 import {pacmanPagination, initializePacmanPagination, selectPacmanPage} from './pacman-pagination.js';
-import {cardDetailRows} from '../utils/catalog-card-details.js';
+import {cornerSwitchIcon, animateCornerSwitch} from './corner-switch.js';
+import {cardHeadingMeta, cardOverviewItems, cardDetailsPage} from '../utils/catalog-card-details.js';
 import {searchCatalogCards} from '../store/catalog.js';
 import {heartCheckbox} from './heart-checkbox.js';
 import {cardIdentityKey} from '../pages/card-search-view.js';
@@ -11,31 +12,77 @@ import {escapeHTML} from '../utils/format.js';
 import '../styles/card-holo-effects.css';
 import '../styles/card-holo-modal.css';
 
-function cardMetaValues(card) {
-  const title = card.name_en || card.nameEn || card.name || 'Untitled Card';
-  const local = card.name || '';
-  const subtitle = local && local !== title ? local : '';
-  const rarity = card.rarity_en || card.rarity || '';
-  return {
-    title,
-    subtitle,
-    rarity,
-    imgUrl: catalogImageUrl(card.img_url || card.imgUrl || ''),
-  };
+function renderLangToggle(toggle, langMode) {
+  if (!toggle) return '';
+  const localActive = langMode !== 'en';
+  return `<div class="holo-lang-toggle" role="group" aria-label="Card text language">
+    <button type="button" class="holo-lang-btn${localActive ? ' is-active' : ''}" data-holo-lang="local" aria-pressed="${localActive}">${escapeHTML(toggle.localCode)}</button>
+    <button type="button" class="holo-lang-btn${localActive ? '' : ' is-active'}" data-holo-lang="en" aria-pressed="${!localActive}">${escapeHTML(toggle.enCode)}</button>
+  </div>`;
 }
 
-function specRow(label, value) {
-  return `<div class="holo-specs-item"><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`;
-}
-
-function renderModalContent(card, index, total, wishlistKeys) {
-  const meta = cardMetaValues(card);
+function renderHeadingBlock(card, langMode, wishlistKeys) {
+  const meta = cardHeadingMeta(card, langMode);
   const tier = resolveRarityTier(card);
-  const back = resolveCardBack(card);
   const key = cardIdentityKey(card);
   const saved = wishlistKeys.has(key);
-  const frontMarkup = meta.imgUrl
-    ? `<img src="${escapeHTML(meta.imgUrl)}" alt="${escapeHTML(meta.title)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'holo-card-placeholder',textContent:'No image'}))">`
+  return `<div class="holo-heading-block">
+    <div class="holo-heading-row">
+      <h2 id="holo-modal-title" class="holo-card-title">${escapeHTML(meta.title)}</h2>
+      ${meta.rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(meta.rarity)}</span>` : ''}
+      ${renderLangToggle(meta.toggle, langMode)}
+      <label class="holo-wishlist-toggle">
+        ${heartCheckbox(`data-wishlist-toggle="${escapeHTML(key)}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"${saved ? ' checked' : ''}`)}
+      </label>
+    </div>
+    ${meta.subtitle ? `<p class="holo-card-subtitle">${escapeHTML(meta.subtitle)}</p>` : ''}
+  </div>`;
+}
+
+function specRow(item) {
+  return `<div class="holo-specs-item${item.fullWidth ? ' is-full' : ''}"><dt>${escapeHTML(item.label)}</dt><dd>${escapeHTML(item.value)}</dd></div>`;
+}
+
+function statChip(stat) {
+  return `<div class="holo-stat-chip"><dt>${escapeHTML(stat.label)}</dt><dd>${escapeHTML(stat.value)}</dd></div>`;
+}
+
+function textEntryMarkup(entry) {
+  return `<div class="holo-text-entry">${entry.header ? `<p class="holo-text-header">${escapeHTML(entry.header)}</p>` : ''}${entry.body ? `<p class="holo-text-body">${escapeHTML(entry.body)}</p>` : ''}</div>`;
+}
+
+function renderDetailsZone(details) {
+  const stats = details.stats.length ? `<dl class="holo-stats-grid">${details.stats.map(statChip).join('')}</dl>` : '';
+  const text = details.textEntries.length ? `<div class="holo-text-zone">${details.textEntries.map(textEntryMarkup).join('')}</div>` : '';
+  const flavor = details.flavorText ? `<p class="holo-flavor-text">${escapeHTML(details.flavorText)}</p>` : '';
+  return `${stats}${text}${flavor}`;
+}
+
+function renderSpecsPanel(card, langMode, page) {
+  const overview = cardOverviewItems(card, langMode);
+  const details = cardDetailsPage(card, langMode);
+  const activePage = details.hasContent && page === 2 ? 2 : 1;
+  const switchBtn = details.hasContent
+    ? `<button type="button" class="corner-switch holo-specs-switch" data-holo-page-switch aria-label="${activePage === 2 ? 'Show card overview' : 'Show card details'}" aria-pressed="${activePage === 2}">${cornerSwitchIcon()}</button>`
+    : '';
+  const detailsMarkup = details.hasContent
+    ? `<div class="holo-specs-page holo-specs-page--details"${activePage === 1 ? ' hidden' : ''}>${renderDetailsZone(details)}</div>`
+    : '';
+  return `<div class="holo-specs-panel${details.hasContent ? ' has-page-switch' : ''}">
+    ${switchBtn}
+    <dl class="holo-specs-grid holo-specs-page holo-specs-page--overview${activePage === 2 ? ' is-hidden' : ''}"${activePage === 2 ? ' aria-hidden="true" inert' : ''}>
+      ${overview.map(specRow).join('')}
+    </dl>
+    ${detailsMarkup}
+  </div>`;
+}
+
+function renderModalContent(card, state, wishlistKeys) {
+  const meta = cardHeadingMeta(card, state.langMode);
+  const imgUrl = catalogImageUrl(card.img_url || card.imgUrl || '');
+  const back = resolveCardBack(card);
+  const frontMarkup = imgUrl
+    ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(meta.title)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'holo-card-placeholder',textContent:'No image'}))">`
     : '<div class="holo-card-placeholder">No image</div>';
 
   return `<button type="button" class="dialog-close content-dialog__close" aria-label="Close card inspector">×</button>
@@ -52,20 +99,11 @@ function renderModalContent(card, index, total, wishlistKeys) {
         </div>
       </div>
       <div class="card-holo-details-col">
-        <div class="holo-heading-row">
-          <h2 id="holo-modal-title" class="holo-card-title">${escapeHTML(meta.title)}</h2>
-          ${meta.rarity ? `<span class="catalog-rarity-badge" data-rarity-tier="${escapeHTML(tier)}">${escapeHTML(meta.rarity)}</span>` : ''}
-          <label class="holo-wishlist-toggle">
-            ${heartCheckbox(`data-wishlist-toggle="${escapeHTML(key)}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"${saved ? ' checked' : ''}`)}
-          </label>
-        </div>
-        ${meta.subtitle ? `<p class="holo-card-subtitle">${escapeHTML(meta.subtitle)}</p>` : ''}
-        <dl class="holo-specs-grid">
-          ${cardDetailRows(card).map(([label, value]) => specRow(label, value)).join('')}
-        </dl>
+        ${renderHeadingBlock(card, state.langMode, wishlistKeys)}
+        ${renderSpecsPanel(card, state.langMode, state.page)}
         <div class="holo-nav-row">
-          ${pacmanPagination(total, index, 'Card navigation', 'Card')}
-          <span class="holo-nav-counter">${index + 1} / ${total}</span>
+          ${pacmanPagination(state.cards.length, state.index, 'Card navigation', 'Card')}
+          <span class="holo-nav-counter">${state.index + 1} / ${state.cards.length}</span>
         </div>
       </div>
     </div>`;
@@ -109,10 +147,34 @@ function toggleFlip(dialog) {
   flipBtn.textContent = flipped ? 'Show front' : 'Flip card';
 }
 
+function toggleSpecsPage(dialog, state, switchBtn) {
+  const overview = dialog.querySelector('.holo-specs-page--overview');
+  const details = dialog.querySelector('.holo-specs-page--details');
+  if (!overview || !details) return;
+  state.page = state.page === 1 ? 2 : 1;
+  const showDetails = state.page === 2;
+  overview.classList.toggle('is-hidden', showDetails);
+  overview.toggleAttribute('inert', showDetails);
+  if (showDetails) overview.setAttribute('aria-hidden', 'true');
+  else overview.removeAttribute('aria-hidden');
+  details.hidden = !showDetails;
+  if (showDetails) details.scrollTop = 0;
+  switchBtn.setAttribute('aria-pressed', String(showDetails));
+  switchBtn.setAttribute('aria-label', showDetails ? 'Show card overview' : 'Show card details');
+  animateCornerSwitch(switchBtn);
+}
+
 function attachModalListeners(dialog, state, onToggleWishlist) {
   dialog.addEventListener('click', event => {
     if (event.target === dialog || event.target.closest('.dialog-close')) return dialog.close();
     if (event.target.closest('[data-holo-flip]')) return toggleFlip(dialog);
+    const switchBtn = event.target.closest('[data-holo-page-switch]');
+    if (switchBtn) return toggleSpecsPage(dialog, state, switchBtn);
+    const langBtn = event.target.closest('[data-holo-lang]');
+    if (langBtn) {
+      const nextLang = langBtn.dataset.holoLang === 'en' ? 'en' : 'local';
+      if (state.langMode !== nextLang) { state.langMode = nextLang; state.updateDetails(state.cards[state.index]); }
+    }
   });
   dialog.addEventListener('change', async event => {
     const input = event.target.closest('input[data-wishlist-toggle]');
@@ -121,8 +183,8 @@ function attachModalListeners(dialog, state, onToggleWishlist) {
   });
   return event => {
     if (event.target?.matches('input, textarea, select')) return;
-    if (event.key === 'ArrowLeft' && state.index > 0) { event.preventDefault(); state.index -= 1; state.render(false); }
-    else if (event.key === 'ArrowRight' && state.index < state.cards.length - 1) { event.preventDefault(); state.index += 1; state.render(false); }
+    if (event.key === 'ArrowLeft' && state.index > 0) { event.preventDefault(); state.goTo(state.index - 1); }
+    else if (event.key === 'ArrowRight' && state.index < state.cards.length - 1) { event.preventDefault(); state.goTo(state.index + 1); }
     else if (event.key === 'f' || event.key === 'F') { event.preventDefault(); toggleFlip(dialog); }
   };
 }
@@ -146,6 +208,44 @@ async function hydrateWishlistCard(state, card) {
   } catch { /* Keep the saved details if the catalog is unavailable. */ }
 }
 
+function createModalState(dialog, cards, initialIndex, wishlistKeys, originRect, motion) {
+  const state = {
+    cards,
+    index: Math.max(0, Math.min(cards.length - 1, initialIndex)),
+    langMode: 'local',
+    page: 1,
+    isOpen: () => dialog.open,
+    goTo(nextIndex) {
+      state.index = nextIndex;
+      state.langMode = 'local';
+      state.page = 1;
+      state.render(false);
+    },
+    updateDetails(card) {
+      if (!cardDetailsPage(card, state.langMode).hasContent) state.page = 1;
+      const heading = dialog.querySelector('.holo-heading-block');
+      if (heading) heading.outerHTML = renderHeadingBlock(card, state.langMode, wishlistKeys);
+      const panel = dialog.querySelector('.holo-specs-panel');
+      if (panel) panel.outerHTML = renderSpecsPanel(card, state.langMode, state.page);
+    },
+    render(useOrigin = false) {
+      motion.cleanup();
+      const nav = dialog.querySelector('.pacman-pagination-wrap');
+      dialog.innerHTML = renderModalContent(cards[state.index], state, wishlistKeys);
+      if (nav) {
+        dialog.querySelector('.pacman-pagination-wrap')?.replaceWith(nav);
+        selectPacmanPage(nav, state.index);
+      } else {
+        initializePacmanPagination(dialog.querySelector('.pacman-pagination-wrap'), index => state.goTo(index));
+      }
+      if (cards[state.index].id && !cards[state.index]._catalogChecked) hydrateWishlistCard(state, cards[state.index]);
+      const stage = dialog.querySelector('.holo-card-stage');
+      if (stage) motion.bindStage(dialog, stage, useOrigin ? originRect : null);
+    },
+  };
+  return state;
+}
+
 export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, originRect = null, onToggleWishlist}) {
   if (!Array.isArray(cards) || !cards.length) return;
   document.querySelector('.card-holo-dialog')?.remove();
@@ -156,43 +256,23 @@ export function openCardHoloModal({cards, initialIndex = 0, wishlistKeys, origin
   dialog.className = 'content-dialog card-holo-dialog';
   dialog.setAttribute('aria-labelledby', 'holo-modal-title');
 
-  const cleanupMotion = () => {
-    activeEntrance?.stop();
-    activeEntrance = null;
-    activeTilt?.destroy();
-    activeTilt = null;
-  };
-
-  const state = {
-    cards,
-    isOpen: () => dialog.open,
-    updateDetails(card) {
-      const grid = dialog.querySelector('.holo-specs-grid');
-      if (grid) grid.innerHTML = cardDetailRows(card).map(([label, value]) => specRow(label, value)).join('');
+  const motion = {
+    cleanup() {
+      activeEntrance?.stop();
+      activeEntrance = null;
+      activeTilt?.destroy();
+      activeTilt = null;
     },
-    index: Math.max(0, Math.min(cards.length - 1, initialIndex)),
-    render(useOrigin = false) {
-      cleanupMotion();
-      const nav = dialog.querySelector('.pacman-pagination-wrap');
-      dialog.innerHTML = renderModalContent(cards[state.index], state.index, cards.length, wishlistKeys);
-      if (nav) {
-        dialog.querySelector('.pacman-pagination-wrap')?.replaceWith(nav);
-        selectPacmanPage(nav, state.index);
-      } else {
-        initializePacmanPagination(dialog.querySelector('.pacman-pagination-wrap'), index => { state.index = index; state.render(false); });
-      }
-      if (cards[state.index].id && !cards[state.index]._catalogChecked) hydrateWishlistCard(state, cards[state.index]);
-      const stage = dialog.querySelector('.holo-card-stage');
-      if (stage) {
-        activeTilt = bindCardTilt(stage);
-        if (useOrigin && originRect) activeEntrance = animatePopoverEntrance(dialog, stage, activeTilt, originRect);
-      }
+    bindStage(targetDialog, stage, rect) {
+      activeTilt = bindCardTilt(stage);
+      if (rect) activeEntrance = animatePopoverEntrance(targetDialog, stage, activeTilt, rect);
     },
   };
 
+  const state = createModalState(dialog, cards, initialIndex, wishlistKeys, originRect, motion);
   const onKeyDown = attachModalListeners(dialog, state, onToggleWishlist);
   dialog.addEventListener('close', () => {
-    cleanupMotion();
+    motion.cleanup();
     document.removeEventListener('keydown', onKeyDown);
     dialog.remove();
   });
