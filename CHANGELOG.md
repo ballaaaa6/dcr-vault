@@ -1,3 +1,8 @@
+## 2026-12-08 - Fix catalog language mappings and refresh edge cache
+
+- Map Phyrexian (`ph`) and MTG promo/novelty language codes (`tlh`, `qya`, `dw`, `grc`, `ar`, `he`, `la`, `sa`) plus catalog aliases (`jp`, `tc`, `sc`, `zht`, `zhs`) in `src/utils/card-language.js`.
+- Bump catalog edge cache version to `v4` after removing regional-portal duplicate languages from One Piece, Union Arena, and Case Closed.
+
 ## 2026-12-02 - Restore condition badges
 
 - Restore the original red condition badges in the Vault.
