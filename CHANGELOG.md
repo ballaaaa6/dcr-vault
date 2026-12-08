@@ -2193,3 +2193,7 @@ Times are commit times in Bangkok time (UTC+7); older entries without a time hav
 
 - Restore the original red condition badges in the Vault.
 
+## 2026-12-08 - Keep Card Filters Above Wishlist Buttons
+
+- Keep catalog card layers within the results grid so open filter and sort menus appear above wishlist buttons, including hovered cards.
+

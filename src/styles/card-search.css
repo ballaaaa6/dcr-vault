@@ -38,6 +38,7 @@
 
 .catalog-grid {
   display: grid;
+  isolation: isolate;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 14px;
 }
