@@ -1,5 +1,7 @@
 ## 2026-12-08 - Fix Card Inspector Opening Wrong Card on Duplicate card_uid
 
+- Limit shared Pac-Man pagination to seven visible pages with first and last controls.
+
 - Centralized Pac-Man pagination and used it for card inspection and label sheet previews.
 
 - Bind Card Search and Wishlist card inspection (`data-card-inspect`) and wishlist toggles (`data-card-index`) to each rendered card's exact array index in `card-search-view.js` and `card-search.js` instead of looking up the first matching `(game, card_uid, lang)` key, fixing mismatches when multiple cards in a set share a `card_uid` (such as Pokémon `30C` `#004` Illumise and `#4` Charizard).
