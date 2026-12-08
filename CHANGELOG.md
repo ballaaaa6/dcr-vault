@@ -1,3 +1,7 @@
+## 2026-12-09 - Step Down Card Inspector Text Body Hierarchy
+
+- Adjust `.holo-text-body` in `src/styles/card-holo-modal.css` to use `--font-size-small` and `--dcr-text-secondary` with a `6px` gap in `.holo-text-entry` so ability and attack descriptions sit one visual level below `.holo-text-heading` while remaining distinct from `.holo-flavor-text`.
+
 ## 2026-12-08 - Fill Card Inspector Panel Evenly, Render Structured Ability/Rule Badges, and Bust Catalog Cache
 
 - Update Page 1 of the card inspector (`catalog-card-details.js`, `card-holo-modal.css`) with soft framed white cells, full-height vertical distribution on desktop, and adaptive single-column rows when a card has 6 or fewer overview fields.

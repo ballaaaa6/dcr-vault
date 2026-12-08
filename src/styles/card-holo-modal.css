@@ -185,7 +185,7 @@
 .holo-text-entry {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   padding: 9px 11px;
   border-radius: 8px;
   border: 1px solid var(--dcr-border);
@@ -218,8 +218,8 @@
 }
 .holo-text-body {
   margin: 0;
-  font-size: var(--font-size-description);
-  color: var(--dcr-black);
+  font-size: var(--font-size-small);
+  color: var(--dcr-text-secondary);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
