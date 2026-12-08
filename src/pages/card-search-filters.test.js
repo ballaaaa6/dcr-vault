@@ -36,7 +36,7 @@ test('initialFilterValue supports legacy variant query parameter', () => {
   const params = new URLSearchParams('game=Pokemon&variant=Trainer');
   assert.equal(initialFilterValue(params, 'card_type'), 'Trainer');
   assert.equal(filterEmptyMessage('card_type'), 'Select a game first to view options.');
-  assert.equal(filterEmptyMessage('number'), 'Type any card number to filter.');
+  assert.equal(filterEmptyMessage('game'), 'No matching options.');
 });
 
 test('sortGameOptions pins popular games first and sorts remaining games A-Z', () => {

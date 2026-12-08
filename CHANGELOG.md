@@ -1,3 +1,9 @@
+## 2026-12-09 - Streamline Card Search Filters into Single Weighted Desktop Row
+
+- Remove the redundant `Exact card number` filter and `More filters` toggle from Card Search (`card-search-view.js`, `card-search.js`, `card-search-filters.js`), keeping all six core filters (`Game`, `Language`, `Set`, `Rarity`, `Card Type`, `Subtype`) visible directly.
+- Update `.card-search-filters` in `src/styles/card-search.css` to a single weighted 6-column row on desktop (`> 1024px`, giving `Set` more room and compacting `Language`, `Card Type`, and `Subtype`), wrapping to 3x2 on tablet (`<= 1024px`) and 2x3 on mobile portrait (`<= 640px`).
+- Update `cardSearchSkeleton` in `src/components/page-skeleton.js` and `src/pages/card-search-filters.test.js` to match the 6-filter layout.
+
 ## 2026-12-09 - Step Down Card Inspector Text Body Hierarchy
 
 - Adjust `.holo-text-body` in `src/styles/card-holo-modal.css` to use `--font-size-small` and `--dcr-text-secondary` with a `6px` gap in `.holo-text-entry` so ability and attack descriptions sit one visual level below `.holo-text-heading` while remaining distinct from `.holo-flavor-text`.

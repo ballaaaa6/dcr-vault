@@ -67,7 +67,7 @@ function codesSkeleton() {
 }
 
 function cardSearchSkeleton(wishlist = false) {
-  const controls = panel(`${bar('sk-input')}<div class="card-search-filters card-search-primary-filters">${field()}${field()}${field()}${bar('sk-button')}</div>`, 'card-search-form');
+  const controls = panel(`${bar('sk-input')}<div class="card-search-filters">${Array.from({length: 6}, field).join('')}</div>`, 'card-search-form');
   return `<main class="app-page card-search-page sk-page"><div class="card-search-heading">${bar('sk-title')}${bar('sk-button')}</div>${wishlist ? '' : controls + '<div class="card-search-toolbar">' + bar('sk-sort') + '</div>'}${panel(paragraphs(), 'card-search-empty')}</main>`;
 }
 

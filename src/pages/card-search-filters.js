@@ -1,4 +1,4 @@
-export const SEARCH_QUERY_FIELDS = ['q', 'game', 'language', 'set', 'number', 'rarity', 'card_type', 'subtype'];
+export const SEARCH_QUERY_FIELDS = ['q', 'game', 'language', 'set', 'rarity', 'card_type', 'subtype'];
 
 export const DEPENDENT_FILTER_MAP = {
   game: ['language', 'set', 'rarity', 'card_type', 'subtype'],
@@ -75,7 +75,6 @@ export function resolveFilterChoices(data = {}, field, selectedCardType = '', qu
     rarity: data.rarities || [],
     card_type: data.card_types || data.variants || [],
     subtype: subtypeValues,
-    number: [],
   };
   const values = listMap[field] || [];
   const term = normalizeFilterText(query);
@@ -88,7 +87,6 @@ export function initialFilterValue(params, field) {
 }
 
 export function filterEmptyMessage(field) {
-  if (field === 'number') return 'Type any card number to filter.';
   if (field === 'game' || field === 'language') return 'No matching options.';
   return 'Select a game first to view options.';
 }

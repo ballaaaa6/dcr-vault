@@ -11,7 +11,6 @@ export const filters = [
   ['game', 'Game', 'All games'],
   ['language', 'Language', 'All languages'],
   ['set', 'Set', 'Any set'],
-  ['number', 'Exact card number', 'Any card number'],
   ['rarity', 'Rarity', 'Any rarity'],
   ['card_type', 'Card Type', 'Any card type'],
   ['subtype', 'Subtype', 'Any subtype'],
@@ -38,12 +37,8 @@ function searchForm(query) {
       ${searchClearButton()}
       <button class="search-button" type="submit">${searchIcon()}<span>Search</span></button>
     </div>
-    <div class="card-search-filters card-search-primary-filters">
-      ${filters.slice(0, 3).map(filterField).join('')}
-      <button class="btn btn-ghost card-search-more" type="button" aria-expanded="false" aria-controls="card-search-advanced">More filters</button>
-    </div>
-    <div class="card-search-filters card-search-advanced" id="card-search-advanced" hidden>
-      ${filters.slice(3).map(filterField).join('')}
+    <div class="card-search-filters">
+      ${filters.map(filterField).join('')}
     </div>
   </form>`;
 }

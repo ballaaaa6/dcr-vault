@@ -6,7 +6,7 @@ import {showToast} from '../components/toast.js';
 import {addToWishlist, fetchCatalogFilters, fetchWishlist, removeFromWishlist, searchCatalogCards} from '../store/catalog.js';
 import {bindCardTilt} from '../utils/card-spring.js';
 import {DEPENDENT_FILTER_MAP, SEARCH_QUERY_FIELDS, filterEmptyMessage, initialFilterValue, resolveFilterChoices} from './card-search-filters.js';
-import {cardIdentityKey, cardSearchPageMarkup, filterPrefix, filters, renderCatalogCard, renderCatalogEmpty} from './card-search-view.js';
+import {cardIdentityKey, cardSearchPageMarkup, filterPrefix, renderCatalogCard, renderCatalogEmpty} from './card-search-view.js';
 import '../styles/card-search.css';
 
 const PAGE_SIZE = 40;
@@ -56,9 +56,8 @@ function mountFilters(page, params, onFilterChange) {
     const root = createRoot(element);
     root.render(createElement(catalogSelect, {
       field, label, placeholder, maxLength: 120, optionsFor: filterOptions, idPrefix: filterPrefix,
-      restricted: field !== 'number', initialValue: proxy.value,
+      restricted: true, initialValue: proxy.value,
       onEdit: () => onFilterChange(field, proxy.value),
-      onBlur: () => { if (field === 'number') onFilterChange(field, proxy.value); },
       emptyMessage: filterEmptyMessage(field),
     }));
     filterRoots.push(root);
@@ -139,7 +138,7 @@ function buildSearchState(page) {
   return {
     q: page.querySelector('#card-search-query')?.value.trim() || '',
     game: currentFilterValue('game'), language: currentFilterValue('language'),
-    set: currentFilterValue('set'), number: currentFilterValue('number'),
+    set: currentFilterValue('set'),
     rarity: currentFilterValue('rarity'), cardType: currentFilterValue('card_type'),
     subtype: currentFilterValue('subtype'), sort: page.querySelector('select')?.value || 'match',
   };
@@ -168,7 +167,7 @@ function renderSearchResults(ctx, data, append, runSearch) {
 async function runCatalogSearch(ctx, {append = false} = {}) {
   const version = ++activeQueryVersion;
   const state = buildSearchState(ctx.page);
-  if (!state.q && !state.game && !state.language && !state.set && !state.number && !state.rarity && !state.cardType && !state.subtype) {
+  if (!state.q && !state.game && !state.language && !state.set && !state.rarity && !state.cardType && !state.subtype) {
     ctx.countEl.textContent = '';
     ctx.currentCards = [];
     return renderCatalogEmpty(ctx.resultsEl, 'Search the card catalog', 'Enter a card name, number, or set code, or choose a game filter to browse.');
@@ -204,13 +203,8 @@ function clearDependentFilters(fields) {
   }
 }
 
-function bindCardSearchControls(ctx, params, changePreference) {
+function bindCardSearchControls(ctx, changePreference) {
   const sort = ctx.page.querySelector('select');
-  const more = ctx.page.querySelector('.card-search-more');
-  const advanced = ctx.page.querySelector('#card-search-advanced');
-  const showAdvanced = open => { advanced.hidden = !open; more.setAttribute('aria-expanded', String(open)); };
-  showAdvanced(filters.slice(3).some(([field]) => Boolean(initialFilterValue(params, field))));
-  more.addEventListener('click', () => showAdvanced(advanced.hidden));
   if (sort) sort.addEventListener('change', () => { changePreference('sort', sort.value); runCatalogSearch(ctx); });
   ctx.page.querySelector('.search-clear').addEventListener('click', () => {
     const input = ctx.page.querySelector('#card-search-query');
@@ -290,6 +284,6 @@ export function initializeCardSearch() {
   };
   fetchCatalogFilters().catch(() => {});
   mountFilters(page, params, onFilterChange);
-  bindCardSearchControls(ctx, params, changePreference);
+  bindCardSearchControls(ctx, changePreference);
   if ([...SEARCH_QUERY_FIELDS, 'variant'].some(k => params.has(k))) runCatalogSearch(ctx);
 }
