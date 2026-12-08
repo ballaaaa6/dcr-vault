@@ -1,3 +1,9 @@
+## 2026-12-08 - Show all catalog sets and fix release-date sorting across games
+
+- Remove the 500-set truncation limit in the catalog API so large games (Pokémon, Magic: The Gathering, Yu-Gi-Oh!, Weiss Schwarz, Cardfight!! Vanguard) list all sets in Card Search.
+- Fix anomalous set release dates across Pokémon (JP/KO), Yu-Gi-Oh! (all languages), Digimon, One Piece, hololive, Gundam, Weiss Schwarz, Cardfight!! Vanguard, and Grand Archive, and group Pokémon promo set codes cleanly at the bottom.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=5`, `v6`) so updated set lists and dates take effect immediately.
+
 ## 2026-12-08 - Sort Card Search sets newest-first and rarities least-to-most rare
 
 - Sort Card Search `Set` filter options from newest to oldest release, placing ongoing, promotional, and undated sets at the bottom.
