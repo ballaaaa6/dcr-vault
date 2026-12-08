@@ -94,7 +94,7 @@ function cardSetLabel(card) {
   return card.set_display_en || card.set_display || card.setDisplay || card.set_name_en || card.set_name || card.setName || card.set_code || card.setCode || '';
 }
 
-export function renderCatalogCard(card, wishlistKeys) {
+export function renderCatalogCard(card, wishlistKeys, index = 0) {
   const key = cardIdentityKey(card);
   const saved = wishlistKeys.has(key);
   const title = cardTitle(card);
@@ -112,9 +112,9 @@ export function renderCatalogCard(card, wishlistKeys) {
     ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'catalog-card-placeholder',textContent:'No image'}))">`
     : '<div class="catalog-card-placeholder">No image</div>';
 
-  return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}">
+  return `<article class="surface-card catalog-card" data-card-key="${escapeHTML(key)}" data-card-index="${index}">
     <div class="catalog-card-media">
-      <button type="button" class="catalog-card-inspect" data-card-inspect="${escapeHTML(key)}" aria-label="Inspect ${escapeHTML(title)}">
+      <button type="button" class="catalog-card-inspect" data-card-inspect="${index}" aria-label="Inspect ${escapeHTML(title)}">
         <div class="holo-card-stage">
           <div class="holo-card-rotator">
             <div class="holo-card-front">${cardImg}</div>

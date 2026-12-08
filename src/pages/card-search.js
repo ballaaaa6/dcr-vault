@@ -95,9 +95,13 @@ async function toggleWishlistCard(ctx, card) {
       await removeFromWishlist({id: card.id, game: card.game, cardUid: card.card_uid || card.cardUid, lang: card.lang});
       ctx.wishlistKeys.delete(key);
       if (ctx.isWishlist) {
-        for (const el of ctx.resultsEl.querySelectorAll('.catalog-card')) if (el.dataset.cardKey === key) el.remove();
+        ctx.currentCards = ctx.currentCards.filter(item => cardIdentityKey(item) !== key);
         ctx.countEl.textContent = `${ctx.wishlistKeys.size} saved card${ctx.wishlistKeys.size === 1 ? '' : 's'}`;
-        if (!ctx.wishlistKeys.size) renderCatalogEmpty(ctx.resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
+        if (!ctx.currentCards.length) renderCatalogEmpty(ctx.resultsEl, 'Your wishlist is empty', 'Save cards from Card Search to keep track of them here.', {showBack: true});
+        else {
+          ctx.resultsEl.innerHTML = `<div class="catalog-grid">${ctx.currentCards.map((c, i) => renderCatalogCard(c, ctx.wishlistKeys, i)).join('')}</div>`;
+          syncGridTilts(ctx);
+        }
       }
       showToast('Removed from wishlist.', 'info');
       return false;
@@ -127,7 +131,7 @@ async function loadWishlistView(ctx) {
   ctx.cardsByKey.clear();
   items.forEach(item => ctx.cardsByKey.set(cardIdentityKey(item), item));
   ctx.currentCards = items;
-  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${items.map(c => renderCatalogCard(c, ctx.wishlistKeys)).join('')}</div>`;
+  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${items.map((c, i) => renderCatalogCard(c, ctx.wishlistKeys, i)).join('')}</div>`;
   syncGridTilts(ctx);
 }
 
@@ -154,7 +158,7 @@ function renderSearchResults(ctx, data, append, runSearch) {
   ctx.currentCards.forEach(c => ctx.cardsByKey.set(cardIdentityKey(c), c));
   ctx.countEl.textContent = `Showing ${ctx.currentCards.length.toLocaleString()} of ${ctx.currentTotal.toLocaleString()} cards`;
   const hasMore = ctx.currentCards.length < ctx.currentTotal;
-  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${ctx.currentCards.map(c => renderCatalogCard(c, ctx.wishlistKeys)).join('')}</div>
+  ctx.resultsEl.innerHTML = `<div class="catalog-grid">${ctx.currentCards.map((c, i) => renderCatalogCard(c, ctx.wishlistKeys, i)).join('')}</div>
     ${hasMore ? '<div class="catalog-load-more"><button type="button" class="btn btn-ghost" id="catalog-load-more">Load more cards</button></div>' : ''}`;
   const loadMoreBtn = document.getElementById('catalog-load-more');
   if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => { loadMoreBtn.disabled = true; loadMoreBtn.textContent = 'Loading…'; runSearch({append: true}); });
@@ -258,13 +262,15 @@ export function initializeCardSearch() {
   const changePreference = setupLayoutControls(page, isWishlist, params, () => syncGridTilts(ctx));
   ctx.resultsEl.addEventListener('change', event => {
     const input = event.target.closest('input[data-wishlist-toggle]');
-    const card = input && ctx.cardsByKey.get(input.dataset.wishlistToggle);
+    const cardEl = input?.closest('[data-card-index]');
+    const idx = cardEl ? Number.parseInt(cardEl.dataset.cardIndex, 10) : -1;
+    const card = Number.isInteger(idx) && ctx.currentCards[idx] ? ctx.currentCards[idx] : input && ctx.cardsByKey.get(input.dataset.wishlistToggle);
     if (card) toggleWishlistCard(ctx, card);
   });
   ctx.resultsEl.addEventListener('click', event => {
     const trigger = event.target.closest('[data-card-inspect]');
-    const index = trigger ? ctx.currentCards.findIndex(c => cardIdentityKey(c) === trigger.dataset.cardInspect) : -1;
-    if (index === -1) return;
+    const index = trigger ? Number.parseInt(trigger.dataset.cardInspect, 10) : -1;
+    if (!Number.isInteger(index) || index < 0 || index >= ctx.currentCards.length) return;
     const originEl = trigger.querySelector('.holo-card-stage') || trigger;
     openCardHoloModal({
       cards: ctx.currentCards,
