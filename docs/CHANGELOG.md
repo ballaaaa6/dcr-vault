@@ -1,6 +1,7 @@
 ## Proxy CORP-restricted catalog images - 2026-12-08
 
 - Add `/api/catalog/image` Cloudflare Edge proxy with strict host allowlist for `Cross-Origin-Resource-Policy: same-site` hosts (One Piece, Union Arena, Gundam).
+- Route One Piece image fetches through the Oracle catalog origin (`/catalog/v1/image`) before Cloudflare Edge caching to bypass AWS egress tarpitting on Cloudflare Worker IPs.
 - Route CORP-restricted catalog card images through the proxy in `card-search-view.js`.
 
 ## Normalized Card Type and Subtype filters - 2026-12-08
