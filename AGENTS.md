@@ -42,6 +42,7 @@
 - Once the change is complete, commit the finished changes and push them to the configured GitHub `origin` as part of the task. Do not publish secrets, private collection data, generated outputs, or local dependencies. If a push cannot complete, report the blocker and leave the commit ready to push.
 - Before pushing a code change, run the deployment workflow's applicable local tests, validation, and build against the finished changes; fix failures before pushing. Follow any explicit user testing instructions.
 - After pushing, wait for the Cloudflare Pages deployment workflow for the exact pushed commit to finish. Check that the deployment step actually succeeded; a skipped deployment or a successful build alone is not a successful deployment. Fix failures and verify the replacement deployment before reporting the work complete. If verification is impossible or deployment fails for an external reason, report the precise status and blocker instead of claiming success.
+- Complete every task end-to-end and leave it live and ready to use: rebuild databases and artifacts, upload or sync them to the production server, restart services, bust caches, commit and push, and verify the live production result. Do not stop early and hand manual deployment or follow-up steps back to the user unless genuinely blocked by missing credentials or access; if blocked, report the exact blocker.
 
 ## Add Card layout freeze
 

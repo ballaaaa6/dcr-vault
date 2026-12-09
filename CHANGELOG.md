@@ -1,3 +1,7 @@
+## 2026-12-09 - Require End-to-End Task Completion in Workspace Rules
+
+- Add a rule to `AGENTS.md` (`Finish work before publishing`) requiring every task to be completed end-to-end and left live: rebuild artifacts, sync them to production, restart services, bust caches, commit and push, and verify the live result, stopping only when blocked by missing credentials or access.
+
 ## 2026-12-09 - Show Printed Card Numbers and Separate Promo Sets, and Bust Catalog Cache
 
 - Refresh the catalog database so cards show printed `x/y` numbers (for example Lorcana `16/207`, Pokemon `001/072`, Star Wars: Unlimited `001/252`) and promo cards live in their own promo sets (for example Lorcana `16/P4` in `[P4]-Promo Set 4`), while `collector_no` keeps the bare number so number search and wishlists keep working.
