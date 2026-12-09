@@ -1,3 +1,8 @@
+## 2026-12-09 - Show Printed Card Numbers and Separate Promo Sets, and Bust Catalog Cache
+
+- Refresh the catalog database so cards show printed `x/y` numbers (for example Lorcana `16/207`, Pokemon `001/072`, Star Wars: Unlimited `001/252`) and promo cards live in their own promo sets (for example Lorcana `16/P4` in `[P4]-Promo Set 4`), while `collector_no` keeps the bare number so number search and wishlists keep working.
+- Bump catalog browser and Cloudflare Edge cache versions (`_v=12`, `v13`) in `src/store/catalog.js` and `functions/api/catalog/[[path]].js` so the rebuilt catalog refreshes immediately on live requests.
+
 ## 2026-12-09 - Streamline Card Search Filters into Single Weighted Desktop Row
 
 - Shorten `Language` and `Card Type` filter placeholders (`Any lang`, `Any type`) in `src/pages/card-search-view.js` and enforce single-line ellipsis on `.card-search-field .catalog-select__placeholder` in `src/styles/card-search.css` so every filter pill stays one line tall.
